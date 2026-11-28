@@ -4,15 +4,38 @@ interface FaqItem {
 	answer: string
 }
 
-// TODO: remplace par tes vraies questions / réponses
 const ITEMS: readonly FaqItem[] = [
 	{
 		question: "Do you take on freelance projects?",
-		answer: "Your answer here.",
+		answer:
+			"Yes! I'm both open to freelance work and looking for a position. Feel free to reach out!",
+	},
+	{
+		question: "Can you handle the design as well?",
+		answer: "Yes! I can take care of both design and development.",
 	},
 	{
 		question: "How long does a project usually take?",
-		answer: "Your answer here.",
+		answer:
+			"It depends on the project, but a small website usually takes around 200 hours from start to finish.",
+	},
+	{
+		question: "What is your hourly rate?",
+		answer: "My rate is $55/hour.",
+	},
+	{
+		question: "Do you work internationally?",
+		answer: "Yes 😊",
+	},
+	{
+		question: "Can I edit the website myself?",
+		answer:
+			"Of course! I can integrate a CMS like Sanity so you can easily update your content yourself.",
+	},
+	{
+		question: "Do you offer support after the project is finished?",
+		answer:
+			"Yes! I can stick around after launch to help with updates, fixes, and anything else you might need.",
 	},
 ]
 
@@ -225,7 +248,7 @@ onBeforeUnmount(() => {
 						type="button"
 						:aria-expanded="openIndex === index"
 						:aria-controls="`${uid}-panel-${index}`"
-						class="font-vg5000 flex w-full cursor-pointer items-center gap-4 rounded-md py-3 text-left text-base transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
+						class="font-vg5000 flex w-full cursor-pointer items-start gap-4 rounded-md py-3 text-left text-base transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
 						:class="questionClass(index)"
 						@click="toggle(index)"
 					>
@@ -236,10 +259,11 @@ onBeforeUnmount(() => {
 						<span class="flex-1">{{ item.question }}</span>
 
 						<!-- Badge : « Open » sort par le haut pendant que « Close » monte, lettre par lettre.
-						     Les deux mots se superposent (même cellule de grille), le conteneur masque le débordement. -->
+						     Les deux mots se superposent (même cellule de grille), le conteneur masque le débordement.
+						     -mt-0.5 : le badge (28 px) est plus haut qu'une ligne de texte (24 px), on le recentre sur la 1re ligne. -->
 						<span
 							:ref="(el) => setBadge(el, index)"
-							class="faq-badge shrink-0 rounded-md px-3 py-1 text-xs transition-colors duration-300 motion-reduce:transition-none"
+							class="faq-badge -mt-0.5 shrink-0 rounded-md px-3 py-1 text-xs transition-colors duration-300 motion-reduce:transition-none"
 							:data-hover="hoverIndex === index"
 							aria-hidden="true"
 						>
