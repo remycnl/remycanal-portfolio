@@ -26,7 +26,7 @@ Four trades under one name, and a site that shows all of them without turning in
 
 ## The identity
 
-The headline says it all: *Think. Design. Develop. Market. Share(wood).* The name carries a verb, "share", and the parentheses around "wood" play with that. I built the identity around this wink and kept the system simple so it works on any background, from a white page to a client presentation.
+The headline says it all: _Think. Design. Develop. Market. Share(wood)._ The name carries a verb, "share", and the parentheses around "wood" play with that. I built the identity around this wink and kept the system simple so it works on any background, from a white page to a client presentation.
 
 ::media-grid{cols="2"}
 ![Logo on a white background](/works/sharewood/logo.webp "Logo")

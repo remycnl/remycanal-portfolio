@@ -16,12 +16,12 @@ This year hasn't been about one big breakthrough. It's been a pile of small adju
 
 If an interaction depends on performance, touch input or an unfamiliar API, I want to know whether it works before the rest of the page is built around it. The risky part is rarely the part I'm looking forward to, which is exactly why it gets postponed.
 
-| If it depends on | I ask | Cheapest test |
-| --- | --- | --- |
-| Performance (heavy animation, big canvas, many images) | Does it hold up on a mid-range phone? | A throwaway page and DevTools CPU throttling |
-| Touch input (drag, swipe, custom scroll) | Does it fight with native scrolling? | A real phone, not the emulator |
-| An unfamiliar API | Does it behave the same in Safari? | The support table, then one real test |
-| A third-party embed | What does it load, and what happens when it's blocked? | The network tab, then block the domain |
+| If it depends on                                       | I ask                                                  | Cheapest test                                |
+| ------------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------- |
+| Performance (heavy animation, big canvas, many images) | Does it hold up on a mid-range phone?                  | A throwaway page and DevTools CPU throttling |
+| Touch input (drag, swipe, custom scroll)               | Does it fight with native scrolling?                   | A real phone, not the emulator               |
+| An unfamiliar API                                      | Does it behave the same in Safari?                     | The support table, then one real test        |
+| A third-party embed                                    | What does it load, and what happens when it's blocked? | The network tab, then block the domain       |
 
 I time-box it to an afternoon. If the risky part fails, I've lost an afternoon. If I find out in week three, I've lost the design.
 
@@ -33,6 +33,7 @@ Mine are four lines long. A typical entry looks like this:
 
 ```md
 ### Image reveal waits for decode
+
 Decision: start the animation only once the image is loaded and decoded.
 Why: otherwise it plays on an empty frame or a half-painted image.
 Revisit if: the reveal ever needs to run before images are ready.

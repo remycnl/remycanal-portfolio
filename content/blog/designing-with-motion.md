@@ -41,13 +41,13 @@ A good interaction should stay understandable without its animation. Reduced mot
 
 Things that arrive should decelerate, like an object coming to rest. Things that leave can accelerate, because the visitor has already moved on. These are starting points, not rules, and I always tune them by eye on a real device:
 
-| Intent | Duration | Easing |
-| --- | --- | --- |
-| Feedback (hover, press) | 100 to 200 ms | ease-out |
-| Small state change (toggle, menu) | 200 to 300 ms | ease-out |
-| Entrance of an image or a section | 700 to 1,400 ms | strong ease-out |
-| Exit | Shorter than the matching entrance | ease-in |
-| Continuous change (progress, scroll-linked) | Follows the input | linear |
+| Intent                                      | Duration                           | Easing          |
+| ------------------------------------------- | ---------------------------------- | --------------- |
+| Feedback (hover, press)                     | 100 to 200 ms                      | ease-out        |
+| Small state change (toggle, menu)           | 200 to 300 ms                      | ease-out        |
+| Entrance of an image or a section           | 700 to 1,400 ms                    | strong ease-out |
+| Exit                                        | Shorter than the matching entrance | ease-in         |
+| Continuous change (progress, scroll-linked) | Follows the input                  | linear          |
 
 When several elements arrive together, I stagger them by a few tens of milliseconds so the eye is led through the group instead of being hit by it. On this site, images that appear at the same time reveal one after another, line by line and left to right.
 
@@ -59,24 +59,24 @@ I design the reduced version as its own thing. With the setting on, the page sho
 
 ```css
 .reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity 900ms var(--ease-out),
-    transform 900ms var(--ease-out);
+	opacity: 0;
+	transform: translateY(24px);
+	transition:
+		opacity 900ms var(--ease-out),
+		transform 900ms var(--ease-out);
 }
 
 .reveal.is-visible {
-  opacity: 1;
-  transform: none;
+	opacity: 1;
+	transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
+	.reveal {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
 }
 ```
 

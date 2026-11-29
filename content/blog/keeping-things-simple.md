@@ -48,13 +48,13 @@ If I can't answer the last one, it doesn't ship.
 
 Simplicity is not minimalism for its own sake. Plenty of things that look like clutter are doing quiet, important work, and stripping them out makes a page emptier without making it any easier to use:
 
-| Looks like clutter | What it's actually doing |
-| --- | --- |
-| Underlined links | Tell people what's clickable, even without colour |
-| A visible focus ring | The only way keyboard users know where they are |
-| A label above the input | Still there after the placeholder disappears |
-| Generous whitespace | Groups related things and separates unrelated ones |
-| A loading skeleton | Shows that structure is coming, which can make a wait feel shorter |
+| Looks like clutter      | What it's actually doing                                           |
+| ----------------------- | ------------------------------------------------------------------ |
+| Underlined links        | Tell people what's clickable, even without colour                  |
+| A visible focus ring    | The only way keyboard users know where they are                    |
+| A label above the input | Still there after the placeholder disappears                       |
+| Generous whitespace     | Groups related things and separates unrelated ones                 |
+| A loading skeleton      | Shows that structure is coming, which can make a wait feel shorter |
 
 > Remove the friction. Keep the character.
 

@@ -22,7 +22,7 @@ A notary office has to look serious and sound reassuring. It also has to look li
 
 ## Approach
 
-The name is a play on light, and so is the tagline: *Notaires éclairants pour clients éclairés* ("enlightening notaries for enlightened clients"). The visual identity follows the idea. A warm yellow stands for light, and arches and soft shapes, drawn as SVG, bring in an architectural feeling without being heavy.
+The name is a play on light, and so is the tagline: _Notaires éclairants pour clients éclairés_ ("enlightening notaries for enlightened clients"). The visual identity follows the idea. A warm yellow stands for light, and arches and soft shapes, drawn as SVG, bring in an architectural feeling without being heavy.
 
 ::media-grid{cols="2"}
 ![Logo and tagline](/works/officedeslumieres/identity.webp "Logo and tagline")

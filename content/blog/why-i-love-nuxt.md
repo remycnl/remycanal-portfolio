@@ -16,15 +16,15 @@ The best compliment I can give a framework is that I rarely think about it. Nuxt
 
 Nuxt gives a project a useful shape from the beginning. Pages, layouts, server routes, data fetching and build tooling all have a natural place, which removes a lot of setup work and leaves room for a very personal interface.
 
-| What I need | Where it lives in Nuxt |
-| --- | --- |
-| A page at `/work` | `pages/work.vue`, from file-based routing |
-| A shared layout | `layouts/` |
-| A component | `components/`, auto-imported |
-| A reusable function or state | `composables/`, auto-imported |
-| An API endpoint | `server/api/` |
-| Articles and projects | `content/`, with Nuxt Content |
-| Images and static files | `public/` |
+| What I need                  | Where it lives in Nuxt                    |
+| ---------------------------- | ----------------------------------------- |
+| A page at `/work`            | `pages/work.vue`, from file-based routing |
+| A shared layout              | `layouts/`                                |
+| A component                  | `components/`, auto-imported              |
+| A reusable function or state | `composables/`, auto-imported             |
+| An API endpoint              | `server/api/`                             |
+| Articles and projects        | `content/`, with Nuxt Content             |
+| Images and static files      | `public/`                                 |
 
 > A good convention is a decision I don't have to make twice.
 
@@ -37,11 +37,11 @@ One of the things I appreciate most is that rendering isn't an all-or-nothing de
 ```ts
 // nuxt.config.ts
 export default defineNuxtConfig({
-  routeRules: {
-    "/": { prerender: true },
-    "/blog/**": { prerender: true },
-    "/api/**": { swr: 600 },
-  },
+	routeRules: {
+		"/": { prerender: true },
+		"/blog/**": { prerender: true },
+		"/api/**": { swr: 600 },
+	},
 })
 ```
 
@@ -53,7 +53,7 @@ Nuxt Content makes the editorial side as comfortable as the component side. Arti
 
 ```ts
 const { data: posts } = await useAsyncData("blog", () =>
-  queryCollection("blog").order("date", "DESC").all()
+	queryCollection("blog").order("date", "DESC").all()
 )
 ```
 

@@ -125,7 +125,7 @@ function placeLabel(element: unknown) {
 					v-if="selected === tool.name"
 					:ref="placeLabel"
 					aria-hidden="true"
-					class="box-fit bg-lime font-vg5000 absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 rounded-xs border border-gray-dark/50 text-xs tracking-[0.14em] whitespace-nowrap text-black uppercase transition duration-200 [--fit-x:1.25em] starting:translate-y-1 starting:opacity-0"
+					class="box-fit bg-lime font-vg5000 border-gray-dark/50 absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 rounded-xs border text-xs tracking-[0.14em] whitespace-nowrap text-black uppercase transition duration-200 [--fit-x:1.25em] starting:translate-y-1 starting:opacity-0"
 				>
 					{{ tool.name }}
 				</span>

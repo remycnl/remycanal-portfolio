@@ -257,7 +257,9 @@ const imageReveal: Directive<HTMLElement, ImageRevealOptions | undefined> = {
 
 			running.push(el.animate(frame, { ...timing, duration: length }))
 			if (layer) {
-				running.push(layer.animate(content, { ...timing, duration: length * SETTLE_LENGTH }))
+				running.push(
+					layer.animate(content, { ...timing, duration: length * SETTLE_LENGTH })
+				)
 			}
 
 			// Resting state once the animations are over: visible, with no transformation left.

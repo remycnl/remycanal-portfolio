@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { horizontalLoop } from "@/utils/gsap/horizontalLoop"
 
+defineOptions({ inheritAttrs: false })
+
 const DESKTOP_MIN = 1024
+/** Débordement de la bande de chaque côté de l'écran quand elle est inclinée, pour masquer ses extrémités. */
+const TILT_OVERSCAN_VW = 5
 
 function nextFrames(count = 2) {
 	return new Promise<void>((resolve) => {
@@ -14,14 +18,37 @@ function withTimeout<T>(promise: Promise<T>, ms: number) {
 	return Promise.race([promise, new Promise<void>((resolve) => setTimeout(resolve, ms))])
 }
 
+/** Attend que les images du rail aient leurs dimensions finales (les erreurs sont ignorées). */
+function waitForImages(root: HTMLElement) {
+	return Promise.all(
+		Array.from(root.querySelectorAll("img")).map((img) =>
+			img.complete ? Promise.resolve() : img.decode().catch(() => undefined)
+		)
+	)
+}
+
+interface Logo {
+	src: string
+	alt: string
+}
+
 interface Props {
-	text: string
+	/** Texte à répéter. Ignoré si `logos` est fourni. */
+	text?: string
+	/** Logos à répéter : chaque répétition affiche tous les logos à la suite. */
+	logos?: Logo[]
 	itemClass?: string
-	/** Nombre de répétitions du texte. `desktop` (≥ 1024px) retombe sur `mobile` s'il est omis. */
+	/** Classes appliquées à chaque logo (hauteur, filtre…). */
+	logoClass?: string
+	/** Espace entre deux répétitions, et entre les logos d'un même groupe. */
+	gap?: string
+	/** Nombre de répétitions. `desktop` (≥ 1024px) retombe sur `mobile` s'il est omis. */
 	repeatCount?: number | { mobile: number; desktop?: number }
 	baseSpeed?: number
 	defaultDirection?: "right" | "left"
 	bg?: string
+	/** Inclinaison de la bande en degrés. Négatif : elle monte vers la droite ; positif : elle descend. */
+	rotate?: number
 	/** Trims each item to cap height and baseline so the spacing above and below the text is exactly `fitPadding`. */
 	fit?: boolean
 	/** Vertical padding applied on each side of a `fit` item. Use `em` so it scales with the font size. */
@@ -30,9 +57,12 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
 	itemClass: "uppercase font-lineal-heavy text-[6vw] pr-[3vw]",
+	logoClass: "h-10 w-auto",
+	gap: "3vw",
 	repeatCount: 12,
 	baseSpeed: 0.4,
 	defaultDirection: "left",
+	rotate: 0,
 	fit: false,
 	fitPadding: "0.2em",
 })
@@ -42,6 +72,29 @@ const railEl = shallowRef<HTMLElement | null>(null)
 
 const fontsReady = useFontsReady()
 const nuxtApp = useNuxtApp()
+
+const hasLogos = computed(() => !!props.logos?.length)
+const label = computed(() =>
+	hasLogos.value ? props.logos!.map((logo) => logo.alt).join(", ") : props.text
+)
+
+// Bande inclinée : on l'élargit pour que ses extrémités sortent de l'écran,
+// et on réserve au-dessus et en dessous la hauteur que prend l'inclinaison.
+const bandStyle = computed(() => {
+	if (!props.rotate) return { background: props.bg }
+	return {
+		background: props.bg,
+		width: `calc(100% + ${TILT_OVERSCAN_VW * 2}vw)`,
+		marginInline: `-${TILT_OVERSCAN_VW}vw`,
+		transform: `rotate(${props.rotate}deg)`,
+	}
+})
+
+const stageStyle = computed(() => {
+	if (!props.rotate) return undefined
+	const sin = Math.abs(Math.sin((props.rotate * Math.PI) / 180))
+	return { paddingBlock: `${((50 + TILT_OVERSCAN_VW) * sin).toFixed(2)}vw` }
+})
 
 // Seul le breakpoint desktop compte : mobile et tablette partagent la même valeur.
 const isDesktop = shallowRef(false)
@@ -69,8 +122,9 @@ const repeat = computed(() => {
 const baseDir = computed(() => (props.defaultDirection === "right" ? -1 : 1))
 
 const itemStyle = computed(() => ({
-	marginInlineEnd: "3vw",
+	marginInlineEnd: props.gap,
 	paddingBlock: props.fit ? props.fitPadding : undefined,
+	gap: hasLogos.value ? props.gap : undefined,
 }))
 
 const { useGsapContext } = useGsap()
@@ -86,7 +140,7 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 	const MAX_RAW_VELOCITY = 6000
 	const MAX_DELTA_RATIO = 3
 	const MAX_SCROLL_BOOST = 14
-	const FONTS_TIMEOUT = 1500
+	const ASSETS_TIMEOUT = 1500
 
 	let loop: ReturnType<typeof horizontalLoop> | null = null
 	let items: HTMLElement[] = []
@@ -120,7 +174,7 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 	}
 
 	// Reconstruit la boucle dès que la largeur d'un item change
-	// (largeur 0 pendant une transition, swap de font tardif, etc.)
+	// (largeur 0 pendant une transition, swap de font tardif, image chargée, etc.)
 	function watchSize(el: HTMLElement) {
 		sizeObserver?.disconnect()
 		lastWidth = el.offsetWidth
@@ -176,9 +230,13 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 
 	async function init() {
 		const id = generation
+		const rail = railEl.value
 
-		// Fonts, avec un timeout pour ne jamais rester bloqué
-		await withTimeout(waitForFontsReady(fontsReady), FONTS_TIMEOUT)
+		// Fonts et images, avec un timeout pour ne jamais rester bloqué
+		await withTimeout(
+			Promise.all([waitForFontsReady(fontsReady), rail && waitForImages(rail)]),
+			ASSETS_TIMEOUT
+		)
 		// Laisse le layout et la transition de page se stabiliser
 		await nextFrames(2)
 		// Pas de construction visible pendant la vague de découverte
@@ -279,24 +337,43 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 </script>
 
 <template>
-	<div class="relative w-full" :style="{ background: bg }">
-		<div
-			ref="wrapperEl"
-			class="relative flex w-full items-center overflow-hidden"
-			role="marquee"
-			:aria-label="text"
-			style="contain: style paint"
-		>
-			<div ref="railEl" class="flex w-max">
-				<span
-					v-for="n in repeat"
-					:key="n"
-					class="block size-fit whitespace-nowrap will-change-transform select-none"
-					:class="[fit ? 'text-fit' : '', itemClass]"
-					:style="itemStyle"
-				>
-					{{ text }}
-				</span>
+	<div class="relative w-full overflow-x-clip" :style="stageStyle">
+		<div class="relative w-full" :style="bandStyle" v-bind="$attrs">
+			<div
+				ref="wrapperEl"
+				class="relative flex w-full items-center overflow-hidden"
+				role="marquee"
+				:aria-label="label"
+				style="contain: style paint"
+			>
+				<div ref="railEl" class="flex w-max shrink-0">
+					<span
+						v-for="n in repeat"
+						:key="n"
+						class="size-fit shrink-0 whitespace-nowrap will-change-transform select-none"
+						:class="[
+							hasLogos ? 'flex items-center' : 'block',
+							fit ? 'text-fit' : '',
+							itemClass,
+						]"
+						:style="itemStyle"
+						:aria-hidden="n > 1 ? 'true' : undefined"
+					>
+						<template v-if="hasLogos">
+							<img
+								v-for="logo in logos"
+								:key="logo.src"
+								:src="logo.src"
+								:alt="logo.alt"
+								:class="logoClass"
+								class="max-w-none shrink-0 object-contain"
+								draggable="false"
+								decoding="async"
+							/>
+						</template>
+						<template v-else>{{ text }}</template>
+					</span>
+				</div>
 			</div>
 		</div>
 	</div>

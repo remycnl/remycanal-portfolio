@@ -17,8 +17,8 @@ useSeoMeta({
 
 		<h2>Publisher</h2>
 		<p>
-			The website is published by <strong>{{ LEGAL.legalName }}</strong
-			>, {{ LEGAL.status }}, registered with the French National Business Register (RNE).
+			The website is published by <strong>{{ LEGAL.legalName }}</strong>,
+			{{ LEGAL.status }}, registered with the French National Business Register (RNE).
 		</p>
 		<ul>
 			<li>SIREN: {{ LEGAL.siren }} · SIRET: {{ LEGAL.siret }}</li>

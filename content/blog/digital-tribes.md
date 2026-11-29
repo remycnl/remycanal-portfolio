@@ -107,7 +107,7 @@ Look for communities built around values and helping, not buying. Balance digita
 
 These communities meet real needs: belonging, identity, connection. Legitimate. But channeling them through consumption serves corporate profit more. I'm not leaving. The connections are real. But I want awareness of the dynamics. Less “resisting manipulation,” more noticing when decisions are pressure versus interest.
 
-> Tribe memberships are both meaningful *and* commercial. Both true.
+> Tribe memberships are both meaningful _and_ commercial. Both true.
 
 Holding that tension is how I participate thoughtfully. Not perfectly, I'll still get caught in hype. But more consciously.
 

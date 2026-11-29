@@ -30,13 +30,13 @@ I also wrote a handful of Tailwind v4 utilities around `text-box-trim`, so text 
 
 Motion follows the same logic. The text effect exists in three places and nowhere else:
 
-| Element | When it moves | Why |
-| --- | --- | --- |
-| Page title | When the page opens | Sets the tone |
-| Section titles | When they enter the screen | Marks the chapters |
-| Quotes | When they enter the screen | The one sentence meant to be remembered |
-| Images and video | Once, when they enter the screen and are ready | A reveal instead of a pop-in |
-| Paragraphs and lists | Never | They're for reading |
+| Element              | When it moves                                  | Why                                     |
+| -------------------- | ---------------------------------------------- | --------------------------------------- |
+| Page title           | When the page opens                            | Sets the tone                           |
+| Section titles       | When they enter the screen                     | Marks the chapters                      |
+| Quotes               | When they enter the screen                     | The one sentence meant to be remembered |
+| Images and video     | Once, when they enter the screen and are ready | A reveal instead of a pop-in            |
+| Paragraphs and lists | Never                                          | They're for reading                     |
 
 Everything else holds still, which is exactly why those few effects work. Constraints make the interesting decisions easier to see.
 
@@ -57,18 +57,20 @@ Writing for the site should be as pleasant as building it. Every file starts wit
 import { defineCollection, defineContentConfig, z } from "@nuxt/content"
 
 export default defineContentConfig({
-  collections: {
-    work: defineCollection({
-      type: "page",
-      source: "work/*.md",
-      schema: z.object({
-        date: z.string().regex(/^\d{4}-\d{2}$/),
-        tone: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-        featured: z.boolean().optional(),
-        tags: z.array(z.enum(["Identité", "Branding", "E-commerce", "UI/UX", "3D"])).optional(),
-      }),
-    }),
-  },
+	collections: {
+		work: defineCollection({
+			type: "page",
+			source: "work/*.md",
+			schema: z.object({
+				date: z.string().regex(/^\d{4}-\d{2}$/),
+				tone: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+				featured: z.boolean().optional(),
+				tags: z
+					.array(z.enum(["Identité", "Branding", "E-commerce", "UI/UX", "3D"]))
+					.optional(),
+			}),
+		}),
+	},
 })
 ```
 

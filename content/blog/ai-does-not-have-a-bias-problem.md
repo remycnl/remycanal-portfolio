@@ -22,7 +22,7 @@ That's the part everyone knows. The more interesting bias is the one that gets i
 
 ## The bias is in the question
 
-Sometimes the data is perfectly accurate and the problem is what we asked for. In 2019, researchers published a study in *Science* about an algorithm used widely across the US health system to decide which patients should get extra care. It predicted future healthcare costs, using cost as a stand-in for need.
+Sometimes the data is perfectly accurate and the problem is what we asked for. In 2019, researchers published a study in _Science_ about an algorithm used widely across the US health system to decide which patients should get extra care. It predicted future healthcare costs, using cost as a stand-in for need.
 
 That sounds reasonable until you remember that less money is spent on Black patients than on white patients with the same level of illness, because of unequal access and unequal treatment. So at the same risk score, Black patients were considerably sicker. Changing what the model was asked to predict shrank the gap substantially.
 
@@ -40,11 +40,11 @@ In 2016, ProPublica reported that COMPAS, a risk tool used in US courts, wrongly
 
 Both claims were true. They were just measuring fairness in different ways, and researchers later showed why they can't both be satisfied: when two groups have different base rates, you can't equalize every kind of fairness at once, unless the predictor is perfect.
 
-| Definition | In plain words | The catch |
-| --- | --- | --- |
-| Demographic parity | The model flags the same share of each group | Ignores real differences in what's being predicted |
-| Equal error rates | People who don't reoffend are wrongly flagged at the same rate in every group | A given score can then mean different things for different groups |
-| Calibration | A score of 7 means the same likelihood of the outcome, whoever you are | Error rates can then differ between groups |
+| Definition         | In plain words                                                                | The catch                                                         |
+| ------------------ | ----------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Demographic parity | The model flags the same share of each group                                  | Ignores real differences in what's being predicted                |
+| Equal error rates  | People who don't reoffend are wrongly flagged at the same rate in every group | A given score can then mean different things for different groups |
+| Calibration        | A score of 7 means the same likelihood of the outcome, whoever you are        | Error rates can then differ between groups                        |
 
 Choosing between these isn't a technical question. It's a question about which mistakes we're willing to tolerate, and who pays for them. No amount of extra data answers it.
 

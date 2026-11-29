@@ -124,7 +124,11 @@ onBeforeUnmount(() => observer?.disconnect())
 					:class="fit"
 				/>
 
-				<UiMediaControls v-if="isVideo && showControls" :video="videoEl" :container="windowEl" />
+				<UiMediaControls
+					v-if="isVideo && showControls"
+					:video="videoEl"
+					:container="windowEl"
+				/>
 			</span>
 		</span>
 		<component :is="as === 'figure' ? 'figcaption' : 'span'" v-if="caption" data-caption>

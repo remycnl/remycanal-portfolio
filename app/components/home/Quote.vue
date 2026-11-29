@@ -457,8 +457,9 @@ useGsapContext(({ gsap, ScrollTrigger, SplitText }) => {
 						:class="QUOTE_SIZE"
 						class="table-cell w-full text-center align-middle leading-none whitespace-nowrap [word-spacing:0.2em] [&_.path-char]:inline-block"
 					>
-						<span>{{ SEGMENT_1 }}</span
-						><span class="path-word-img inline-block px-[0.4em] align-middle">
+						<span>{{ SEGMENT_1 }}</span><span
+							class="path-word-img inline-block px-[0.4em] align-middle"
+						>
 							<NuxtImg
 								src="/quote/simplicity-logo-violet.png"
 								alt=""

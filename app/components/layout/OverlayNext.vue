@@ -141,7 +141,10 @@ class Gauge {
 	}
 
 	push(amount: number, now: number, idle: number = FEEL.idleDelay) {
-		this.goal = Math.min(1, this.goal + amount / (DISTANCE * (1 + FEEL.hardness * this.goal ** 2)))
+		this.goal = Math.min(
+			1,
+			this.goal + amount / (DISTANCE * (1 + FEEL.hardness * this.goal ** 2))
+		)
 		this.lastInput = now
 		this.idle = idle
 	}
@@ -176,7 +179,10 @@ class Gauge {
 			this.goal = 1
 		} else if (!this.held && this.goal > 0 && now - this.lastInput > this.idle) {
 			// Le rappel se tend avec la jauge : doux au début, vif près de la fin.
-			this.goal = Math.max(0, this.goal - (FEEL.drainBase + FEEL.drainGain * this.goal ** 2) * dt)
+			this.goal = Math.max(
+				0,
+				this.goal - (FEEL.drainBase + FEEL.drainGain * this.goal ** 2) * dt
+			)
 		}
 
 		if (reduced) {
@@ -202,7 +208,12 @@ class Gauge {
 	}
 
 	get settled() {
-		return !this.committed && this.goal === 0 && this.shown < 0.001 && Math.abs(this.vel) < 0.01
+		return (
+			!this.committed &&
+			this.goal === 0 &&
+			this.shown < 0.001 &&
+			Math.abs(this.vel) < 0.01
+		)
 	}
 
 	/** Pose la jauge exactement à 0 ou 1, sans reste d'inertie. */
@@ -225,7 +236,10 @@ class Gauge {
  *
  * `behavior: "instant"` : un `scroll-behavior: smooth` du site ne doit jamais ralentir ça.
  */
-function pinToTop(oldGone: () => boolean, scroller: () => HTMLElement | null | undefined) {
+function pinToTop(
+	oldGone: () => boolean,
+	scroller: () => HTMLElement | null | undefined
+) {
 	return new Promise<void>((resolve) => {
 		const waitingSince = performance.now()
 		let pinnedSince = 0
@@ -697,7 +711,9 @@ onBeforeUnmount(() => teardown?.())
 					aria-hidden="true"
 				>
 					<span class="cue" />
-					<span class="opacity-55 transition-opacity duration-300 group-hover:opacity-100">
+					<span
+						class="opacity-55 transition-opacity duration-300 group-hover:opacity-100"
+					>
 						{{ isDesktopPointer ? "Keep scrolling" : "Keep swiping" }}
 					</span>
 				</span>

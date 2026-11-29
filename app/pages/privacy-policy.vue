@@ -20,8 +20,7 @@ useSeoMeta({
 		<p>
 			The controller is {{ LEGAL.legalName }} (SIREN {{ LEGAL.siren }}). For any question
 			or request about your data, write to
-			<a :href="`mailto:${LEGAL.email}`">{{ LEGAL.email }}</a
-			>.
+			<a :href="`mailto:${LEGAL.email}`">{{ LEGAL.email }}</a>.
 		</p>
 
 		<h2>Data processed, purposes and legal bases</h2>
@@ -148,15 +147,11 @@ useSeoMeta({
 		</ul>
 		<p>
 			To exercise these rights, write to
-			<a :href="`mailto:${LEGAL.email}`">{{ LEGAL.email }}</a
-			>. I may ask you to prove your identity, and I answer within one month. If you
-			believe your rights are not respected, you may lodge a complaint with the French
-			data protection authority, the CNIL (<a
-				href="https://www.cnil.fr"
-				rel="noopener"
-				target="_blank"
-				>cnil.fr</a
-			>), or with your local supervisory authority.
+			<a :href="`mailto:${LEGAL.email}`">{{ LEGAL.email }}</a>. I may ask you to prove
+			your identity, and I answer within one month. If you believe your rights are not
+			respected, you may lodge a complaint with the French data protection authority, the
+			CNIL (<a href="https://www.cnil.fr" rel="noopener" target="_blank">cnil.fr</a>), or
+			with your local supervisory authority.
 		</p>
 
 		<h2>Mandatory and optional data</h2>

@@ -514,7 +514,7 @@ onBeforeUnmount(() => {
 	>
 		<!-- `starting:` : le fondu joue tout seul à l'apparition, rien à orchestrer en JS. -->
 		<div
-			class="absolute inset-0 bg-black/85 transition-opacity duration-300 ease-out starting:opacity-0 motion-reduce:transition-none"
+			class="absolute inset-0 bg-black/85 transition-opacity duration-300 ease-out motion-reduce:transition-none starting:opacity-0"
 			:class="shown ? 'opacity-100' : 'opacity-0'"
 		/>
 
@@ -522,7 +522,12 @@ onBeforeUnmount(() => {
 			ref="stage"
 			class="absolute inset-0 m-auto overflow-hidden rounded-lg bg-white shadow-2xl"
 		>
-			<img v-if="kind === 'image'" :src :alt="label" class="block size-full object-contain" />
+			<img
+				v-if="kind === 'image'"
+				:src
+				:alt="label"
+				class="block size-full object-contain"
+			/>
 			<canvas v-else ref="zoomCanvas" class="block size-full" />
 		</figure>
 
@@ -530,7 +535,7 @@ onBeforeUnmount(() => {
 			type="button"
 			autofocus
 			aria-label="Close preview"
-			class="font-vg5000 absolute top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] grid size-11 cursor-pointer place-items-center rounded-full bg-white/10 text-2xl text-white transition duration-300 ease-out hover:bg-white/20 starting:opacity-0 motion-reduce:transition-none"
+			class="font-vg5000 absolute top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] grid size-11 cursor-pointer place-items-center rounded-full bg-white/10 text-2xl text-white transition duration-300 ease-out hover:bg-white/20 motion-reduce:transition-none starting:opacity-0"
 			:class="shown ? 'opacity-100 delay-200' : 'opacity-0'"
 			@click="collapse"
 		>
@@ -538,7 +543,7 @@ onBeforeUnmount(() => {
 		</button>
 
 		<p
-			class="font-vg5000 absolute inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] flex items-center justify-center gap-4 px-4 text-xs tracking-[0.14em] text-white/80 uppercase transition duration-300 ease-out starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none"
+			class="font-vg5000 absolute inset-x-0 bottom-[max(1.25rem,env(safe-area-inset-bottom))] flex items-center justify-center gap-4 px-4 text-xs tracking-[0.14em] text-white/80 uppercase transition duration-300 ease-out motion-reduce:transition-none starting:translate-y-2 starting:opacity-0"
 			:class="shown ? 'opacity-100 delay-200' : 'opacity-0'"
 		>
 			<span class="truncate">{{ label }}</span>

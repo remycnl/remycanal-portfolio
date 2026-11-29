@@ -224,7 +224,7 @@ async function copyEmail() {
 				</nav>
 
 				<p
-					class="font-vg5000 text-fit pointer-events-auto self-end justify-self-end rotate-180 text-[0.65rem] tracking-[0.15em] whitespace-nowrap [writing-mode:vertical-lr] [grid-area:copy] sm:rotate-0 sm:justify-self-start sm:text-left sm:[writing-mode:horizontal-tb] lg:justify-self-center lg:text-center"
+					class="font-vg5000 text-fit pointer-events-auto rotate-180 self-end justify-self-end text-[0.65rem] tracking-[0.15em] whitespace-nowrap [grid-area:copy] [writing-mode:vertical-lr] sm:rotate-0 sm:justify-self-start sm:text-left sm:[writing-mode:horizontal-tb] lg:justify-self-center lg:text-center"
 					:class="themeClasses.legalMuted"
 				>
 					© {{ year }} Rémy Canal — All rights reserved

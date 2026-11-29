@@ -14,8 +14,7 @@ useSeoMeta({
 		<h2>Creation</h2>
 		<p>
 			Design, development, 3D models, illustrations, logos, stickers and photography by
-			<strong>{{ LEGAL.name }}</strong
-			>.
+			<strong>{{ LEGAL.name }}</strong>.
 		</p>
 		<p>© {{ CREDITS.year }} {{ LEGAL.name }}. All rights reserved.</p>
 

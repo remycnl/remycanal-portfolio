@@ -81,24 +81,24 @@ Eco-design is mostly subtraction, and a lot of it happens before any code. Nuxt 
 
 ```ts
 export default defineNuxtConfig({
-  nitro: {
-    compressPublicAssets: true,
-    prerender: { crawlLinks: true, routes: ["/"] },
-  },
-  routeRules: {
-    "/_nuxt/**": {
-      headers: { "cache-control": "public, max-age=31536000, immutable" },
-    },
-  },
-  experimental: {
-    defaults: {
-      nuxtLink: { prefetchOn: { visibility: false, interaction: true } },
-    },
-  },
-  image: {
-    format: ["avif", "webp"],
-    quality: 70,
-  },
+	nitro: {
+		compressPublicAssets: true,
+		prerender: { crawlLinks: true, routes: ["/"] },
+	},
+	routeRules: {
+		"/_nuxt/**": {
+			headers: { "cache-control": "public, max-age=31536000, immutable" },
+		},
+	},
+	experimental: {
+		defaults: {
+			nuxtLink: { prefetchOn: { visibility: false, interaction: true } },
+		},
+	},
+	image: {
+		format: ["avif", "webp"],
+		quality: 70,
+	},
 })
 ```
 

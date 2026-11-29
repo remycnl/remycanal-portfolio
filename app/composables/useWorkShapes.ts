@@ -13,7 +13,10 @@ import { computeWorkShapes, type WorkShape } from "@/utils/work-shapes.ts"
  * @param grid Élément qui contient les cellules `[data-path]`.
  * @param source Source réactive qui, en changeant, impose de re-mesurer (la liste des projets).
  */
-export function useWorkShapes(grid: Readonly<Ref<HTMLElement | null>>, source: WatchSource) {
+export function useWorkShapes(
+	grid: Readonly<Ref<HTMLElement | null>>,
+	source: WatchSource
+) {
 	const shapes = shallowRef<Record<string, WorkShape>>({})
 	const ready = ref(false)
 

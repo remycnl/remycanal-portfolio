@@ -30,21 +30,21 @@ I like that this work needs both sensitivity and precision. A layout has to look
 
 Before choosing a library or writing an animation, I try to name the feeling the page should leave behind. That one word gives every technical decision a direction:
 
-| Feeling | What it asks for | What it looks like in practice |
-| --- | --- | --- |
-| Calm | Slow, decelerating motion and few moving parts | Long ease-out curves, generous spacing, one thing at a time |
-| Curious | Things revealed as you explore | Reveals on scroll, hover states that show a little more |
-| Playful | Overshoot, small rotations, quick responses | Springy easing, short durations, slightly irregular timing |
-| Focused | Almost nothing moves | Instant feedback, no decorative motion, strong focus states |
+| Feeling | What it asks for                               | What it looks like in practice                              |
+| ------- | ---------------------------------------------- | ----------------------------------------------------------- |
+| Calm    | Slow, decelerating motion and few moving parts | Long ease-out curves, generous spacing, one thing at a time |
+| Curious | Things revealed as you explore                 | Reveals on scroll, hover states that show a little more     |
+| Playful | Overshoot, small rotations, quick responses    | Springy easing, short durations, slightly irregular timing  |
+| Focused | Almost nothing moves                           | Instant feedback, no decorative motion, strong focus states |
 
 Then I encode it, so the feeling lives in one place instead of being scattered across components:
 
 ```css
 :root {
-  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-playful: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --duration-calm: 900ms;
-  --duration-playful: 350ms;
+	--ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+	--ease-playful: cubic-bezier(0.34, 1.56, 0.64, 1);
+	--duration-calm: 900ms;
+	--duration-playful: 350ms;
 }
 ```
 

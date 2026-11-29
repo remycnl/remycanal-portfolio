@@ -23,9 +23,9 @@ withDefaults(
 			"/stickers/flower_violet.svg",
 			"/stickers/dog_violet.svg",
 			"/stickers/characterFull_violet.svg",
-      "/stickers/computer_violet.svg",
+			"/stickers/computer_violet.svg",
 		],
-	},
+	}
 )
 
 const DESKTOP_QUERY = "(min-width: 1024px)"
@@ -61,7 +61,9 @@ const patternScale = ref(1)
 
 // Read synchronously on the client: the reveal directive runs before `onMounted`.
 const isDesktop = ref(import.meta.client ? matchesDesktop() : false)
-const revealTheme = computed(() => (isDesktop.value ? REVEAL_THEME.page : REVEAL_THEME.card))
+const revealTheme = computed(() =>
+	isDesktop.value ? REVEAL_THEME.page : REVEAL_THEME.card
+)
 
 let observer: IntersectionObserver | null = null
 let unsubscribeResize: (() => void) | null = null
@@ -123,7 +125,7 @@ onMounted(() => {
 			started = true
 			void patternRef.value?.pop()
 		},
-		{ threshold: 0.3 },
+		{ threshold: 0.3 }
 	)
 	observer.observe(card)
 
@@ -144,10 +146,12 @@ onBeforeUnmount(() => {
 			≥ lg : text and button on the left, square violet card with the pattern on the right.
 		-->
 		<div
-			class="relative isolate flex min-h-136 flex-col overflow-hidden rounded-lg bg-violet p-edge text-white lg:grid lg:min-h-0 lg:grid-cols-2 lg:items-center lg:gap-12 lg:overflow-visible lg:rounded-none lg:bg-transparent lg:p-0 lg:text-black xl:gap-20"
+			class="bg-violet p-edge relative isolate flex min-h-136 flex-col overflow-hidden rounded-lg text-white lg:grid lg:min-h-0 lg:grid-cols-2 lg:items-center lg:gap-12 lg:overflow-visible lg:rounded-none lg:bg-transparent lg:p-0 lg:text-black xl:gap-20"
 		>
 			<!-- Text -->
-			<div class="relative z-10 flex flex-col gap-5 lg:col-start-1 lg:row-start-1 lg:gap-8">
+			<div
+				class="relative z-10 flex flex-col gap-5 lg:col-start-1 lg:row-start-1 lg:gap-8"
+			>
 				<!-- The key replays the reveal with the right theme if the breakpoint is crossed. -->
 				<h2
 					:key="revealTheme"
@@ -164,14 +168,19 @@ onBeforeUnmount(() => {
 
 				<!-- From lg: under the text, on the page -->
 				<div class="hidden self-start lg:block">
-					<UiAnimatedButton v-bind="BUTTON_COLORS.page" :label="label" :to="to" size="large" />
+					<UiAnimatedButton
+						v-bind="BUTTON_COLORS.page"
+						:label="label"
+						:to="to"
+						size="large"
+					/>
 				</div>
 			</div>
 
 			<!-- Visual: fills the block below lg, becomes the right-hand card from lg -->
 			<div
 				ref="card"
-				class="absolute inset-0 z-0 overflow-hidden lg:relative lg:inset-auto lg:col-start-2 lg:row-start-1 lg:aspect-square lg:rounded-lg lg:bg-violet"
+				class="lg:bg-violet absolute inset-0 z-0 overflow-hidden lg:relative lg:inset-auto lg:col-start-2 lg:row-start-1 lg:aspect-square lg:rounded-lg"
 			>
 				<UiStickerPattern
 					ref="pattern"

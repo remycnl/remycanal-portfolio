@@ -42,13 +42,13 @@ Most of the time, the moment doesn't exist. The change on screen was already the
 
 Restraint isn't a rule against messages. It's a rule against messages that carry no information, so the question is always what the visitor can't already see or infer:
 
-| Situation | What I do | Why |
-| --- | --- | --- |
-| The result is visible on screen | Say nothing | The change is the message |
-| The action can be reversed | Do it, then offer Undo | Cheaper than asking first |
-| The action is destructive and permanent | Ask, and name the consequence | The one place where friction earns its keep |
-| Something failed and the visitor can't see it | Say so immediately, with a next step | Silence here is a bug |
-| The system changed something the visitor didn't trigger | Say so, briefly | People can't infer what they didn't cause |
+| Situation                                               | What I do                            | Why                                         |
+| ------------------------------------------------------- | ------------------------------------ | ------------------------------------------- |
+| The result is visible on screen                         | Say nothing                          | The change is the message                   |
+| The action can be reversed                              | Do it, then offer Undo               | Cheaper than asking first                   |
+| The action is destructive and permanent                 | Ask, and name the consequence        | The one place where friction earns its keep |
+| Something failed and the visitor can't see it           | Say so immediately, with a next step | Silence here is a bug                       |
+| The system changed something the visitor didn't trigger | Say so, briefly                      | People can't infer what they didn't cause   |
 
 ## Structure does the talking
 
@@ -62,13 +62,13 @@ The Close button is the smallest example. It shows the most useful thing for the
 
 Microcopy is where restraint is most visible, and where it's easiest to practise. A good message says what happened and what to do next, then gets out of the way:
 
-| Chatty | Quieter |
-| --- | --- |
-| “Your changes have been successfully saved.” | Autosave with no message, or a plain “Saved” that fades |
-| “Are you sure you want to delete this?” | “Deleted.” and an Undo button |
-| “Oops! Something went wrong.” | “Couldn't send. Check your connection and try again.” |
-| “No results found.” | “Nothing matches “fjord.” Try fewer words.” |
-| “Welcome back! We're so glad to see you again.” | Nothing. Show what they came for |
+| Chatty                                          | Quieter                                                 |
+| ----------------------------------------------- | ------------------------------------------------------- |
+| “Your changes have been successfully saved.”    | Autosave with no message, or a plain “Saved” that fades |
+| “Are you sure you want to delete this?”         | “Deleted.” and an Undo button                           |
+| “Oops! Something went wrong.”                   | “Couldn't send. Check your connection and try again.”   |
+| “No results found.”                             | “Nothing matches “fjord.” Try fewer words.”             |
+| “Welcome back! We're so glad to see you again.” | Nothing. Show what they came for                        |
 
 Anything that's only there to sound friendly is the interface talking to itself.
 
