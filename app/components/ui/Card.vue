@@ -177,7 +177,7 @@ function onClick(event: MouseEvent) {
 		:class="[
 			'block self-start',
 			compact
-				? 'rounded-lg bg-black p-1.5 transition-transform duration-200 ease-out active:scale-[0.98] lg:p-2'
+				? 'rounded-lg bg-black p-1.5 transition-transform duration-200 ease-out data-pressed:scale-[0.98] lg:p-2 [@media(hover:hover)_and_(pointer:fine)]:active:scale-[0.98]'
 				: 'card-link @container [-webkit-tap-highlight-color:transparent]',
 		]"
 		:aria-busy="isOpening"

@@ -14,7 +14,6 @@
 	--card-gap-hover: min(0.6rem, 3.2cqw);
 	--card-gap-press: min(1rem, 6cqw);
 	--card-press-duration: 220ms;
-	--card-press-delay: 0ms;
 
 	/* État au repos */
 	--card-gap: 0px;
@@ -116,8 +115,20 @@
 	--card-frame-duration: 250ms;
 }
 
-/* Pressé, ou navigation en cours. */
-.card-link:active,
+/* Pressé à la souris. */
+@media (hover: hover) and (pointer: fine) {
+	.card-link:active {
+		--card-gap: var(--card-gap-press);
+		--card-image-scale: 1;
+		--card-frame-opacity: 1;
+		--card-frame-duration: 250ms;
+		--card-duration: var(--card-press-duration);
+		--card-spring: var(--card-ease);
+	}
+}
+
+/* Pressé au tactile (`data-pressed`, posé par le plugin `card-press`), ou navigation en cours. */
+.card-link[data-pressed],
 .card-link[aria-busy="true"] {
 	--card-gap: var(--card-gap-press);
 	--card-image-scale: 1;
@@ -125,12 +136,6 @@
 	--card-frame-duration: 250ms;
 	--card-duration: var(--card-press-duration);
 	--card-spring: var(--card-ease);
-	--card-delay: var(--card-press-delay);
-}
-
-/* Navigation lancée : on anime tout de suite, sans délai. */
-.card-link[aria-busy="true"] {
-	--card-delay: 0ms;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -138,17 +143,16 @@
 /* -------------------------------------------------------------------------- */
 
 /*
- * Doux, sans rebond, et sans réaction quand le doigt commence à scroller :
- * le délai de 70 ms ne s'applique qu'à l'entrée dans l'état pressé, et un scroll
- * annule `:active` avant que l'animation ne démarre.
- * Doit rester le complément exact de la media query du survol ci-dessus.
+ * Doux, sans rebond : entrée rapide, relâchement lent. Le délai avant l'état pressé,
+ * le maintien minimum après un tap et l'annulation au scroll sont gérés par le plugin
+ * `card-press`. Doit rester le complément exact de la media query du survol ci-dessus.
  */
 @media (hover: none), (pointer: coarse) {
 	.card-link {
-		--card-duration: 260ms;
+		--card-press-duration: 240ms;
+		--card-duration: 480ms;
 		--card-spring: var(--card-ease);
 		--card-gap-press: var(--card-gap-hover);
-		--card-press-delay: 70ms;
 	}
 }
 
