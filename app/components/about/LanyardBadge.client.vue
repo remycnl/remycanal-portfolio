@@ -16,13 +16,7 @@ useLanyardBadge({ container, canvas, data: badgeData })
 </script>
 
 <template>
-	<div ref="container" class="relative h-svh w-full select-none">
-		<!--
-			Pas de classe de curseur ni de pointer-events ici : le composable gère les deux lui-même
-			(voir supportsTouch / setBadgeInteractive dans useLanyardBadge.ts), en JS plutôt qu'en CSS,
-			pour détecter fiablement les appareils tactiles (y compris hybrides souris + tactile) et
-			éviter que le canvas ne capture toute la page en permanence sur un poste à la souris.
-		-->
-		<canvas ref="canvas" class="absolute inset-0 h-full w-full" />
+	<div ref="container" class="pointer-events-none relative h-svh w-full">
+		<canvas ref="canvas" class="absolute top-0 left-0 h-full w-full select-none" />
 	</div>
 </template>

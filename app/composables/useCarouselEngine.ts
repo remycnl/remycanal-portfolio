@@ -8,6 +8,7 @@ type ElementRef = Readonly<ShallowRef<HTMLElement | null>>
 type SpringKey = "focus" | "press" | "skew" | "shift" | "pointerX" | "pointerY"
 type SpringRecord = Record<SpringKey, number>
 type Smooth = (rate: number) => number
+/** `scroll` : desktop, piloté par le scroll. `drag` / `spring` : responsive, piloté au doigt ou aux flèches. */
 type Phase = "scroll" | "drag" | "spring"
 
 export interface CarouselPointer {
@@ -26,7 +27,7 @@ export interface CarouselBridge {
 }
 
 export interface CarouselElements {
-	/** Scroll-pinned wrapper whose height equals the viewport height plus the travel distance */
+	/** Scroll-pinned wrapper (desktop only) whose height equals the viewport height plus the travel distance */
 	section: ElementRef
 	/** Sticky full-screen frame in which the active card is centered */
 	viewport: ElementRef
@@ -57,6 +58,7 @@ interface EngineConfig {
 
 interface Engine {
 	wake: () => void
+	goTo: (index: number) => void
 	destroy: () => void
 }
 
@@ -249,9 +251,8 @@ function createEngine(config: EngineConfig): Engine | undefined {
 	let pitch = 1
 	let trackTarget = 0
 	let writtenPosition = Number.NaN
-	let writtenScroll = Number.NaN
 	let lastActive = -1
-	let phase: Phase = "scroll"
+	let phase: Phase = isMobile ? "spring" : "scroll"
 	let trigger: ScrollTriggerStatic | undefined
 	let visible = false
 	let awake = false
@@ -280,26 +281,15 @@ function createEngine(config: EngineConfig): Engine | undefined {
 		pitch = centers.length > 1 ? distance / (centers.length - 1) : extent
 		snapProgress =
 			distance > 0 ? centers.map((center) => clamp(center / distance, 0, 1)) : [0]
-		section.style.height = `${viewport.clientHeight + distance}px`
+
+		// Seul le desktop a besoin d'une piste de scroll ; en responsive la section garde sa hauteur.
+		if (!isMobile) section.style.height = `${viewport.clientHeight + distance}px`
 	}
 
 	function scrollPositionFor(center: number) {
 		if (!trigger) return window.scrollY
 		const span = trigger.end - trigger.start
 		return trigger.start + (distance > 0 ? (center / distance) * span : 0)
-	}
-
-	function syncScroll() {
-		const y = scrollPositionFor(clamp(trackState.position, 0, distance))
-		if (Math.abs(y - writtenScroll) < 0.5) return
-		writtenScroll = y
-		scrollTo(y)
-	}
-
-	function endSpring() {
-		syncScroll()
-		phase = "scroll"
-		writtenScroll = Number.NaN
 	}
 
 	function paint(slot: Slot) {
@@ -345,7 +335,6 @@ function createEngine(config: EngineConfig): Engine | undefined {
 
 		trackState.position = trackTarget
 		trackState.velocity = 0
-		endSpring()
 	}
 
 	function render(delta: number, instant: boolean) {
@@ -359,12 +348,9 @@ function createEngine(config: EngineConfig): Engine | undefined {
 		if (instant) {
 			trackState.position = trackTarget
 			trackState.velocity = 0
-			if (phase === "spring") endSpring()
 		} else {
 			stepTrack(smooth, delta)
 		}
-
-		if (phase !== "scroll") syncScroll()
 
 		if (trackState.position !== writtenPosition) {
 			writtenPosition = trackState.position
@@ -392,9 +378,7 @@ function createEngine(config: EngineConfig): Engine | undefined {
 		}
 
 		let animating =
-			phase !== "scroll" ||
-			trackState.position !== trackTarget ||
-			trackState.velocity !== 0
+			phase === "drag" || trackState.position !== trackTarget || trackState.velocity !== 0
 		let nearest = Infinity
 		let nearestIndex = 0
 
@@ -452,29 +436,40 @@ function createEngine(config: EngineConfig): Engine | undefined {
 		return rect.bottom > -margin && rect.top < window.innerHeight + margin
 	}
 
+	/** Responsive : glisse vers la carte `index` (flèches, focus clavier). */
+	function goTo(index: number) {
+		if (!isMobile || destroyed || drag.active) return
+		trackTarget = centers[clamp(index, 0, slots.length - 1)] ?? 0
+		phase = "spring"
+		wake()
+	}
+
 	function reveal(index: number) {
+		if (isMobile) {
+			goTo(index)
+			return
+		}
 		const slot = slots[index]
 		if (!slot) return
 		scrollTo(scrollPositionFor(slot.center))
 	}
 
+	/** Desktop : le scroll de la page pilote le track. */
 	function mountScrollDriver() {
 		trigger = ScrollTrigger.create({
 			trigger: section,
 			start: "top top",
 			end: () => `+=${distance}`,
 			onUpdate: (self) => {
-				if (phase !== "scroll") return
 				trackTarget = self.progress * distance
 				wake()
 			},
 			onRefresh: (self) => {
-				if (phase === "scroll") trackTarget = self.progress * distance
+				trackTarget = self.progress * distance
 				render(0, true)
 			},
 			snap: {
-				snapTo: (progress: number) =>
-					phase === "scroll" ? snapToNearest(snapProgress, progress) : progress,
+				snapTo: (progress: number) => snapToNearest(snapProgress, progress),
 				inertia: false,
 				duration: { min: 0.25, max: 0.5 },
 				ease: "power3.out",
@@ -492,6 +487,7 @@ function createEngine(config: EngineConfig): Engine | undefined {
 		}
 	}
 
+	/** Responsive : swipe au doigt, avec ressort et snap sur la carte la plus proche. */
 	function mountDragLayer() {
 		let suppressClick = false
 		let clickTimer = 0
@@ -499,13 +495,6 @@ function createEngine(config: EngineConfig): Engine | undefined {
 		const isMoving = () =>
 			Math.abs(trackState.velocity) > CATCH_VELOCITY ||
 			Math.abs(trackTarget - trackState.position) > CATCH_DISTANCE
-
-		function resumeScroll() {
-			phase = "scroll"
-			writtenScroll = Number.NaN
-			trackTarget = trigger ? trigger.progress * distance : trackState.position
-			wake()
-		}
 
 		function release(now: number, flick: boolean) {
 			const fresh = flick && now - drag.lastTime <= VELOCITY_STALE_MS
@@ -549,9 +538,10 @@ function createEngine(config: EngineConfig): Engine | undefined {
 				const dy = event.clientY - drag.startY
 				if (Math.hypot(dx, dy) < DRAG_SLOP) return
 
+				// Geste vertical : on rend la main au scroll de la page.
 				if (Math.abs(dy) > Math.abs(dx)) {
 					drag.pointerId = -1
-					if (drag.catching) resumeScroll()
+					if (drag.catching) release(event.timeStamp, false)
 					return
 				}
 
@@ -592,7 +582,7 @@ function createEngine(config: EngineConfig): Engine | undefined {
 			if (!wasActive) {
 				if (!wasCatching) return
 				if (event.type === "pointercancel") {
-					resumeScroll()
+					release(event.timeStamp, false)
 					return
 				}
 			}
@@ -613,20 +603,25 @@ function createEngine(config: EngineConfig): Engine | undefined {
 			event.stopPropagation()
 		}
 
-		function onWheel() {
-			if (phase === "spring") resumeScroll()
-		}
-
 		surface.addEventListener("pointerdown", onPointerDown, { passive: true, signal })
 		window.addEventListener("pointermove", onPointerMove, { passive: true, signal })
 		window.addEventListener("pointerup", onPointerEnd, { passive: true, signal })
 		window.addEventListener("pointercancel", onPointerEnd, { passive: true, signal })
 		window.addEventListener("click", onClick, { capture: true, signal })
-		window.addEventListener("wheel", onWheel, { passive: true, signal })
 
 		return () => {
 			window.clearTimeout(clickTimer)
 		}
+	}
+
+	/** Responsive : sans ScrollTrigger, on remesure soi-même au changement de largeur. */
+	function onViewportResize() {
+		if (drag.active) return
+		measure()
+		trackTarget = centers[Math.max(lastActive, 0)] ?? 0
+		trackState.position = trackTarget
+		trackState.velocity = 0
+		render(0, true)
 	}
 
 	function resetStyles() {
@@ -645,7 +640,10 @@ function createEngine(config: EngineConfig): Engine | undefined {
 
 	measure()
 
-	const unmounts = [mountScrollDriver(), ...(isMobile ? [mountDragLayer()] : [])]
+	// Client uniquement : createEngine n'est appelé qu'une fois monté.
+	const unmounts = isMobile
+		? [mountDragLayer(), useViewportResize(onViewportResize)]
+		: [mountScrollDriver()]
 
 	surface.addEventListener(
 		"focusin",
@@ -696,7 +694,7 @@ function createEngine(config: EngineConfig): Engine | undefined {
 		resetStyles()
 	}
 
-	return { wake, destroy }
+	return { wake, goTo, destroy }
 }
 
 export function useCarouselEngine({
@@ -758,5 +756,8 @@ export function useCarouselEngine({
 		}
 	}, section)
 
-	return { wake: () => engine?.wake() }
+	return {
+		wake: () => engine?.wake(),
+		goTo: (index: number) => engine?.goTo(index),
+	}
 }

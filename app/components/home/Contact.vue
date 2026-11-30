@@ -140,13 +140,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-	<section class="section-p-x pb-section">
+	<section class="-mt-70 md:-mt-120 lg:-mt-80 2xl:-mt-100 section-p-x pb-edge">
 		<!--
 			< lg : a single violet card, white text, pattern behind, button in the card.
 			≥ lg : text and button on the left, square violet card with the pattern on the right.
 		-->
 		<div
-			class="bg-violet p-edge relative isolate flex min-h-136 flex-col overflow-hidden rounded-lg text-white lg:grid lg:min-h-0 lg:grid-cols-2 lg:items-center lg:gap-12 lg:overflow-visible lg:rounded-none lg:bg-transparent lg:p-0 lg:text-black xl:gap-20"
+			class="bg-violet p-edge relative isolate flex min-h-100 flex-col overflow-hidden rounded-lg text-white lg:grid lg:min-h-0 lg:grid-cols-2 lg:items-center lg:gap-12 lg:overflow-visible lg:rounded-none lg:bg-transparent lg:p-0 lg:text-black xl:gap-20"
 		>
 			<!-- Text -->
 			<div

@@ -1,6 +1,13 @@
 <template>
 	<section class="relative min-h-svh text-white">
 		<LazyAboutLanyardBadge v-if="!pageTransitionActive" class="z-1" :data="myBadgeData" />
+		<NuxtImg
+			src="/logos/R-black-light.svg"
+			alt=""
+			aria-hidden="true"
+			decoding="async"
+			class="pointer-events-none absolute top-0 right-0 hidden w-[clamp(22rem,55vw,75rem)] translate-x-[25%] translate-y-[-20%] select-none md:block"
+		/>
 		<div
 			class="p-edge pointer-events-none absolute inset-x-0 bottom-0 z-0 select-none"
 			aria-hidden="true"

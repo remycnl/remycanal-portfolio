@@ -443,7 +443,7 @@ useGsapContext(({ gsap, ScrollTrigger, SplitText }) => {
 </script>
 
 <template>
-	<section ref="sectionRef" class="relative">
+	<section ref="sectionRef" class="relative -mt-80 md:-mt-200 lg:-mt-30 2xl:-mt-80">
 		<p class="sr-only">Simplicity is the ultimate sophistication — Leonardo da Vinci</p>
 
 		<div class="relative h-svh">

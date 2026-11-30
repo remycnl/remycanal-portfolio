@@ -113,6 +113,16 @@ const BADGE_RAISE_MOBILE = 0.12
 const RAISE_MOBILE_ASPECT = 0.6
 const RAISE_DESKTOP_ASPECT = 1
 
+// ─── Débordement du canvas ───────────────────────────────────────────────────
+// Le cadrage reste celui du conteneur, mais le canvas est plus grand que lui : le badge reste visible
+// quand on l'étire hors du conteneur (WebGL ne dessine jamais hors de son propre rectangle).
+// Horizontalement : le canvas va jusqu'aux bords de la fenêtre. Verticalement : part de la hauteur du
+// conteneur. En bas ≈ la course max du drag (MAX_DRAG_ERROR) + l'étirement de la sangle ; en haut on
+// reste bien sous l'ancre, pour que l'embout de fixation et le bout de la sangle restent hors champ.
+const OVERSCAN_TOP = 0.25
+const OVERSCAN_BOTTOM = 0.8
+const ANCHOR_CLEARANCE = 0.15 // unités monde : distance mini entre le haut du canvas et l'ancre
+
 // ─── Arrivée sur la page : le badge tombe du haut une fois la transition de page terminée ──
 const DROP_CLEARANCE = 0.1 // marge au-dessus du bord haut du cadre : la carte démarre hors champ
 const DROP_TILT = 0.12 // léger angle initial (rad) pour que la chute ne soit pas parfaitement raide
@@ -125,7 +135,9 @@ const FLIP_STIFFNESS = 90
 const FLIP_DAMPING = 14
 
 // ─── Tactile ─────────────────────────────────────────────────────────────────
-// Le canvas laisse le navigateur gérer le scroll vertical (touch-action: pan-y), et la carte décide au
+// Sur un appareil tactile, seule une "zone de prise" qui suit le badge à l'écran reçoit les gestes (voir
+// updateTouchProxy) : partout ailleurs, ni le canvas ni le conteneur ne captent quoi que ce soit.
+// Cette zone laisse le navigateur gérer le scroll vertical (touch-action: pan-y), et la carte décide au
 // premier mouvement si le geste est pour elle ou pour la page (voir resolveTouchIntent) :
 //  • geste horizontal                                    → la carte
 //  • geste vertical, page qui peut défiler dans ce sens   → scroll de la page
@@ -140,6 +152,13 @@ const TOUCH_HIT_OFFSETS = [
 	[0, 1],
 	[0, -1],
 ] as const
+const TOUCH_PROXY_CAP_OFFSET = 0.03 // unités monde : haut de l'embout, au-dessus du point d'attache
+
+// ─── Survol souris ───────────────────────────────────────────────────────────
+// Le badge bouge tout seul (balancement après un lâcher) : un survol calculé une seule fois, au dernier
+// mouvement de la souris, devient faux dès que le badge passe sous le pointeur immobile ou s'en va.
+// Tant que la boucle de rendu tourne, on le revérifie donc toutes les N frames (≈ 10 fois par seconde).
+const HOVER_RECHECK_FRAMES = 6
 
 // ─── Chargement ──────────────────────────────────────────────────────────────
 const MAX_TEXTURE_SCALE = 2 // plafond du sur-échantillonnage des faces de la carte
@@ -383,7 +402,10 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 	let touchIntent: TouchIntent = "drag" // souris : toujours "drag" ; tactile : décidé au 1er mouvement
 	let activePointerId = -1
 	let holdTimer = 0
-	let boundCanvas: HTMLCanvasElement | null = null // canvas sur lequel les écouteurs sont posés
+	// Élément sur lequel les écouteurs sont posés : le canvas (activé seulement au survol du badge) sur un
+	// poste sans tactile, la zone de prise qui suit le badge (touchProxy) dès que l'appareil a du tactile.
+	let boundSurface: HTMLElement | null = null
+	let touchProxy: HTMLDivElement | null = null
 	let pickTargets: THREE.Object3D[] = [] // objets testés au raycast (carte + embout), alloué une seule fois
 
 	// Flip (ressort sur la rotation Y de la face visible)
@@ -391,7 +413,13 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 	let flipAngle = 0
 	let flipVelocity = 0
 
-	let frameTopY = REST_CLIP_Y + STRAP_VISIBLE_HEIGHT // bord haut du cadre visible (monde), mis à jour au resize
+	let frameTopY = REST_CLIP_Y + STRAP_VISIBLE_HEIGHT // bord haut du canvas (monde), mis à jour au resize
+	let layoutKey = "" // dernière géométrie appliquée au canvas : évite de redimensionner pour rien
+	// Géométrie du canvas par rapport au conteneur (px CSS) : sert à projeter le badge vers la zone de prise
+	let canvasCssWidth = 1
+	let canvasCssHeight = 1
+	let canvasPadLeft = 0
+	let canvasPadTop = 0
 
 	let rafId = 0
 	let accumulator = 0
@@ -459,8 +487,10 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 	}
 
 	function observeVisibility() {
-		const containerEl = options.container.value
-		if (!containerEl) return
+		// On observe le canvas (qui déborde du conteneur) et non le conteneur : le rendu ne se met en
+		// pause que si plus aucun pixel du canvas n'est à l'écran.
+		const target = options.canvas.value ?? options.container.value
+		if (!target) return
 		intersectionObserver = new IntersectionObserver(
 			([entry]) => {
 				isInViewport = entry?.isIntersecting ?? true
@@ -469,7 +499,7 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 			},
 			{ threshold: 0 }
 		)
-		intersectionObserver.observe(containerEl)
+		intersectionObserver.observe(target)
 		document.addEventListener("visibilitychange", handleVisibilityChange)
 	}
 
@@ -1116,6 +1146,18 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 		syncBand()
 		syncCard()
 		renderer.render(scene, camera)
+		updateTouchProxy() // matrixWorld et caméra viennent d'être mises à jour par render()
+
+		// Souris : le badge a pu bouger sous le pointeur immobile (ou s'en aller) depuis le dernier survol
+		if (
+			!supportsTouch &&
+			pointerSeen &&
+			!dragging &&
+			++hoverFrame >= HOVER_RECHECK_FRAMES
+		) {
+			hoverFrame = 0
+			updateHoverState(hoverX, hoverY)
+		}
 
 		if (isSceneSettled()) {
 			if (++settledFrames >= SETTLE_FRAMES) {
@@ -1130,6 +1172,8 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 
 	// ─── Interactions ────────────────────────────────────────────────────────
 
+	// Les coordonnées sont toujours calculées par rapport au rect du CANVAS (et non du conteneur) : le
+	// canvas déborde du conteneur, et la caméra (view offset) est réglée pour ce rectangle-là.
 	function getCanvasNDC(event: PointerEvent): THREE.Vector2 {
 		const canvasEl = options.canvas.value!
 		const rect = canvasEl.getBoundingClientRect()
@@ -1159,14 +1203,21 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 	//
 	// Uniquement sur un appareil qui n'a AUCUNE capacité tactile détectée : le tactile n'a pas de survol,
 	// et touch-action doit être posé par avance sur l'élément qui reçoit le tout premier contact. Sur un
-	// appareil tactile (y compris hybride, souris + tactile), le canvas reste donc pointer-events:auto en
-	// permanence. Détection en JS plutôt qu'en CSS (`@media (pointer: fine)`) : cette media query reflète
-	// le pointeur "principal" du système et peut se tromper sur les machines hybrides.
+	// appareil tactile (y compris hybride, souris + tactile), les gestes passent donc par une petite zone
+	// de prise qui suit le badge (voir updateTouchProxy) ; le canvas, lui, reste pointer-events:none.
+	// Détection en JS plutôt qu'en CSS (`@media (pointer: fine)`) : cette media query reflète le pointeur
+	// "principal" du système et peut se tromper sur les machines hybrides.
 	let isHoveringBadge = false
 	const hoverNDC = new THREE.Vector2()
 	let hoverRaf = 0
 	let hoverX = 0
 	let hoverY = 0
+	let pointerSeen = false // on a déjà une position de souris connue (hoverX / hoverY)
+	// Boutons enfoncés au dernier mouvement. Si l'utilisateur est en train de sélectionner du texte
+	// (bouton enfoncé hors du badge), passer au-dessus du badge ne doit pas activer le canvas : ça
+	// couperait la sélection en plein milieu.
+	let hoverButtons = 0
+	let hoverFrame = 0
 
 	function setBadgeInteractive(interactive: boolean) {
 		isHoveringBadge = interactive
@@ -1177,7 +1228,7 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 	}
 
 	function updateHoverState(clientX: number, clientY: number) {
-		if (dragging || !camera || !flipGroup || !topGroup) return
+		if (dragging || hoverButtons !== 0 || !camera || !flipGroup || !topGroup) return
 		const canvasEl = options.canvas.value
 		if (!canvasEl) return
 		const rect = canvasEl.getBoundingClientRect()
@@ -1198,6 +1249,8 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 	}
 
 	function onWindowPointerMove(event: PointerEvent) {
+		pointerSeen = true
+		hoverButtons = event.buttons
 		hoverX = event.clientX
 		hoverY = event.clientY
 		if (hoverRaf) return
@@ -1314,8 +1367,8 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 	function endDrag(pointerId: number) {
 		// Après un pointercancel (le navigateur a pris la main pour scroller), la capture est déjà libérée :
 		// releasePointerCapture() lèverait une exception.
-		if (boundCanvas?.hasPointerCapture(pointerId)) {
-			boundCanvas.releasePointerCapture(pointerId)
+		if (boundSurface?.hasPointerCapture(pointerId)) {
+			boundSurface.releasePointerCapture(pointerId)
 		}
 		clearHoldTimer()
 		dragging = false
@@ -1328,8 +1381,8 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 		const hit = pickBadge(event)
 		if (!hit) return
 
-		const canvasEl = event.currentTarget as HTMLElement
-		canvasEl.setPointerCapture(event.pointerId)
+		const surfaceEl = event.currentTarget as HTMLElement
+		surfaceEl.setPointerCapture(event.pointerId)
 		activePointerId = event.pointerId
 		dragging = true
 		dragMoved = false
@@ -1344,10 +1397,8 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 		} else {
 			// Souris : aucun risque de scroll, on peut préparer le dos tout de suite
 			ensureBackFace()
-			if (!supportsTouch) {
-				isHoveringBadge = true
-				canvasEl.style.cursor = "grabbing"
-			}
+			surfaceEl.style.cursor = "grabbing"
+			if (!supportsTouch) isHoveringBadge = true
 		}
 
 		// On mémorise le point saisi dans le repère de la carte : il reste "collé" au doigt
@@ -1384,10 +1435,21 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 		if (isClick) toggleFlip()
 		// Pas de vitesse de lâcher à gérer : la sangle se détend et la carte garde son élan
 
-		if (!supportsTouch) {
-			// Le pointeur peut avoir fini le glisser ailleurs que sur la carte : on redonne la main à la page.
-			isHoveringBadge = false
-			updateHoverState(event.clientX, event.clientY)
+		if (supportsTouch) {
+			// Zone de prise : curseur de préhension au repos (souris sur un appareil hybride)
+			if (boundSurface) boundSurface.style.cursor = "grab"
+		} else {
+			// Le glisser a pu finir ailleurs que sur la carte, qui de plus traîne derrière le pointeur
+			// (ressort). On rend d'abord la main à la page : pointer-events ET curseur remis à zéro, pas
+			// seulement le booléen (sinon, si la carte n'est pas sous le pointeur au lâcher, plus rien ne
+			// remet le style et le canvas reste en "grabbing" / pointer-events:auto jusqu'au prochain
+			// survol du badge). Puis on ré-évalue sous le pointeur.
+			pointerSeen = true
+			hoverButtons = 0 // le bouton vient d'être relâché
+			hoverX = event.clientX
+			hoverY = event.clientY
+			setBadgeInteractive(false)
+			updateHoverState(hoverX, hoverY)
 		}
 	}
 
@@ -1406,27 +1468,118 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 		if (touchIntent === "drag" && event.cancelable) event.preventDefault()
 	}
 
+	// ── Zone de prise tactile ──
+	// Un <div> invisible, enfant du conteneur, qui épouse la boîte englobante du badge à l'écran (carte +
+	// embout, plus TOUCH_HIT_SLOP de marge) et la suit à chaque frame. Lui seul reçoit les gestes
+	// tactiles : le reste du canvas et du conteneur est transparent aux évènements, donc liens, boutons
+	// et scroll de la page autour du badge ne sont jamais gênés, même quand le canvas déborde largement.
+	// touch-action doit être posé sur l'élément touché dès le premier contact : c'est pour ça qu'il faut
+	// un vrai élément sous le doigt, et non un simple raycast au niveau de la fenêtre.
+	function createTouchProxy(containerEl: HTMLElement): HTMLDivElement {
+		const el = document.createElement("div")
+		el.setAttribute("aria-hidden", "true")
+		const style = el.style
+		style.position = "absolute"
+		style.left = "0"
+		style.top = "0"
+		style.width = "0"
+		style.height = "0"
+		// Le conteneur est en pointer-events:none (voir EventLanyard.vue) et cette propriété est héritée :
+		// la zone de prise doit donc se réactiver elle-même, elle est la seule à recevoir les gestes.
+		style.pointerEvents = "auto"
+		style.cursor = "grab"
+		// pan-y : le scroll vertical reste géré nativement par le navigateur (thread compositeur, zéro JS),
+		// même quand le doigt démarre sur la carte. pinch-zoom conservé pour l'accessibilité.
+		style.touchAction = "pan-y pinch-zoom"
+		style.userSelect = "none"
+		style.setProperty("-webkit-user-select", "none")
+		style.setProperty("-webkit-touch-callout", "none")
+		style.setProperty("-webkit-tap-highlight-color", "transparent")
+		containerEl.appendChild(el)
+		return el
+	}
+
+	const proxyPoint = new THREE.Vector3()
+	let proxyMinX = 0
+	let proxyMinY = 0
+	let proxyMaxX = 0
+	let proxyMaxY = 0
+	let proxyKey = ""
+
+	// Projette un point (exprimé dans le repère de `matrix`) vers des px relatifs au conteneur, et
+	// agrandit la boîte englobante en cours de calcul.
+	function includeInProxyBox(
+		cam: THREE.PerspectiveCamera,
+		matrix: THREE.Matrix4,
+		x: number,
+		y: number
+	) {
+		proxyPoint.set(x, y, 0).applyMatrix4(matrix).project(cam)
+		const px = (proxyPoint.x * 0.5 + 0.5) * canvasCssWidth - canvasPadLeft
+		const py = (0.5 - proxyPoint.y * 0.5) * canvasCssHeight - canvasPadTop
+		if (px < proxyMinX) proxyMinX = px
+		if (px > proxyMaxX) proxyMaxX = px
+		if (py < proxyMinY) proxyMinY = py
+		if (py > proxyMaxY) proxyMaxY = py
+	}
+
+	// Appelé après chaque render() : les matrices du monde et de la caméra sont alors à jour. Quand la
+	// boucle de rendu dort, le badge est immobile et la zone reste correctement placée (elle défile avec
+	// le conteneur). N'écrit dans le DOM que si la boîte a changé.
+	function updateTouchProxy() {
+		if (!touchProxy || !camera || !flipGroup || !topGroup) return
+		proxyMinX = proxyMinY = Infinity
+		proxyMaxX = proxyMaxY = -Infinity
+
+		const halfW = CARD_WIDTH / 2
+		const halfH = CARD_HEIGHT / 2
+		const cardMatrix = flipGroup.matrixWorld
+		includeInProxyBox(camera, cardMatrix, -halfW, -halfH)
+		includeInProxyBox(camera, cardMatrix, halfW, -halfH)
+		includeInProxyBox(camera, cardMatrix, halfW, halfH)
+		includeInProxyBox(camera, cardMatrix, -halfW, halfH)
+		includeInProxyBox(camera, topGroup.matrixWorld, 0, TOUCH_PROXY_CAP_OFFSET)
+
+		const left = Math.floor(proxyMinX - TOUCH_HIT_SLOP)
+		const top = Math.floor(proxyMinY - TOUCH_HIT_SLOP)
+		const width = Math.ceil(proxyMaxX - proxyMinX + TOUCH_HIT_SLOP * 2)
+		const height = Math.ceil(proxyMaxY - proxyMinY + TOUCH_HIT_SLOP * 2)
+		const key = `${left}|${top}|${width}|${height}`
+		if (key === proxyKey) return
+		proxyKey = key
+
+		const style = touchProxy.style
+		style.transform = `translate(${left}px, ${top}px)`
+		style.width = `${width}px`
+		style.height = `${height}px`
+	}
+
 	function attachPointerEvents() {
 		const canvasEl = options.canvas.value
-		if (!canvasEl) return
-		boundCanvas = canvasEl
+		const containerEl = options.container.value
+		if (!canvasEl || !containerEl) return
+
+		// Appareil tactile : la zone de prise. Sinon : le canvas, rendu interactif seulement au survol du
+		// badge (voir plus haut).
+		let surface: HTMLElement
+		if (supportsTouch) {
+			touchProxy = createTouchProxy(containerEl)
+			surface = touchProxy
+		} else {
+			surface = canvasEl
+		}
+		boundSurface = surface
+
 		// { passive: true } : aucun de ces gestionnaires n'appelle preventDefault() (le blocage du scroll
 		// passe uniquement par onTouchMove), le navigateur peut donc les traiter sans attendre.
-		canvasEl.addEventListener("pointerdown", onPointerDown, { passive: true })
-		canvasEl.addEventListener("pointermove", onPointerMove, { passive: true })
-		canvasEl.addEventListener("pointerup", onPointerUp, { passive: true })
-		canvasEl.addEventListener("pointercancel", onPointerUp, { passive: true })
+		surface.addEventListener("pointerdown", onPointerDown, { passive: true })
+		surface.addEventListener("pointermove", onPointerMove, { passive: true })
+		surface.addEventListener("pointerup", onPointerUp, { passive: true })
+		surface.addEventListener("pointercancel", onPointerUp, { passive: true })
 
 		if (supportsTouch) {
-			// pan-y : le scroll vertical reste géré nativement par le navigateur (thread compositeur, zéro JS),
-			// même quand le doigt démarre sur la carte. pinch-zoom conservé pour l'accessibilité.
-			canvasEl.style.touchAction = "pan-y pinch-zoom"
-			canvasEl.style.pointerEvents = "auto"
-			canvasEl.style.userSelect = "none"
-			canvasEl.style.setProperty("-webkit-user-select", "none")
-			canvasEl.style.setProperty("-webkit-touch-callout", "none")
-			canvasEl.style.setProperty("-webkit-tap-highlight-color", "transparent")
-			canvasEl.addEventListener("touchmove", onTouchMove, { passive: false })
+			surface.addEventListener("touchmove", onTouchMove, { passive: false })
+			canvasEl.style.pointerEvents = "none"
 		} else {
 			// Pointeur fin sans tactile : on part masqué, seul le survol (raycast) réactive le canvas.
 			canvasEl.style.touchAction = "none"
@@ -1441,25 +1594,33 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 		hoverRaf = 0
 		if (!supportsTouch) window.removeEventListener("pointermove", onWindowPointerMove)
 
-		const canvasEl = boundCanvas
-		boundCanvas = null
-		if (!canvasEl) return
-		canvasEl.removeEventListener("pointerdown", onPointerDown)
-		canvasEl.removeEventListener("pointermove", onPointerMove)
-		canvasEl.removeEventListener("pointerup", onPointerUp)
-		canvasEl.removeEventListener("pointercancel", onPointerUp)
-		canvasEl.removeEventListener("touchmove", onTouchMove)
+		const surface = boundSurface
+		boundSurface = null
+		if (surface) {
+			surface.removeEventListener("pointerdown", onPointerDown)
+			surface.removeEventListener("pointermove", onPointerMove)
+			surface.removeEventListener("pointerup", onPointerUp)
+			surface.removeEventListener("pointercancel", onPointerUp)
+			surface.removeEventListener("touchmove", onTouchMove)
+		}
+		touchProxy?.remove()
+		touchProxy = null
+		proxyKey = ""
 	}
 
 	// ─── Rendu ───────────────────────────────────────────────────────────────
 
 	// Cadre la scène : un bout de sangle visible en haut, carte au repos + petit padding en bas,
-	// et badge décalé vers la droite (uniquement sur écrans larges)
-	function updateCameraFraming(aspect: number) {
+	// et badge décalé vers la droite (uniquement sur écrans larges).
+	// `aspect` est celui du CONTENEUR : le cadrage ne dépend pas du débordement du canvas (c'est
+	// setViewOffset, dans handleResize, qui élargit la zone réellement dessinée).
+	// `topOverscanRatio` (part de la hauteur du conteneur dont le canvas dépasse en haut) sert uniquement
+	// à placer le point de départ du drop au-dessus de tout ce qui est dessiné.
+	function updateCameraFraming(aspect: number, topOverscanRatio = 0) {
 		if (!camera) return
 
 		const { frameTop, frameBottom, frameHeight } = getFrameMetrics(aspect)
-		frameTopY = frameTop
+		frameTopY = frameTop + frameHeight * topOverscanRatio
 		const centerY = (frameTop + frameBottom) / 2
 		const distance = frameHeight / 2 / Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2))
 		const visibleWidth = frameHeight * aspect
@@ -1470,15 +1631,58 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 		camera.lookAt(cameraX, centerY, 0)
 	}
 
+	// Le canvas déborde du conteneur : à gauche et à droite jusqu'aux bords de la fenêtre, en haut et en
+	// bas d'une fraction de la hauteur du conteneur. Le cadrage reste celui du conteneur (aspect, FOV,
+	// position de la caméra) ; setViewOffset agrandit seulement la fenêtre réellement rendue autour.
 	function handleResize() {
 		const containerEl = options.container.value
-		if (!containerEl || !renderer || !camera) return
+		const canvasEl = options.canvas.value
+		if (!containerEl || !canvasEl || !renderer || !camera) return
+
 		const width = Math.max(containerEl.clientWidth, 1)
 		const height = Math.max(containerEl.clientHeight, 1)
-		renderer.setSize(width, height, false)
-		camera.aspect = width / height
-		updateCameraFraming(camera.aspect)
-		camera.updateProjectionMatrix()
+		const aspect = width / height
+		const rect = containerEl.getBoundingClientRect()
+		// clientWidth : sans la scrollbar, pour ne pas créer de scroll horizontal parasite
+		const viewportWidth = document.documentElement.clientWidth
+
+		const padLeft = Math.round(Math.max(rect.left, 0))
+		const padRight = Math.round(Math.max(viewportWidth - rect.right, 0))
+
+		// En haut : jamais au-delà du haut du document (rien à dessiner là), et jamais jusqu'à l'ancre
+		// (on verrait le bout de la sangle et son axe). Sur mobile le cadre est plus haut, d'où ce plafond.
+		const { frameTop, frameHeight } = getFrameMetrics(aspect)
+		const maxTopByAnchor =
+			((ANCHOR.y - ANCHOR_CLEARANCE - frameTop) / frameHeight) * height
+		const padTop = Math.round(
+			Math.max(
+				0,
+				Math.min(height * OVERSCAN_TOP, rect.top + window.scrollY, maxTopByAnchor)
+			)
+		)
+		const padBottom = Math.round(height * OVERSCAN_BOTTOM)
+
+		const key = [width, height, padLeft, padRight, padTop, padBottom].join("|")
+		if (key === layoutKey) return
+		layoutKey = key
+
+		const canvasWidth = width + padLeft + padRight
+		const canvasHeight = height + padTop + padBottom
+		canvasEl.style.left = `${-padLeft}px`
+		canvasEl.style.top = `${-padTop}px`
+		canvasEl.style.width = `${canvasWidth}px`
+		canvasEl.style.height = `${canvasHeight}px`
+		renderer.setSize(canvasWidth, canvasHeight, false)
+		canvasCssWidth = canvasWidth
+		canvasCssHeight = canvasHeight
+		canvasPadLeft = padLeft
+		canvasPadTop = padTop
+		proxyKey = "" // la zone de prise est recalculée au prochain frame
+
+		camera.aspect = aspect
+		updateCameraFraming(aspect, padTop / height)
+		// Appelle aussi updateProjectionMatrix()
+		camera.setViewOffset(width, height, -padLeft, -padTop, canvasWidth, canvasHeight)
 		wakeRenderLoop()
 	}
 
@@ -1487,6 +1691,8 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 		if (!containerEl) return
 		resizeObserver = new ResizeObserver(() => handleResize())
 		resizeObserver.observe(containerEl)
+		// La marge du canvas dépend aussi de la fenêtre (le conteneur peut garder la même taille)
+		window.addEventListener("resize", handleResize, { passive: true })
 	}
 
 	// Compilation des shaders : asynchrone quand le navigateur le permet (le GPU compile pendant que le
@@ -1596,6 +1802,7 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 		destroyed = true
 		stopRenderLoop()
 		resizeObserver?.disconnect()
+		window.removeEventListener("resize", handleResize)
 		intersectionObserver?.disconnect()
 		document.removeEventListener("visibilitychange", handleVisibilityChange)
 		detachPointerEvents()

@@ -69,10 +69,14 @@ const STACKS: Stack[] = [
 ]
 
 const STACK_WINDOW =
-	"box-fit text-black-light inline-grid overflow-hidden rounded-full text-sm transition-colors duration-300 [--stack-gap:calc(2_*_var(--fit-y,0.5em)_+_1em)]"
+	"box-fit text-black-light inline-grid overflow-hidden rounded-full text-sm transition-colors duration-300 [--stack-gap:calc(2_*_var(--fit-y,0.5em)_+_1em)] max-lg:rounded-none max-lg:pl-0!"
 
 const STACK_ITEM =
 	"text-fit col-start-1 row-start-1 block whitespace-nowrap will-change-[translate] translate-y-[calc((var(--idx)_-_var(--stack-pos,0))_*_(100%_+_var(--stack-gap)))]"
+
+// Flèches ← → de la pagination, dans le même pill que le compteur (responsive uniquement).
+const NAV_ARROW =
+	"text-fit text-black-light relative block cursor-pointer transition-opacity duration-300 after:absolute after:-inset-2 disabled:cursor-default disabled:opacity-30 lg:hidden"
 
 const BADGE_LABELS = {
 	view: "View project",
@@ -91,6 +95,10 @@ const {
 	isActiveHovered,
 	isBadgeActive,
 	badgeState,
+	canPrev,
+	canNext,
+	prev,
+	next,
 	setCardRef,
 	onCardEnter,
 	onCardMove,
@@ -102,22 +110,19 @@ const {
 	viewport: viewportRef,
 	surface: surfaceRef,
 	track: trackRef,
+	count: () => projects.value.length,
 })
 
 useStackRoll({ scope: stageRef, index: activeIndex })
 
 const { arm, overlay } = useOverlay()
 
-const isBadgeVisible = computed(() => toValue(isBadgeActive) && !overlay.locked)
+const isBadgeVisible = computed(() => isBadgeActive.value && !overlay.locked)
 const badge = useBadgePresentation({
 	active: isBadgeVisible,
 	state: badgeState,
 	labels: BADGE_LABELS,
 })
-
-function onProjectClick(event: MouseEvent) {
-	arm(event)
-}
 
 const pad = (n: number) => String(n).padStart(2, "0")
 </script>
@@ -125,10 +130,10 @@ const pad = (n: number) => String(n).padStart(2, "0")
 <template>
 	<div v-if="projects.length" class="section-p-y relative bg-white">
 		<section ref="section" class="relative w-full">
-			<div ref="viewport" class="section-p-xy sticky top-0 h-svh w-full">
+			<div ref="viewport" class="section-p-xy relative h-svh w-full lg:sticky lg:top-0">
 				<div
 					ref="stage"
-					class="@container absolute inset-0 z-0 [--card-half-h:calc(var(--card-w)*0.3125+0.5rem)] [--card-offset-y:3rem] [--card-w:min(calc(100cqw-2*var(--spacing-edge)-1rem-2*var(--frame-gap)),83svh)] [--corner-pull:calc(var(--frame-gap)/2)] [--frame-gap:1rem] [--frame-h:calc(var(--card-w)*0.625+1rem+2*var(--frame-gap))] [--frame-w:calc(var(--card-w)+1rem+2*var(--frame-gap))] lg:[--card-offset-y:0rem] lg:[--card-w:32vw] lg:[--frame-gap:2.75rem]"
+					class="@container absolute inset-0 z-0 [--card-half-h:calc(var(--card-w)*0.3125+0.5rem)] [--card-offset-y:3rem] [--card-w:min(calc(100cqw-2*var(--spacing-edge)-1rem-2*var(--frame-gap)),83svh,max(10rem,calc((50svh-var(--stack-clearance))*3.2)))] [--corner-pull:calc(var(--frame-gap)/2)] [--frame-gap:1rem] [--frame-h:calc(var(--card-w)*0.625+1rem+2*var(--frame-gap))] [--frame-w:calc(var(--card-w)+1rem+2*var(--frame-gap))] [--stack-clearance:calc(var(--spacing-section)+12rem)] lg:[--card-offset-y:0rem] lg:[--card-w:32vw] lg:[--frame-gap:2.75rem]"
 				>
 					<div
 						aria-hidden="true"
@@ -164,7 +169,7 @@ const pad = (n: number) => String(n).padStart(2, "0")
 
 					<div
 						aria-hidden="true"
-						class="absolute bottom-[calc(50%-var(--card-offset-y)+var(--card-half-h)+2.5rem)] left-0 z-10 flex w-(--card-w) flex-col items-start gap-2 lg:contents"
+						class="absolute bottom-[calc(50%-var(--card-offset-y)+var(--card-half-h)+2.5rem)] left-[calc(50%-var(--frame-w)/2)] z-10 flex w-(--frame-w) flex-col items-start gap-1 lg:contents"
 					>
 						<div
 							v-for="stack in STACKS"
@@ -194,25 +199,47 @@ const pad = (n: number) => String(n).padStart(2, "0")
 						</div>
 					</div>
 
+					<!-- Pagination : ← 01 / 05 → (flèches en responsive uniquement). Responsive : sous la carte, à la même distance (2.5rem) que le bloc date/titre au-dessus. -->
 					<div
-						aria-hidden="true"
-						class="bottom-edge bg-gray-light font-vg5000 text-gray-dark box-fit absolute left-1/2 z-10 inline-flex -translate-x-1/2 items-center rounded-full text-xs whitespace-nowrap"
+						class="bg-gray-light font-vg5000 text-gray-dark box-fit lg:bottom-edge absolute top-[calc(50%+var(--card-offset-y)+var(--card-half-h)+2.5rem)] left-1/2 z-10 inline-flex -translate-x-1/2 items-center rounded-full text-xs whitespace-nowrap lg:top-auto"
 					>
-						<span
-							data-stack
-							class="text-black-light font-lineal-bold inline-grid overflow-hidden [--stack-gap:1.2em]"
+						<button
+							type="button"
+							aria-label="Previous project"
+							:class="[NAV_ARROW, 'mr-3']"
+							:disabled="!canPrev"
+							@click="prev"
 						>
+							←
+						</button>
+
+						<span aria-hidden="true" class="inline-flex items-center">
 							<span
-								v-for="(p, i) in projects"
-								:key="p.path"
-								:style="{ '--idx': i }"
-								:class="STACK_ITEM"
+								data-stack
+								class="text-black-light font-lineal-bold inline-grid overflow-hidden [--stack-gap:1.2em]"
 							>
-								{{ pad(i + 1) }}
+								<span
+									v-for="(p, i) in projects"
+									:key="p.path"
+									:style="{ '--idx': i }"
+									:class="STACK_ITEM"
+								>
+									{{ pad(i + 1) }}
+								</span>
 							</span>
+							<span class="text-fit text-gray-dark/50 mx-1 block">/</span>
+							<span class="text-fit block">{{ pad(projects.length) }}</span>
 						</span>
-						<span class="text-fit text-gray-dark/50 mx-1 block">/</span>
-						<span class="text-fit block">{{ pad(projects.length) }}</span>
+
+						<button
+							type="button"
+							aria-label="Next project"
+							:class="[NAV_ARROW, 'ml-3']"
+							:disabled="!canNext"
+							@click="next"
+						>
+							→
+						</button>
 					</div>
 
 					<div
@@ -237,7 +264,7 @@ const pad = (n: number) => String(n).padStart(2, "0")
 								@pointerdown="onCardPress(i)"
 								@pointerup="onCardRelease(i)"
 								@pointercancel="onCardRelease(i)"
-								@click="onProjectClick"
+								@click="arm"
 							>
 								<div
 									class="bg-black-light isolate aspect-16/10 w-(--card-w) overflow-hidden rounded-xs"
@@ -266,9 +293,8 @@ const pad = (n: number) => String(n).padStart(2, "0")
 					</h2>
 				</div>
 
-				<div
-					class="lg:right-edge lg:bottom-edge absolute right-1/2 bottom-20 z-20 translate-x-1/2 md:bottom-50 lg:translate-x-0"
-				>
+				<!-- En bas à droite, responsive comme desktop. -->
+				<div class="right-edge bottom-edge absolute z-20">
 					<UiAnimatedButton
 						label="All projects"
 						to="/work"

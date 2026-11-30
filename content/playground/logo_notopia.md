@@ -10,4 +10,4 @@ image: /playground/logo_notopia.png
 
 Notopia is an app idea that doesn't exist (yet): a Letterboxd for music, where you rate, review and keep track of everything you listen to.
 
-This logo prototype looks for a mark that evokes both the musical note and the personal collection, in the spirit of a community of music lovers.
+The goal was to create a logo that feels like a modern social platform: simple, recognizable and versatile. Built around two abstract triangles forming the “N” of Notopia, the mark is designed to be easily animated, adaptable to different colours while remaining strictly two-tone, and flexible enough to work across a wide range of applications. A minimal, contemporary identity that feels right at home in today's digital landscape.

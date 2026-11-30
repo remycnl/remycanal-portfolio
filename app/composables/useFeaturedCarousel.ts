@@ -2,12 +2,17 @@ import type { CarouselElements, CarouselPointer } from "@/composables/useCarouse
 
 type BadgeState = "view" | "press" | "loading"
 
+interface FeaturedCarouselOptions extends CarouselElements {
+	count: MaybeRefOrGetter<number>
+}
+
 export function useFeaturedCarousel({
 	section,
 	viewport,
 	surface,
 	track,
-}: CarouselElements) {
+	count,
+}: FeaturedCarouselOptions) {
 	const isDesktopPointer = useDesktopPointer()
 
 	const activeIndex = ref(0)
@@ -25,6 +30,9 @@ export function useFeaturedCarousel({
 		const hovered = hoveredIndex.value
 		return hovered !== null && pressedIndex.value === hovered ? "press" : "view"
 	})
+
+	const canPrev = computed(() => activeIndex.value > 0)
+	const canNext = computed(() => activeIndex.value < toValue(count) - 1)
 
 	function setCardRef(el: Element | ComponentPublicInstance | null, index: number) {
 		if (!el) return
@@ -69,26 +77,13 @@ export function useFeaturedCarousel({
 		if (pressedIndex.value === index) pressedIndex.value = null
 	}
 
-	function onCardClick(event: MouseEvent) {
-		if (
-			event.button !== 0 ||
-			event.metaKey ||
-			event.ctrlKey ||
-			event.shiftKey ||
-			event.altKey
-		) {
-			return
-		}
-		isOpening.value = true
-	}
-
 	function cancelInteraction() {
 		pressedIndex.value = null
 		hoveredIndex.value = null
 		pointer.live = false
 	}
 
-	const { wake } = useCarouselEngine({
+	const { wake, goTo } = useCarouselEngine({
 		section,
 		viewport,
 		surface,
@@ -105,6 +100,9 @@ export function useFeaturedCarousel({
 		},
 	})
 
+	const prev = () => goTo(activeIndex.value - 1)
+	const next = () => goTo(activeIndex.value + 1)
+
 	watch([hoveredIndex, pressedIndex], wake)
 
 	return {
@@ -112,12 +110,15 @@ export function useFeaturedCarousel({
 		isActiveHovered,
 		isBadgeActive,
 		badgeState,
+		canPrev,
+		canNext,
+		prev,
+		next,
 		setCardRef,
 		onCardEnter,
 		onCardMove,
 		onCardLeave,
 		onCardPress,
 		onCardRelease,
-		onCardClick,
 	}
 }
