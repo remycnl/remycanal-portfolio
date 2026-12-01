@@ -140,7 +140,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-	<section class="-mt-70 md:-mt-120 lg:-mt-80 2xl:-mt-100 section-p-x pb-edge">
+	<section class="section-p-x pb-edge -mt-70 md:-mt-120 lg:-mt-80 2xl:-mt-100">
 		<!--
 			< lg : a single violet card, white text, pattern behind, button in the card.
 			≥ lg : text and button on the left, square violet card with the pattern on the right.

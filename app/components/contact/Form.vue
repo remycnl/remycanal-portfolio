@@ -68,7 +68,8 @@ const FIELDS: readonly TextField[] = [
 /**
  * White fields, violet accents (caret, selection). Strokes are 3px outer rings glued to the
  * field: none at rest, violet-light on focus, black when invalid. Errors are small black tags
- * (w-fit), flush with the left edge of their field.
+ * (w-fit + box-fit, so the text is optically centered in the tag), flush with the left edge
+ * of their field.
  * Placeholder = Lineal Light, typed text = Lineal Regular (the variable font does the hierarchy).
  * Labels are indented to line up with the text inside the field.
  * Fixed height + natural line-height on purpose: never use `box-fit` / `text-fit` on form
@@ -108,8 +109,9 @@ const ERROR_SLOT_CLASS = [
 	"grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
 	"motion-reduce:transition-none",
 ].join(" ")
+/** box-fit owns the padding and the line-height: no px-* / py-* / leading-* here. */
 const ERROR_BASE_CLASS =
-	"font-vg5000 w-fit rounded-lg bg-black px-3 py-1.5 text-xs leading-snug text-white"
+	"font-vg5000 box-fit w-fit rounded-sm bg-black text-xs text-white"
 const ERROR_TEXT_CLASS = `${ERROR_BASE_CLASS} mt-3`
 
 const ERROR_DEFAULT =

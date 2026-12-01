@@ -230,7 +230,7 @@ onBeforeUnmount(() => {
 				v-if="canHover"
 				ref="indicatorEl"
 				aria-hidden="true"
-				class="pointer-events-none absolute top-0 left-0 -z-10 h-0 w-0 rounded-md bg-white transition-[opacity,scale] duration-300 ease-out motion-reduce:transition-none"
+				class="pointer-events-none absolute top-0 left-0 -z-10 h-0 w-0 rounded-sm bg-white transition-[opacity,scale] duration-300 ease-out motion-reduce:transition-none"
 				:class="hoverIndex !== null ? 'scale-100 opacity-100' : 'scale-95 opacity-0'"
 			/>
 
@@ -248,7 +248,7 @@ onBeforeUnmount(() => {
 						type="button"
 						:aria-expanded="openIndex === index"
 						:aria-controls="`${uid}-panel-${index}`"
-						class="font-vg5000 flex w-full cursor-pointer items-start gap-4 rounded-md py-3 text-left text-base transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
+						class="font-vg5000 flex w-full cursor-pointer items-start gap-4 rounded-sm py-3 text-left text-base transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
 						:class="questionClass(index)"
 						@click="toggle(index)"
 					>
@@ -259,21 +259,24 @@ onBeforeUnmount(() => {
 						<span class="flex-1">{{ item.question }}</span>
 
 						<!-- Badge : « Open » sort par le haut pendant que « Close » monte, lettre par lettre.
-						     Les deux mots se superposent (même cellule de grille), le conteneur masque le débordement.
-						     -mt-0.5 : le badge (28 px) est plus haut qu'une ligne de texte (24 px), on le recentre sur la 1re ligne. -->
-						<span
-							:ref="(el) => setBadge(el, index)"
-							class="faq-badge -mt-0.5 shrink-0 rounded-md px-3 py-1 text-xs transition-colors duration-300 motion-reduce:transition-none"
-							:data-hover="hoverIndex === index"
-							aria-hidden="true"
-						>
-							<span class="grid h-5 overflow-hidden">
+						     Les deux mots se superposent (même cellule de grille). Le clip est fait par la pastille
+						     elle-même (overflow-hidden) : la fenêtre n'est plus calée sur une hauteur de ligne, donc
+						     plus de descendante coupée. Le wrapper h-lh (1 ligne de texte) centre la pastille sur la
+						     1re ligne de la question, sans valeur magique. -->
+						<span class="flex h-lh shrink-0 items-center" aria-hidden="true">
+							<span
+								:ref="(el) => setBadge(el, index)"
+								class="faq-badge box-fit grid overflow-hidden rounded-sm text-xs transition-colors duration-300 motion-reduce:transition-none"
+								:data-hover="hoverIndex === index"
+							>
 								<span class="col-start-1 row-start-1 flex justify-center">
 									<span
 										v-for="(char, i) in OPEN_CHARS"
 										:key="i"
-										class="inline-block h-5 leading-5 transition-transform duration-650 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-										:class="openIndex === index ? '-translate-y-full' : 'translate-y-0'"
+										class="text-fit inline-block transition-transform duration-650 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+										:class="
+											openIndex === index ? '-translate-y-(--roll)' : 'translate-y-0'
+										"
 										:style="{ transitionDelay: `${i * ROLL_STAGGER_MS}ms` }"
 									>
 										{{ char }}
@@ -284,8 +287,10 @@ onBeforeUnmount(() => {
 									<span
 										v-for="(char, i) in CLOSE_CHARS"
 										:key="i"
-										class="inline-block h-5 leading-5 transition-transform duration-650 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-										:class="openIndex === index ? 'translate-y-0' : 'translate-y-full'"
+										class="text-fit inline-block transition-transform duration-650 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+										:class="
+											openIndex === index ? 'translate-y-0' : 'translate-y-(--roll)'
+										"
 										:style="{ transitionDelay: `${i * ROLL_STAGGER_MS}ms` }"
 									>
 										{{ char }}
@@ -329,6 +334,10 @@ onBeforeUnmount(() => {
    le fond blanc n'existe qu'au survol (pastille glissante en JS) et le texte passe alors en violet.
    Gardé en CSS : il faut combiner media query + état, ce qu'un utilitaire seul exprime mal. */
 .faq-badge {
+	/* Distance de roulement = hauteur de la pastille : 1cap de texte + 2 × le padding vertical de box-fit.
+	   Le % se résout sur chaque lettre (hauteur = 1cap grâce à text-fit), donc le mot sort exactement
+	   de la pastille, quelle que soit la valeur de --fit-y. */
+	--roll: calc(100% + 2 * var(--fit-y, 0.5em));
 	background-color: var(--color-white);
 	color: var(--color-violet);
 }

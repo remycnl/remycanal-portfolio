@@ -171,145 +171,155 @@ function onClick(event: MouseEvent) {
 </script>
 
 <template>
-	<NuxtLink
-		:to="href"
-		data-card
-		:class="[
-			'block self-start',
-			compact
-				? 'rounded-lg bg-black p-1.5 transition-transform duration-200 ease-out data-pressed:scale-[0.98] lg:p-2 [@media(hover:hover)_and_(pointer:fine)]:active:scale-[0.98]'
-				: 'card-link @container [-webkit-tap-highlight-color:transparent]',
-		]"
-		:aria-busy="isOpening"
-		@pointerenter="grid?.onEnter()"
-		@pointerleave="grid?.onLeave()"
-		@pointerdown="onPointerDown"
-		@pointerup="grid?.onRelease()"
-		@pointercancel="grid?.onRelease()"
-		@click="onClick"
-	>
-		<div class="card-image relative overflow-hidden rounded-xs" :style="imageFrameStyle">
+	<NuxtLink :to="href" custom v-slot="{ href: linkHref, navigate }">
+		<a
+			:href="linkHref ?? undefined"
+			data-card
+			:class="[
+				'block self-start',
+				compact
+					? 'rounded-lg bg-black p-1.5 transition-transform duration-200 ease-out data-pressed:scale-[0.98] lg:p-2 [@media(hover:hover)_and_(pointer:fine)]:active:scale-[0.98]'
+					: 'card-link @container [-webkit-tap-highlight-color:transparent]',
+			]"
+			:aria-busy="isOpening"
+			@pointerenter="grid?.onEnter()"
+			@pointerleave="grid?.onLeave()"
+			@pointerdown="onPointerDown"
+			@pointerup="grid?.onRelease()"
+			@pointercancel="grid?.onRelease()"
+			@click="
+				(event) => {
+					onClick(event)
+					navigate(event)
+				}
+			"
+		>
 			<div
-				v-if="!compact"
-				aria-hidden="true"
-				:class="[
-					'card-frame pointer-events-none absolute inset-0 rounded-xs',
-					frames[resolvedTheme],
-				]"
-			/>
+				class="card-image relative overflow-hidden rounded-xs"
+				:style="imageFrameStyle"
+			>
+				<div
+					v-if="!compact"
+					aria-hidden="true"
+					:class="[
+						'card-frame pointer-events-none absolute inset-0 rounded-xs',
+						frames[resolvedTheme],
+					]"
+				/>
 
-			<!-- Reveal window: it grows and rotates, and its first child receives the inverse transformation. -->
-			<div v-image-reveal="imageRevealOptions" class="size-full rounded-xs">
-				<!-- Neutral layer: it alone carries the inverse transformation, so the reveal never competes with the hover and press effects of `card-media`. -->
-				<div class="size-full">
-					<div
-						:class="[
-							'relative isolate size-full overflow-hidden rounded-xs',
-							compact ? '' : 'card-media',
-						]"
-					>
-						<NuxtImg
-							:src="image"
-							:alt="title"
-							:width="IMAGE_BASE_WIDTH"
-							:height="imageHeight"
-							format="webp"
-							:quality="70"
-							sizes="100vw md:60vw lg:50vw"
-							loading="lazy"
-							decoding="async"
-							:class="[
-								'size-full object-cover',
-								teaser ? 'scale-110 blur-xl grayscale' : '',
-							]"
-						/>
-
+				<!-- Reveal window: it grows and rotates, and its first child receives the inverse transformation. -->
+				<div v-image-reveal="imageRevealOptions" class="size-full rounded-xs">
+					<!-- Neutral layer: it alone carries the inverse transformation, so the reveal never competes with the hover and press effects of `card-media`. -->
+					<div class="size-full">
 						<div
-							v-if="teaser"
 							:class="[
-								'absolute inset-0 z-10 flex items-center justify-center text-center mix-blend-normal',
-								teaserOverlays[resolvedTint],
+								'relative isolate size-full overflow-hidden rounded-xs',
+								compact ? '' : 'card-media',
 							]"
 						>
-							<span
+							<NuxtImg
+								:src="image"
+								:alt="title"
+								:width="IMAGE_BASE_WIDTH"
+								:height="imageHeight"
+								format="webp"
+								:quality="70"
+								sizes="100vw md:60vw lg:50vw"
+								loading="lazy"
+								decoding="async"
 								:class="[
-									'font-lineal-heavy rounded-xs px-4 py-2 text-sm tracking-[0.2em] uppercase sm:px-5 sm:py-2.5 sm:text-base',
-									teaserBadges[resolvedTheme],
+									'size-full object-cover',
+									teaser ? 'scale-110 blur-xl grayscale' : '',
+								]"
+							/>
+
+							<div
+								v-if="teaser"
+								:class="[
+									'absolute inset-0 z-10 flex items-center justify-center text-center mix-blend-normal',
+									teaserOverlays[resolvedTint],
 								]"
 							>
-								COMING SOON
-							</span>
+								<span
+									:class="[
+										'font-lineal-heavy rounded-xs px-4 py-2 text-sm tracking-[0.2em] uppercase sm:px-5 sm:py-2.5 sm:text-base',
+										teaserBadges[resolvedTheme],
+									]"
+								>
+									COMING SOON
+								</span>
+							</div>
 						</div>
 					</div>
 				</div>
 			</div>
-		</div>
 
-		<div v-text-reveal="revealOptions">
-			<div
-				:class="
-					compact
-						? 'mt-2 flex items-start justify-between gap-2'
-						: 'mt-4 flex flex-col gap-3 @xs:mt-6 @sm:flex-row @sm:items-start @sm:justify-between @sm:gap-10'
-				"
-			>
-				<div :class="['max-w-md', compact ? 'min-w-0 p-1 sm:p-2' : '']">
-					<h3
-						data-text-reveal-block
-						:class="[
-							ui.title,
-							compact
-								? 'font-lineal truncate text-sm sm:text-base'
-								: 'font-lineal-medium text-base @xs:text-lg @md:text-xl',
-							'leading-tight',
-						]"
-					>
-						{{ title }}
-					</h3>
-
-					<p
-						v-if="!compact && tagLine"
-						data-text-reveal-block
-						:class="[
-							ui.text,
-							'font-vg5000 mt-2 text-[0.6rem] leading-relaxed tracking-wider uppercase @sm:mt-3 @sm:text-xs',
-						]"
-					>
-						{{ tagLine }}
-					</p>
-				</div>
-
+			<div v-text-reveal="revealOptions">
 				<div
-					:class="[
-						'flex shrink-0 flex-col gap-3',
-						compact ? 'items-end pt-1' : 'items-start @sm:items-end @sm:pt-1',
-					]"
+					:class="
+						compact
+							? 'mt-2 flex items-start justify-between gap-2'
+							: 'mt-4 flex flex-col gap-3 @xs:mt-6 @sm:flex-row @sm:items-start @sm:justify-between @sm:gap-10'
+					"
 				>
-					<time
-						v-if="date"
-						data-text-reveal-block
+					<div :class="['max-w-md', compact ? 'min-w-0 p-1 sm:p-2' : '']">
+						<h3
+							data-text-reveal-block
+							:class="[
+								ui.title,
+								compact
+									? 'font-lineal truncate text-sm sm:text-base'
+									: 'font-lineal-medium text-base @xs:text-lg @md:text-xl',
+								'leading-tight',
+							]"
+						>
+							{{ title }}
+						</h3>
+
+						<p
+							v-if="!compact && tagLine"
+							data-text-reveal-block
+							:class="[
+								ui.text,
+								'font-vg5000 mt-2 text-[0.6rem] leading-relaxed tracking-wider uppercase @sm:mt-3 @sm:text-xs',
+							]"
+						>
+							{{ tagLine }}
+						</p>
+					</div>
+
+					<div
 						:class="[
-							ui.date,
-							compact
-								? 'text-[0.6rem] tracking-wider'
-								: 'text-[0.6rem] tracking-wider @sm:text-xs @sm:tracking-widest',
-							'font-vg5000 uppercase',
+							'flex shrink-0 flex-col gap-3',
+							compact ? 'items-end pt-1' : 'items-start @sm:items-end @sm:pt-1',
 						]"
 					>
-						{{ date }}
-					</time>
-					<span
-						v-else-if="price"
-						data-text-reveal-block
-						:class="[
-							ui.title,
-							'font-vg5000 text-xs tracking-wider uppercase @sm:text-sm',
-						]"
-					>
-						{{ price }}
-					</span>
+						<time
+							v-if="date"
+							data-text-reveal-block
+							:class="[
+								ui.date,
+								compact
+									? 'text-[0.6rem] tracking-wider'
+									: 'text-[0.6rem] tracking-wider @sm:text-xs @sm:tracking-widest',
+								'font-vg5000 uppercase',
+							]"
+						>
+							{{ date }}
+						</time>
+						<span
+							v-else-if="price"
+							data-text-reveal-block
+							:class="[
+								ui.title,
+								'font-vg5000 text-xs tracking-wider uppercase @sm:text-sm',
+							]"
+						>
+							{{ price }}
+						</span>
+					</div>
 				</div>
 			</div>
-		</div>
+		</a>
 	</NuxtLink>
 </template>

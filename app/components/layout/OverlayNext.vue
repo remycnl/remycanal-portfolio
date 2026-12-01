@@ -112,13 +112,6 @@ function getHaptics(): Haptics | null {
 const detentOf = (p: number) =>
 	Math.min(HAPTIC.detents, Math.floor((p / FEEL.commit) * HAPTIC.detents))
 
-/** Arrivée sur la page suivante : on la garantit en haut, quoi qu'il arrive. */
-const PIN = {
-	waitMax: 2000, // ms d'attente max que l'ancienne page disparaisse
-	hold: 700, // ms pendant lesquelles on recale la page en haut
-	wheelGrace: 450, // ms avant qu'une molette compte comme un geste volontaire (inertie)
-} as const
-
 /** Distance de base, déduite pour que atteindre `commit` coûte exactement `push` d'effort. */
 const DISTANCE = FEEL.push / (FEEL.commit + (FEEL.hardness * FEEL.commit ** 3) / 3)
 
@@ -224,66 +217,138 @@ class Gauge {
 }
 
 /**
- * Garantit l'arrivée tout en haut de la page suivante.
+ * Du changement de page à l'arrivée en haut : le geste n'appartient plus à personne.
  *
- * 1. On attend que l'ancienne page ait disparu : scroller avant, c'est montrer son haut un
- *    instant. Une attente maximale évite de rester bloqué.
- * 2. On recale ensuite la fenêtre ET la feuille, à chaque frame, pendant `PIN.hold` ms. Cela
- *    absorbe l'inertie du geste, la restauration de scroll du navigateur, l'ancrage de scroll et
- *    les décalages de mise en page (polices, images).
- * 3. Le premier geste volontaire rend la main. La molette n'en est un qu'après `wheelGrace` :
- *    avant, c'est la fin de l'inertie du geste qui vient de déclencher le changement.
+ * Une molette lancée, un doigt toujours posé, une touche maintenue : tant que le geste dure,
+ * il pousse. Sur l'ancienne page il n'y a plus rien à parcourir ; sur la nouvelle, il la
+ * ferait défiler vers le bas, voire enchaîner sur la suivante. Le geste qui a déclenché le
+ * changement est donc pris en charge de l'aimant jusqu'à sa fin réelle :
+ *
+ * 1. Dès l'aimant, molette et glissé sont absorbés (preventDefault) et plus aucune jauge, celle-ci
+ *    comme celle de la page suivante, ne compte rien.
+ * 2. Une fois la nouvelle page en place, on la recale en haut à chaque frame, fenêtre ET feuille.
+ *    Une page trouvée ailleurs qu'en haut vaut « le geste pousse encore » : c'est le seul signal
+ *    commun à l'inertie de la molette, à l'élan du doigt et à la touche maintenue.
+ * 3. On rend la main quand le geste est fini (rien ne pousse depuis `quiet` ms, doigt levé), ou à
+ *    l'arrivée si l'utilisateur a recommencé volontairement entre-temps (nouveau toucher, clic,
+ *    nouvelle touche). `holdMax` borne le tout : un geste interminable finit par reprendre la main.
  *
  * `behavior: "instant"` : un `scroll-behavior: smooth` du site ne doit jamais ralentir ça.
  */
-function pinToTop(
-	oldGone: () => boolean,
-	scroller: () => HTMLElement | null | undefined
-) {
-	return new Promise<void>((resolve) => {
-		const waitingSince = performance.now()
-		let pinnedSince = 0
-		const abort = new AbortController()
+const GATE = {
+	waitMax: 2000, // ms d'attente max que l'ancienne page disparaisse
+	settle: 250, // ms minimum en haut une fois la page en place (polices, images, ancrage de scroll)
+	quiet: 120, // ms sans que rien ne pousse : l'élan du geste est consommé
+	holdMax: 1500, // ms max, une fois arrivé, avant de rendre la main quoi qu'il arrive
+} as const
 
-		const toTop = () => {
-			const sheet = scroller()
-			if (sheet && sheet.scrollTop > 0) {
-				sheet.scrollTo({ top: 0, left: 0, behavior: "instant" })
-			}
-			if (window.scrollY > 0) window.scrollTo({ top: 0, left: 0, behavior: "instant" })
-		}
-
-		const finish = () => {
-			abort.abort()
-			resolve()
-		}
-
-		const frame = (now: number) => {
-			if (!pinnedSince) {
-				if (!oldGone() && now - waitingSince < PIN.waitMax) {
-					requestAnimationFrame(frame)
-					return
-				}
-				pinnedSince = now
-				const options = { passive: true, signal: abort.signal } as const
-				window.addEventListener("pointerdown", finish, options)
-				window.addEventListener("touchstart", finish, options)
-				window.addEventListener("keydown", (event) => !event.repeat && finish(), options)
-				window.addEventListener(
-					"wheel",
-					() => performance.now() - pinnedSince > PIN.wheelGrace && finish(),
-					options
-				)
-			}
-
-			toTop()
-			if (now - pinnedSince > PIN.hold) finish()
-			else requestAnimationFrame(frame)
-		}
-
-		requestAnimationFrame(frame)
-	})
+/** Recale la fenêtre et la feuille en haut. Vrai si l'une des deux était ailleurs. */
+function toTop(sheet: HTMLElement | null | undefined) {
+	let moved = false
+	if (sheet && sheet.scrollTop > 0) {
+		sheet.scrollTo({ top: 0, left: 0, behavior: "instant" })
+		moved = true
+	}
+	if (window.scrollY > 0) {
+		window.scrollTo({ top: 0, left: 0, behavior: "instant" })
+		moved = true
+	}
+	return moved
 }
+
+class InputGate {
+	private abort: AbortController | null = null
+	private done: (() => void) | null = null
+	private lastPush = 0
+	private touching = false
+	private deliberate = false
+
+	/** Vrai tant qu'un geste est pris en charge : aucune jauge ne doit le compter. */
+	get held() {
+		return this.abort !== null
+	}
+
+	/** À l'aimant : le geste en cours devient celui du changement de page, et de rien d'autre. */
+	hold(touching = false) {
+		if (this.abort) return
+		const abort = new AbortController()
+		const { signal } = abort
+		this.abort = abort
+		this.touching = touching
+		this.deliberate = false
+		this.lastPush = performance.now()
+
+		const absorb = (event: Event) => {
+			this.lastPush = performance.now()
+			if (event.cancelable) event.preventDefault()
+		}
+		const lifted = (event: TouchEvent) => {
+			this.touching = event.touches.length > 0
+			this.lastPush = performance.now()
+		}
+		// Le toucher qui a lancé le geste est déjà posé : tout nouveau toucher, clic ou touche est voulu.
+		const again = () => {
+			this.deliberate = true
+		}
+
+		window.addEventListener("wheel", absorb, { passive: false, signal })
+		window.addEventListener("touchmove", absorb, { passive: false, signal })
+		window.addEventListener("touchend", lifted, { passive: true, signal })
+		window.addEventListener("touchcancel", lifted, { passive: true, signal })
+		window.addEventListener("touchstart", again, { passive: true, signal })
+		window.addEventListener("pointerdown", again, { passive: true, signal })
+		window.addEventListener("keydown", (event) => !event.repeat && again(), { signal })
+	}
+
+	/** Rend la main : plus rien n'est absorbé ni recalé. Idempotent. */
+	drop() {
+		this.abort?.abort()
+		this.abort = null
+		this.done?.()
+		this.done = null
+	}
+
+	/**
+	 * La navigation a abouti : on attend que l'ancienne page ait disparu (scroller avant, c'est
+	 * montrer son haut un instant ; une attente maximale évite de rester bloqué), puis on tient la
+	 * nouvelle en haut jusqu'à la fin du geste. Résolu quand la main est rendue.
+	 */
+	arrive(oldGone: () => boolean, scroller: () => HTMLElement | null | undefined) {
+		return new Promise<void>((resolve) => {
+			if (!this.abort) return resolve()
+			this.done = resolve
+			const waitingSince = performance.now()
+			let landedAt = 0
+
+			const frame = (now: number) => {
+				if (!this.abort) return // drop() a déjà tout rendu
+
+				if (!landedAt) {
+					if (!oldGone() && now - waitingSince < GATE.waitMax) {
+						requestAnimationFrame(frame)
+						return
+					}
+					landedAt = now
+				}
+
+				if (toTop(scroller())) this.lastPush = now
+
+				const over = !this.touching && now - this.lastPush > GATE.quiet
+				const settled = now - landedAt > GATE.settle
+				if (this.deliberate || (over && settled) || now - landedAt > GATE.holdMax) {
+					this.drop()
+				} else {
+					requestAnimationFrame(frame)
+				}
+			}
+
+			requestAnimationFrame(frame)
+		})
+	}
+}
+
+/** Un seul geste à la fois, pour toute l'application : la page quittée et la page d'arrivée le partagent. */
+const gate = new InputGate()
 </script>
 
 <script lang="ts" setup>
@@ -316,6 +381,8 @@ async function leave() {
 	if (leaving) return
 	leaving = true
 	leavingNow.value = true
+	// Déjà pris à l'aimant ; ici pour le clic qui part sans passer par la jauge.
+	gate.hold()
 
 	const el = rootEl.value
 	const target = props.next.path
@@ -329,6 +396,7 @@ async function leave() {
 		// Une navigation avortée ne lève pas d'erreur : elle renvoie un objet Error.
 		if (result instanceof Error) throw result
 	} catch {
+		gate.drop()
 		arrival.cancel()
 		restoreGauge?.(false)
 		leavingNow.value = false
@@ -336,9 +404,10 @@ async function leave() {
 		return
 	}
 
-	// La page suivante est en place : on y arrive tout en haut. Si ce composant a été conservé
-	// (même instance, nouvelles données), `props.next` a changé : l'ancienne page est « partie ».
-	await pinToTop(
+	// La page suivante est en place : on y arrive tout en haut, et le geste qui nous y a menés
+	// ne la fait pas défiler. Si ce composant a été conservé (même instance, nouvelles données),
+	// `props.next` a changé : l'ancienne page est « partie ».
+	await gate.arrive(
 		() => !el || !el.isConnected || props.next.path !== target,
 		() => overlay.scroller
 	)
@@ -396,6 +465,8 @@ onMounted(() => {
 	let watchdog = 0
 
 	const gauge = new Gauge(() => {
+		// Dès l'aimant, le geste appartient au changement de page : rien ne doit le prolonger ailleurs.
+		gate.hold(gauge.held)
 		// Garde-fou : si la fin de course n'aboutit pas (onglet figé, frame perdue), on part quand même.
 		watchdog = window.setTimeout(() => {
 			if (leaving) return
@@ -536,9 +607,11 @@ onMounted(() => {
 	 *
 	 * `gain` convertit les pixels de l'entrée en effort (voir TRAVEL), `idle` fixe le délai avant
 	 * que la jauge ne retombe. Le plafond `maxStep` s'applique au delta brut.
+	 *
+	 * Tant que `gate` tient un geste, rien ne compte : c'est le reste du geste précédent.
 	 */
 	function nudge(delta: number, gain = 1, idle?: number) {
-		if (leaving || gauge.committed || delta === 0) return
+		if (leaving || gauge.committed || gate.held || delta === 0) return
 
 		if (delta < 0) {
 			if (gauge.goal <= 0) return
@@ -597,7 +670,7 @@ onMounted(() => {
 	}
 
 	const onKeydown = (event: KeyboardEvent) => {
-		if (leaving || gauge.committed) return
+		if (leaving || gauge.committed || gate.held) return
 		if (!["ArrowDown", "PageDown", "End", " "].includes(event.key)) return
 		if (
 			(event.target as HTMLElement | null)?.closest(
