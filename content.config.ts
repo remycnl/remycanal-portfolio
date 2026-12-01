@@ -116,7 +116,15 @@ export default defineContentConfig({
 				tone: hexColorSchema,
 				featured: z.boolean().default(false),
 				tags: z.array(z.enum(workTags)).default([]),
-				sitemap: defineSitemapSchema({ name: "work", z }),
+				sitemap: defineSitemapSchema({
+					name: "work",
+					z,
+					onUrl(url) {
+						url.images = url.images?.filter(
+							({ loc }) => !/\.(?:mp4|m4v|mov|webm)(?:$|[?#])/i.test(loc)
+						)
+					},
+				}),
 				...coverSchema,
 				image: coverSchema.image.optional(),
 				client: z.string().optional(),

@@ -4,14 +4,15 @@
 			<aside
 				class="mt-15 flex flex-col gap-6 transition duration-700 ease-out motion-reduce:transition-none lg:sticky lg:top-30 lg:mt-0 lg:self-start starting:translate-y-4 starting:opacity-0"
 			>
-				<h1
+				<component
+					:is="titleTag"
 					v-text-reveal="{
 						immediate: true,
 					}"
 					class="text-base/relaxed text-pretty"
 				>
 					Here's what "crafting" looks like in practice.
-				</h1>
+				</component>
 
 				<div
 					v-text-reveal="{
@@ -132,7 +133,7 @@
 										item.toneText === 'white' ? 'text-white' : 'text-black',
 									]"
 								>
-									<span class="min-w-0 truncate font-medium">{{ item.title }}</span>
+									<h2 class="m-0 min-w-0 truncate font-medium">{{ item.title }}</h2>
 									<time :datetime="item.date" class="shrink-0 tabular-nums opacity-55">{{
 										item.year
 									}}</time>
@@ -172,7 +173,7 @@ definePageMeta({
 	transitionBase: "var(--color-black)",
 	transitionAccent: "var(--color-lime)",
 	transitionDirection: { desktop: "right", mobile: "bottom" },
-	loaderTheme: "light",
+	loaderTheme: "dark",
 })
 
 usePageSeo({
@@ -197,6 +198,11 @@ const { data: projects } = await useAsyncData(
 			.select("path", "title", "date", "tone", "image", "tags")
 			.all(),
 	{ default: () => [] }
+)
+
+const router = useRouter()
+const titleTag = computed(() =>
+	router.currentRoute.value.path.replace(/\/+$/, "") === "/work" ? "h1" : "h2"
 )
 
 const { arm } = useOverlay()

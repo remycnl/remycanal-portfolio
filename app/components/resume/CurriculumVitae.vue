@@ -168,12 +168,12 @@ const resume = computed(() => {
 			</div>
 
 			<div class="lg:section-p-xy lg:bg-gray-light">
-				<h1
+				<h2
 					v-text-reveal
 					class="font-lineal-black text-[clamp(2.5rem,11.5vw,6.5rem)] leading-none tracking-[-0.01em] uppercase lg:text-[clamp(3.5rem,7.4vw,9rem)]"
 				>
 					My Resume
-				</h1>
+				</h2>
 			</div>
 		</header>
 

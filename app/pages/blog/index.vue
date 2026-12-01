@@ -5,7 +5,7 @@ definePageMeta({
 	transitionBase: "var(--color-white)",
 	transitionAccent: "var(--color-violet)",
 	transitionDirection: { desktop: "left", mobile: "top" },
-	loaderTheme: "dark",
+	loaderTheme: "light",
 })
 
 const { data: posts, error } = await useAsyncData(
@@ -19,6 +19,10 @@ const { data: posts, error } = await useAsyncData(
 )
 
 const { loopRef, loopStyle } = useLoopHeight()
+const router = useRouter()
+const titleTag = computed(() =>
+	router.currentRoute.value.path.replace(/\/+$/, "") === "/blog" ? "h1" : "h2"
+)
 
 usePageSeo({
 	title: "Blog | Design, Development & Digital Products",
@@ -39,6 +43,7 @@ usePageSeo({
 	<div class="relative flex min-h-svh w-full flex-col bg-white" :style="loopStyle">
 		<UiPageHeader
 			tint="violet"
+			:title-tag="titleTag"
 			:stickers="[
 				'/stickers/character_violet.svg',
 				'/stickers/flower_violet.svg',
@@ -73,6 +78,7 @@ usePageSeo({
 			>
 				<UiCard
 					:title="item.title"
+					title-tag="h2"
 					:image="item.image"
 					:date="formatPostDate(item.date)"
 					:href="item.path"

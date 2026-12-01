@@ -9,7 +9,7 @@ definePageMeta({
 	transitionBase: "var(--color-white)",
 	transitionAccent: "var(--color-violet)",
 	transitionDirection: { desktop: "left", mobile: "top" },
-	loaderTheme: "dark",
+	loaderTheme: "light",
 })
 
 const route = useRoute()

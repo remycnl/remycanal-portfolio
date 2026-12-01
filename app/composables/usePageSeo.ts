@@ -8,6 +8,7 @@ interface PageSeoOptions {
 	keywords?: string[]
 	robots?: string
 	canonical?: string
+	pageSchema?: boolean
 }
 
 export function usePageSeo({
@@ -20,6 +21,7 @@ export function usePageSeo({
 	keywords,
 	robots,
 	canonical,
+	pageSchema = true,
 }: PageSeoOptions) {
 	const route = useRoute()
 	const site = useSiteConfig()
@@ -29,6 +31,19 @@ export function usePageSeo({
 	const imageUrl = computed(
 		() => new URL(image ?? "/seo/metaImg.png", `${site.url}/`).href
 	)
+
+	if (pageSchema) {
+		useSchemaOrg([
+			{
+				"@type": "WebPage",
+				"@id": computed(() => `${canonicalUrl.value}#webpage`),
+				url: canonicalUrl,
+				name: title,
+				description,
+				inLanguage: "en",
+			},
+		])
+	}
 
 	useHead({
 		link: [{ rel: "canonical", href: canonicalUrl }],

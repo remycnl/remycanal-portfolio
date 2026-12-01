@@ -13,7 +13,7 @@ definePageMeta({
 	transitionBase: "var(--color-black)",
 	transitionAccent: "var(--color-lime)",
 	transitionDirection: { desktop: "corners", mobile: "top" },
-	loaderTheme: "light",
+	loaderTheme: "dark",
 })
 
 /** Nuxt Content can hand numbers back as strings on the client. */
@@ -43,6 +43,10 @@ const { data: items, error } = await useAsyncData<PlaygroundCard[]>(
 )
 
 const { loopRef, loopStyle } = useLoopHeight()
+const router = useRouter()
+const titleTag = computed(() =>
+	router.currentRoute.value.path.replace(/\/+$/, "") === "/playground" ? "h1" : "h2"
+)
 
 const dateFormatter = new Intl.DateTimeFormat("en", { month: "short", year: "numeric" })
 const formatDate = (date: string) => dateFormatter.format(new Date(date))
@@ -74,6 +78,7 @@ usePageSeo({
 		<UiPageHeader
 			tint="lime"
 			shape="ovals"
+			:title-tag="titleTag"
 			:stickers="[
 				'/stickers/character_lime.svg',
 				'/stickers/flower_lime.svg',
@@ -109,6 +114,7 @@ usePageSeo({
 			>
 				<UiCard
 					:title="item.title"
+					title-tag="h2"
 					:image="item.image"
 					:width="item.width"
 					:height="item.height"

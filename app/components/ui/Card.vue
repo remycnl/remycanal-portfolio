@@ -6,6 +6,7 @@ import { createRevealTrigger } from "@/utils/revealTrigger"
 
 interface Props {
 	title: string
+	titleTag?: "h2" | "h3"
 	image: string
 	href?: string
 	date?: string
@@ -34,6 +35,7 @@ interface Props {
 
 const {
 	title,
+	titleTag = "h3",
 	image,
 	href = "#",
 	date,
@@ -263,7 +265,8 @@ function onClick(event: MouseEvent) {
 					"
 				>
 					<div :class="['max-w-md', compact ? 'min-w-0 p-1 sm:p-2' : '']">
-						<h3
+						<component
+							:is="titleTag"
 							data-text-reveal-block
 							:class="[
 								ui.title,
@@ -274,7 +277,7 @@ function onClick(event: MouseEvent) {
 							]"
 						>
 							{{ title }}
-						</h3>
+						</component>
 
 						<p
 							v-if="!compact && tagLine"

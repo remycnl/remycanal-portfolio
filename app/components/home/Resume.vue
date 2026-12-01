@@ -71,6 +71,7 @@
 					<NuxtImg
 						src="/resume/beginning.png"
 						alt=""
+						aria-hidden="true"
 						loading="lazy"
 						decoding="async"
 						sizes="400px"
@@ -136,6 +137,7 @@
 					<NuxtImg
 						src="/resume/epitech.png"
 						alt=""
+						aria-hidden="true"
 						loading="lazy"
 						decoding="async"
 						sizes="400px"
@@ -188,6 +190,7 @@
 					<NuxtImg
 						src="/resume/dublin.png"
 						alt=""
+						aria-hidden="true"
 						loading="lazy"
 						decoding="async"
 						sizes="400px"
@@ -242,6 +245,7 @@
 					<NuxtImg
 						src="/resume/freelance.png"
 						alt=""
+						aria-hidden="true"
 						loading="lazy"
 						decoding="async"
 						sizes="400px"

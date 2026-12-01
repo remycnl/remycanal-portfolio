@@ -7,12 +7,12 @@
 		<div
 			class="top-edge left-edge absolute mt-2 ml-2 flex items-baseline-last justify-center gap-4"
 		>
-			<h3
+			<p
 				v-text-reveal="{ theme: 'violet' }"
 				class="font-vg5000 text-fit text-gray-dark text-end text-sm md:text-lg"
 			>
 				Based in France / Remote worldwide.
-			</h3>
+			</p>
 			<UiShapeStripes data-reveal-follow class="text-violet h-3 w-3 md:h-5 md:w-5" />
 		</div>
 		<div

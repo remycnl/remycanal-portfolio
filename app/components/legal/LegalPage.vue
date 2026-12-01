@@ -69,6 +69,7 @@ usePageSeo({
 	description: props.description,
 	image: props.image,
 	canonical: props.canonical,
+	pageSchema: false,
 	robots:
 		props.noindex === false
 			? "index, follow, max-snippet:-1, max-image-preview:large"
@@ -330,7 +331,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-	<main ref="page" class="legal-page text-black">
+	<div ref="page" class="legal-page text-black">
 		<UiScrollProgress
 			v-if="sections.length > 1"
 			ref="progress"
@@ -462,7 +463,7 @@ onBeforeUnmount(() => {
 				</article>
 			</div>
 		</div>
-	</main>
+	</div>
 </template>
 
 <style scoped>

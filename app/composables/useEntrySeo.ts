@@ -36,12 +36,16 @@ export function useEntrySeo({
 	const site = useSiteConfig()
 	const route = useRoute()
 	const canonicalUrl = computed(() => new URL(route.path, `${site.url}/`).href)
+	const imageUrl = computed(() =>
+		image ? new URL(image, `${site.url}/`).href : undefined
+	)
 	const sharedFields = {
 		"@id": computed(() => `${canonicalUrl.value}#content`),
 		name: title,
 		description: pageDescription,
-		...(image ? { image } : {}),
+		...(imageUrl.value ? { image: imageUrl } : {}),
 		...(tags.length ? { keywords: tags } : {}),
+		inLanguage: "en",
 		creator: { "@id": `${site.url}/#identity` },
 		mainEntityOfPage: { "@id": computed(() => `${canonicalUrl.value}#webpage`) },
 	}

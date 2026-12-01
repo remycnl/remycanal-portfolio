@@ -5,7 +5,7 @@ definePageMeta({
 	transitionBase: "var(--color-white)",
 	transitionAccent: "var(--color-violet)",
 	transitionDirection: { desktop: "bottom", mobile: "top" },
-	loaderTheme: "dark",
+	loaderTheme: "light",
 })
 
 const description =

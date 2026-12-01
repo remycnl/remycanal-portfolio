@@ -28,6 +28,7 @@ const frameStyle = computed(() => logoFrameStyle(background))
 		<img
 			:src
 			:alt
+			:aria-hidden="alt ? undefined : 'true'"
 			loading="lazy"
 			decoding="async"
 			class="block size-full object-contain object-center p-[calc(var(--cv-frame,3.5rem)*0.12)]"

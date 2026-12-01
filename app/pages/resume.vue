@@ -5,7 +5,7 @@ definePageMeta({
 	transitionBase: "var(--color-lime)",
 	transitionAccent: "var(--color-black)",
 	transitionDirection: { desktop: "bottom", mobile: "top" },
-	loaderTheme: "dark",
+	loaderTheme: "light",
 })
 
 usePageSeo({

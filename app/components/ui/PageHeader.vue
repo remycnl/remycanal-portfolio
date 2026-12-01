@@ -6,13 +6,16 @@ type HeaderShape = "triangles" | "ovals"
 interface Props {
 	/** Color of the band that replaces the page background behind the heading. */
 	tint?: CardTint
+	/** Heading level used by the page. */
+	titleTag?: "h1" | "h2"
 	/** Sticker URLs, popped under the cursor on desktop only. */
 	stickers?: string[]
 	/** Shape drawn behind the heading: a row of rounded triangles, or a row of tall ovals. */
 	shape?: HeaderShape
 }
 
-const { tint = "lime", stickers = [], shape = "triangles" } = defineProps<Props>()
+const { tint = "lime", titleTag = "h2", stickers = [], shape = "triangles" } =
+	defineProps<Props>()
 
 const tones: Record<
 	CardTint,
@@ -414,19 +417,20 @@ function scrollToContent() {
 			<div
 				class="flex h-fit flex-col gap-3 pt-25 max-md:flex-1 max-md:justify-between md:flex-row md:items-end md:justify-between lg:pt-0"
 			>
-				<h2
+				<component
+					:is="titleTag"
 					v-text-reveal="revealOptions"
 					:class="[ui.title, 'font-lineal-bold text-3xl max-md:self-start lg:text-4xl']"
 				>
 					<slot name="title" />
-				</h2>
+				</component>
 
-				<h3
+				<p
 					v-text-reveal="revealOptions"
 					:class="[ui.text, 'text-right text-sm max-md:self-end']"
 				>
 					<slot name="description" />
-				</h3>
+				</p>
 			</div>
 		</div>
 
