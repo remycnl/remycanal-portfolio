@@ -4,6 +4,8 @@ description: Rebuilding my portfolio from scratch with Nuxt and Vue, with overla
 author: Rémy Canal
 date: 2026-09-12
 image: /blog/building-my-new-portfolio/cover.jpg
+width: 5184
+height: 3456
 tags:
   - Portfolio
   - Nuxt

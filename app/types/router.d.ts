@@ -1,4 +1,4 @@
-import type { ResponsiveSweepDirection } from "@/types/transition-overlay"
+import type { ResponsivePixelWipeDirection } from "@/types/pixel-wipe"
 
 export {}
 
@@ -6,6 +6,7 @@ declare module "vue-router" {
 	interface RouteMeta {
 		transitionBase?: string
 		transitionAccent?: string
-		transitionDirection?: ResponsiveSweepDirection
+		transitionDirection?: ResponsivePixelWipeDirection
+		loaderTheme?: "light" | "dark"
 	}
 }

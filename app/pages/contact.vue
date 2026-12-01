@@ -1,12 +1,26 @@
 <script lang="ts" setup>
 import type { BadgeState } from "@/components/ui/Badge.vue"
+import { CONTACT_EMAIL } from "@/constants/contact"
 
-useSeoMeta({
-	title: "Contact",
-	description: "Got something in mind? Let's see where it goes.",
+definePageMeta({
+	transitionBase: "var(--color-violet)",
+	transitionAccent: "var(--color-white)",
+	transitionDirection: { desktop: "right", mobile: "bottom" },
+	loaderTheme: "dark",
 })
 
-const EMAIL = "hello@remycanal.me"
+usePageSeo({
+	title: "Contact",
+	description:
+		"Contact Rémy Canal in Lyon, France, about web development, product design, UI/UX, creative development or a collaboration.",
+	keywords: [
+		"contact Rémy Canal",
+		"hire creative developer Lyon",
+		"freelance web developer",
+		"product design",
+		"UI/UX design",
+	],
+})
 
 const SOCIALS = [
 	{ label: "Awwwards", href: "https://www.awwwards.com/remy.cnl" },
@@ -57,10 +71,10 @@ const badge = useBadgePresentation({
 })
 
 async function copyEmail() {
-	const success = await copy(EMAIL)
+	const success = await copy(CONTACT_EMAIL)
 
 	if (!success) {
-		window.location.href = `mailto:${EMAIL}`
+		window.location.href = `mailto:${CONTACT_EMAIL}`
 		return
 	}
 
@@ -163,14 +177,14 @@ async function copyEmail() {
 						<button
 							type="button"
 							v-roll-hover
-							:aria-label="`Copy ${EMAIL} to clipboard`"
+							:aria-label="`Copy ${CONTACT_EMAIL} to clipboard`"
 							class="text-fit-x pointer-events-auto cursor-pointer touch-manipulation tracking-tight whitespace-nowrap text-white transition-[color,translate] duration-500 ease-[cubic-bezier(.34,1.3,.64,1)] select-none [-webkit-tap-highlight-color:transparent] hover:text-white/70 motion-reduce:transition-none"
 							:class="copied ? '-translate-y-[calc(100%+1.5em)]' : 'translate-y-0'"
 							@mouseenter="isHoveringEmail = true"
 							@mouseleave="isHoveringEmail = false"
 							@click="copyEmail"
 						>
-							{{ EMAIL }}
+							{{ CONTACT_EMAIL }}
 						</button>
 
 						<span class="sr-only" role="status" aria-live="polite">

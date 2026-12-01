@@ -9,6 +9,7 @@ import {
 } from "h3"
 import { Resend } from "resend"
 import { z } from "zod"
+import { CONTACT_FROM_EMAIL } from "../../app/constants/contact"
 
 // ─── Template email ──────────────────────────────────────────────────────────
 
@@ -483,7 +484,7 @@ export default defineEventHandler(async (event) => {
 		const resend = new Resend(config.resendApiKey)
 
 		const { data, error } = await resend.emails.send({
-			from: "Portfolio <contact@remycanal.me>",
+			from: `Portfolio <${CONTACT_FROM_EMAIL}>`,
 			to: [config.contactTo],
 			replyTo: email,
 			subject: emailSubject,

@@ -1,15 +1,25 @@
 <script setup lang="ts">
 import { LEGAL } from "@/constants/legal"
 
-useSeoMeta({
-	title: "Privacy policy",
-	description:
-		"How remycanal.me processes personal data: purposes, legal bases, recipients, retention and your rights.",
+definePageMeta({
+	transitionBase: "var(--color-white)",
+	transitionAccent: "var(--color-violet)",
+	transitionDirection: { desktop: "left", mobile: "top" },
+	loaderTheme: "dark",
 })
+
+const description =
+	"How remycanal.me handles personal data, including purposes, legal bases, recipients, retention periods and your privacy rights."
 </script>
 
 <template>
-	<LegalPage title="Privacy policy" :updated="LEGAL.updated">
+	<LegalPage
+		title="Privacy Policy"
+		:description="description"
+		noindex
+		:updated="LEGAL.updated"
+		:updated-iso="LEGAL.updatedIso"
+	>
 		<p>
 			I take your privacy seriously. This policy explains which personal data is processed
 			when you visit this website, contact me or work with me, in line with the General

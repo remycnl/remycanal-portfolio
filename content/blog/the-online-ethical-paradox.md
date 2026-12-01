@@ -4,6 +4,8 @@ description: A consumer-focused evaluation of the attitude-behavior gap in digit
 author: Rémy Canal
 date: 2025-11-27
 image: /blog/the-online-ethical-paradox/cover.jpg
+width: 4945
+height: 3297
 tags:
   - Consumer Behavior
   - Sustainability

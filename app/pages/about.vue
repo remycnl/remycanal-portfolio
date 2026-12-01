@@ -14,7 +14,7 @@
 				bg="var(--color-black-light)"
 			/>
 		</div>
-		<AboutAwards
+		<!-- <AboutAwards
 			:awards="[
 				{
 					title: 'Site of the Day',
@@ -23,47 +23,26 @@
 					year: 2026,
 					url: 'https://…',
 				},
-				{
-					title: 'Site of the Month',
-					organization: 'Awwwards',
-					project: 'Nom du projet',
-					year: 2026,
-					url: 'https://…',
-				},
-				{
-					title: 'Site of the Year',
-					organization: 'Awwwards',
-					project: 'Nom du projet',
-					year: 2026,
-					url: 'https://…',
-				},
-				{
-					title: 'Site of the Day',
-					organization: 'Awwwards',
-					project: 'Nom du projet',
-					year: 2026,
-					url: 'https://…',
-				},
-				{
-					title: 'Site of the Month',
-					organization: 'Awwwards',
-					project: 'Nom du projet',
-					year: 2026,
-					url: 'https://…',
-				},
-				{
-					title: 'Site of the Year',
-					organization: 'Awwwards',
-					project: 'Nom du projet',
-					year: 2026,
-					url: 'https://…',
-				},
 			]"
-		/>
+		/> -->
 	</div>
 </template>
 
 <script lang="ts" setup>
+usePageSeo({
+	title: "About | Creative Developer & Designer",
+	description:
+		"Meet Rémy Canal, a French creative developer and designer in Lyon. Explore his approach to UI/UX, web development, branding and motion design.",
+	keywords: [
+		"Rémy Canal",
+		"creative developer Lyon",
+		"web designer",
+		"UI/UX design",
+		"web development",
+		"motion design",
+	],
+})
+
 const clients = [
 	{ src: "/clients/vikl.svg", alt: "Vikl" },
 	{ src: "/clients/musee_des_confluences.svg", alt: "Musée des Confluences" },
@@ -74,5 +53,6 @@ definePageMeta({
 	transitionBase: "var(--color-black)",
 	transitionAccent: "var(--color-lime)",
 	transitionDirection: { desktop: "right", mobile: "bottom" },
+	loaderTheme: "light",
 })
 </script>

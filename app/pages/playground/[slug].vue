@@ -4,6 +4,10 @@ import type { MetaItem } from "@/components/layout/OverlayMeta.vue"
 definePageMeta({
 	footerTheme: "lime",
 	overlay: { theme: "black", parent: "/playground" },
+	transitionBase: "var(--color-black)",
+	transitionAccent: "var(--color-lime)",
+	transitionDirection: { desktop: "corners", mobile: "top" },
+	loaderTheme: "dark",
 })
 
 const route = useRoute()

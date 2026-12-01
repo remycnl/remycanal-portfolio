@@ -69,64 +69,75 @@
 						class="relative"
 						:class="[SPAN[item.size], RATIO[item.size]]"
 					>
-						<NuxtLink
-							:to="item.path"
-							class="card-link group @container absolute inset-0 block touch-manipulation [-webkit-tap-highlight-color:transparent] focus-visible:outline-none"
-							:style="shapes[item.path]?.link"
-							@pointerenter="onEnter"
-							@pointerleave="onLeave"
-							@pointerdown="onPress"
-							@pointerup="onRelease"
-							@pointercancel="onRelease"
-							@click="onClick"
-						>
-							<span
-								:class="[LAYER, 'card-frame bg-black-light pointer-events-none']"
-							></span>
-
-							<span
-								:class="[LAYER, 'card-media']"
-								:style="[shapes[item.path]?.media, { backgroundColor: item.tone }]"
+						<NuxtLink :to="item.path" custom v-slot="{ href, navigate }">
+							<a
+								:href="href ?? undefined"
+								class="card-link group @container absolute inset-0 block touch-manipulation [-webkit-tap-highlight-color:transparent] focus-visible:outline-none"
+								:style="shapes[item.path]?.link"
+								@pointerenter="onEnter"
+								@pointerleave="onLeave"
+								@pointerdown="onPress"
+								@pointerup="onRelease"
+								@pointercancel="onRelease"
+								@click="
+									(event) => {
+										onClick(event)
+										navigate(event)
+									}
+								"
 							>
-								<div class="flex size-full items-center justify-center p-4">
-									<div
-										:class="[
-											'work-card-image relative box-border aspect-16/10 max-h-full overflow-hidden rounded-lg bg-black',
-											IMAGE_WIDTH[item.size],
-										]"
-									>
-										<img
-											v-if="item.image"
-											:src="item.image"
-											alt=""
-											:loading="index < EAGER_COUNT ? 'eager' : 'lazy'"
-											:fetchpriority="index === 0 ? 'high' : 'auto'"
-											decoding="async"
-											class="absolute inset-2 block size-[calc(100%-1rem)] rounded-xs object-cover"
-										/>
+								<span
+									:class="[LAYER, 'card-frame bg-black-light pointer-events-none']"
+								></span>
+
+								<span
+									:class="[LAYER, 'card-media']"
+									:style="[shapes[item.path]?.media, { backgroundColor: item.tone }]"
+								>
+									<div class="flex size-full items-center justify-center p-4">
+										<div
+											:class="[
+												'work-card-image relative box-border aspect-16/10 max-h-full overflow-hidden rounded-lg bg-black',
+												IMAGE_WIDTH[item.size],
+											]"
+										>
+											<NuxtImg
+												v-if="item.image"
+												:src="item.image"
+												:alt="item.title"
+												sizes="85vw md:40vw xl:25vw"
+												format="webp"
+												:quality="85"
+												:loading="index < EAGER_COUNT ? 'eager' : 'lazy'"
+												:fetchpriority="index === 0 ? 'high' : 'auto'"
+												:preload="index === 0"
+												decoding="async"
+												class="absolute inset-2 block size-[calc(100%-1rem)] rounded-xs object-cover"
+											/>
+										</div>
 									</div>
-								</div>
-							</span>
+								</span>
 
-							<WorkTags
-								:tags="item.tags"
-								:max="2"
-								plain
-								:plain-color="item.toneText"
-								class="card-follow absolute top-(--tag-top,1rem) right-4 max-w-[calc(100%-2rem)] text-right text-[0.6rem] [--follow-x:-1] [--follow-y:1]"
-							/>
+								<WorkTags
+									:tags="item.tags"
+									:max="2"
+									plain
+									:plain-color="item.toneText"
+									class="card-follow absolute top-(--tag-top,1rem) right-4 max-w-[calc(100%-2rem)] text-right text-[0.6rem] [--follow-x:-1] [--follow-y:1]"
+								/>
 
-							<span
-								:class="[
-									'card-follow absolute bottom-(--title-bottom,1rem) left-4 flex max-w-[calc(100%-2rem)] items-baseline gap-3 text-sm [--follow-x:1] [--follow-y:-1]',
-									item.toneText === 'white' ? 'text-white' : 'text-black',
-								]"
-							>
-								<span class="min-w-0 truncate font-medium">{{ item.title }}</span>
-								<time :datetime="item.date" class="shrink-0 tabular-nums opacity-55">{{
-									item.year
-								}}</time>
-							</span>
+								<span
+									:class="[
+										'card-follow absolute bottom-(--title-bottom,1rem) left-4 flex max-w-[calc(100%-2rem)] items-baseline gap-3 text-sm [--follow-x:1] [--follow-y:-1]',
+										item.toneText === 'white' ? 'text-white' : 'text-black',
+									]"
+								>
+									<span class="min-w-0 truncate font-medium">{{ item.title }}</span>
+									<time :datetime="item.date" class="shrink-0 tabular-nums opacity-55">{{
+										item.year
+									}}</time>
+								</span>
+							</a>
 						</NuxtLink>
 					</li>
 				</ul>
@@ -161,6 +172,21 @@ definePageMeta({
 	transitionBase: "var(--color-black)",
 	transitionAccent: "var(--color-lime)",
 	transitionDirection: { desktop: "right", mobile: "bottom" },
+	loaderTheme: "light",
+})
+
+usePageSeo({
+	title: "Selected Work | Web Design & Development",
+	description:
+		"Selected web design and development by Rémy Canal, spanning digital products, e-commerce and distinctive brand-led websites.",
+	keywords: [
+		"web design portfolio",
+		"web development portfolio",
+		"digital product design",
+		"e-commerce design",
+		"UI/UX design",
+		"creative developer Lyon",
+	],
 })
 
 const { data: projects } = await useAsyncData(

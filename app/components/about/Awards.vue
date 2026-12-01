@@ -1,5 +1,8 @@
 <template>
 	<section class="py-section bg-black text-white">
+		<!-- Tag curseur : desktop uniquement, actif seulement au survol d'un award avec lien -->
+		<UiBadgeCursor :badge="badge" />
+
 		<div ref="list" class="relative">
 			<!--
 				Deux calques identiques : le calque "base" (texte blanc) et le calque "clone" (fond lime, texte noir).
@@ -32,7 +35,7 @@
 								? { href: award.url, target: '_blank', rel: 'noopener noreferrer' }
 								: undefined
 						"
-						class="block outline-none"
+						class="block outline-none [-webkit-tap-highlight-color:transparent]"
 					>
 						<div
 							class="px-edge gap-x-edge grid grid-cols-[1fr_auto] items-baseline gap-y-3 py-6 md:grid-cols-[2fr_1fr_auto] md:py-10"
@@ -63,6 +66,8 @@
 </template>
 
 <script lang="ts" setup>
+import type { BadgeProps } from "@/components/ui/Badge.vue"
+
 interface Award {
 	title: string
 	/** Organisme qui décerne l'award, affiché en petit à côté du titre (ex. "Awwwards") */
@@ -76,13 +81,30 @@ defineProps<{
 	awards: Award[]
 }>()
 
+/** Durée minimale (s) pendant laquelle la bande reste visible après un appui tactile */
+const TOUCH_HOLD = 0.18
+
 const layers = [{ clone: false }, { clone: true }]
 const list = ref<HTMLElement | null>(null)
 const { useGsapContext } = useGsap()
 
+// Tag curseur noir : visible uniquement au survol d'un award qui a un lien
+const badgeActive = shallowRef(false)
+const badgePressed = shallowRef(false)
+
+const badge = computed<BadgeProps>(() => ({
+	bgColor: "var(--color-white)",
+	textColor: "var(--color-black)",
+	active: badgeActive.value,
+	// `state` est piloté ici : il remplace les états press/drag déduits du pointeur par le Badge
+	state: badgePressed.value ? "press" : "view",
+	// Même libellé pour "view" et "press" : seule l'échelle de la pastille s'anime
+	labels: { press: "View" },
+}))
+
 useGsapContext(({ gsap }) => {
 	const root = list.value
-	if (!root || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return
+	if (!root) return
 
 	const base = root.querySelector<HTMLElement>('[data-layer="base"]')
 	const overlay = root.querySelector<HTMLElement>('[data-layer="clone"]')
@@ -95,6 +117,10 @@ useGsapContext(({ gsap }) => {
 	const state = { top: 0, bottom: 0 }
 	let current: HTMLElement | null = null
 	let visible = false
+	let pressSide = -1
+	let releaseCall: ReturnType<typeof gsap.delayedCall> | undefined
+
+	const hasLink = (li: HTMLElement) => !!li.querySelector("a[href]")
 
 	const apply = () => {
 		overlay.style.clipPath = `inset(${state.top}px 0 ${state.bottom}px 0)`
@@ -182,18 +208,52 @@ useGsapContext(({ gsap }) => {
 		else move("top", height - bottom, 0.55, done)
 	}
 
+	// Souris : la sortie de la liste replie la bande et masque le tag
 	const onLeave = (e: PointerEvent) => {
-		if (e.pointerType !== "mouse" || !current) return
+		if (e.pointerType !== "mouse") return
+		badgeActive.value = false
+		if (!current) return
 		hide(sideOf(current, e.clientY))
 	}
 	base.addEventListener("pointerleave", onLeave)
+
+	// Souris : relâchement du clic n'importe où (le pointeur peut sortir de la bande)
+	const releaseBadge = () => {
+		badgePressed.value = false
+	}
+	window.addEventListener("pointerup", releaseBadge, { passive: true })
+	window.addEventListener("pointercancel", releaseBadge, { passive: true })
 
 	const disposers = Array.from(base.children).map((child) => {
 		const li = child as HTMLElement
 
 		const onEnter = (e: PointerEvent) => {
-			if (e.pointerType === "mouse") place(li, sideOf(li, e.clientY))
+			if (e.pointerType !== "mouse") return
+			badgeActive.value = hasLink(li)
+			place(li, sideOf(li, e.clientY))
 		}
+
+		const onDown = (e: PointerEvent) => {
+			// Pas de lien : rien de cliquable, donc aucun état de clic
+			if (!hasLink(li)) return
+
+			if (e.pointerType === "mouse") {
+				if (e.button === 0) badgePressed.value = true
+			} else if (e.pointerType === "touch") {
+				// Tactile : pas de survol, la bande lime sert d'état d'appui
+				releaseCall?.kill()
+				pressSide = sideOf(li, e.clientY)
+				place(li, pressSide)
+			}
+		}
+
+		const onUp = (e: PointerEvent) => {
+			if (e.pointerType !== "touch" || current !== li) return
+			// Maintien minimal pour qu'un tap rapide reste visible, puis repli du côté d'entrée.
+			// Couvre aussi pointercancel (début d'un scroll)
+			releaseCall = gsap.delayedCall(TOUCH_HOLD, () => hide(pressSide))
+		}
+
 		const onFocusIn = (e: FocusEvent) => {
 			if ((e.target as HTMLElement).matches(":focus-visible")) place(li)
 		}
@@ -203,11 +263,17 @@ useGsapContext(({ gsap }) => {
 		}
 
 		li.addEventListener("pointerenter", onEnter)
+		li.addEventListener("pointerdown", onDown, { passive: true })
+		li.addEventListener("pointerup", onUp)
+		li.addEventListener("pointercancel", onUp)
 		li.addEventListener("focusin", onFocusIn)
 		li.addEventListener("focusout", onFocusOut)
 
 		return () => {
 			li.removeEventListener("pointerenter", onEnter)
+			li.removeEventListener("pointerdown", onDown)
+			li.removeEventListener("pointerup", onUp)
+			li.removeEventListener("pointercancel", onUp)
 			li.removeEventListener("focusin", onFocusIn)
 			li.removeEventListener("focusout", onFocusOut)
 		}
@@ -224,8 +290,13 @@ useGsapContext(({ gsap }) => {
 	return () => {
 		observer.disconnect()
 		base.removeEventListener("pointerleave", onLeave)
+		window.removeEventListener("pointerup", releaseBadge)
+		window.removeEventListener("pointercancel", releaseBadge)
 		disposers.forEach((dispose) => dispose())
+		releaseCall?.kill()
 		gsap.killTweensOf(state)
+		badgeActive.value = false
+		badgePressed.value = false
 	}
 }, list)
 </script>

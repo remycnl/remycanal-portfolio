@@ -10,7 +10,7 @@ const requestUrl = useRequestURL()
 const isDev = import.meta.dev
 const heading = useTemplateRef<HTMLElement>("heading")
 const canGoBack = ref(false)
-const copied = ref(false)
+const { copied, copy } = useCopyToClipboard()
 
 const MESSAGES: Record<number, { title: string; text: string }> = {
 	400: {
@@ -108,14 +108,11 @@ const goHome = () => clearError({ redirect: "/" })
 const retry = () => clearError()
 const goBack = () => clearError().then(() => router.back())
 
-// Filet de sécurité si aucun client mail n'est configuré
 const copyEmail = async () => {
-	try {
-		await navigator.clipboard.writeText(LEGAL.email)
-		copied.value = true
-		setTimeout(() => (copied.value = false), 2500)
-	} catch {
-		copied.value = false
+	const success = await copy(LEGAL.email)
+
+	if (!success) {
+		window.location.href = `mailto:${LEGAL.email}`
 	}
 }
 

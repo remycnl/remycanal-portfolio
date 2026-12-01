@@ -4,6 +4,8 @@ description: Often the best interface is the one where everything that doesn't n
 author: Rémy Canal
 date: 2026-04-03
 image: /blog/keeping-things-simple/cover.jpg
+width: 6016
+height: 3900
 tags:
   - Design
   - UX

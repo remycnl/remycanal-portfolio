@@ -10,34 +10,39 @@ export default defineNuxtConfig({
 	site: {
 		url: "https://www.remycanal.me",
 		name: "Rémy Canal",
-		description: "Rémy Canal's Portfolio — Creative Developer & Designer",
+		description:
+			"Portfolio of Rémy Canal, a creative developer and designer in Lyon, France. Selected projects, design experiments and writing.",
 		defaultLocale: "en",
 	},
 
-	sitemap: {
-		// exclude: ["/admin/**"],
-	},
+	sitemap: {},
 
 	robots: {
-		// disallow: process.env.NODE_ENV !== "production" ? ["/"] : [],
+		sitemap: "/sitemap.xml",
+		robotsDisabledValue: "noindex, follow",
+		disallow: ["/clients/", "/logos/", "/models/", "/resume/", "/sprites/", "/stickers/"],
 	},
 
-	ogImage: {
-		defaults: {},
+	routeRules: {
+		"/credits": { robots: false, sitemap: false },
+		"/legal-notice": { robots: false, sitemap: false },
+		"/privacy-policy": { robots: false, sitemap: false },
+		"/terms": { robots: false, sitemap: false },
 	},
 
 	schemaOrg: {
 		identity: {
 			type: "Person",
 			name: "Rémy Canal",
-			jobTitle: ["Full-Stack Developer", "UI/UX Designer", "creative Developer"],
+			jobTitle: ["Full-Stack Developer", "UI/UX Designer", "Creative Developer"],
 			url: "https://www.remycanal.me",
-			image: "https://www.remycanal.me/og-image.png",
+			image: "https://www.remycanal.me/img/pdp-remy.png",
 			sameAs: [
 				"https://www.linkedin.com/in/remy-canal",
 				"https://github.com/remycnl",
 				"https://www.awwwards.com/remy.cnl",
 			],
+			award: "Awwwards Young Jury Member",
 		},
 	},
 
@@ -76,9 +81,10 @@ export default defineNuxtConfig({
 	},
 
 	modules: [
+		"@nuxtjs/sitemap",
+		"@nuxt/content",
 		"@nuxtjs/seo",
 		"@nuxt/image",
-		"@nuxt/content",
 		"@vercel/analytics",
 		"@vercel/speed-insights",
 	],

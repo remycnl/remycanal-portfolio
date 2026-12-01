@@ -4,6 +4,8 @@ description: Where design, code and experimentation meet, and how I make website
 author: Rémy Canal
 date: 2026-06-02
 image: /blog/creative-development/cover.jpg
+width: 4846
+height: 3431
 tags:
   - Creative Development
   - Design

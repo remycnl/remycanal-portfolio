@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { LEGAL } from "@/constants/legal"
 
-useSeoMeta({
-	title: "Terms",
-	description:
-		"Terms of use of remycanal.me and terms of service for professional clients.",
+definePageMeta({
+	transitionBase: "var(--color-white)",
+	transitionAccent: "var(--color-violet)",
+	transitionDirection: { desktop: "bottom", mobile: "top" },
+	loaderTheme: "dark",
 })
+
+const description =
+	"Terms of use for remycanal.me and terms of service for professional clients working with Rémy Canal."
 
 const jurisdiction = LEGAL.court
 	? `the courts of ${LEGAL.court}`
@@ -13,7 +17,13 @@ const jurisdiction = LEGAL.court
 </script>
 
 <template>
-	<LegalPage title="Terms" :updated="LEGAL.updated">
+	<LegalPage
+		title="Terms and Conditions"
+		:description="description"
+		noindex
+		:updated="LEGAL.updated"
+		:updated-iso="LEGAL.updatedIso"
+	>
 		<p>
 			<a href="#website-terms">Part A</a> covers the use of this website.
 			<a href="#services-terms">Part B</a> applies to services provided by

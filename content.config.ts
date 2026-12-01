@@ -1,4 +1,5 @@
 import { defineCollection, defineContentConfig, z } from "@nuxt/content"
+import { defineSitemapSchema } from "@nuxtjs/sitemap/content"
 
 const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/)
 
@@ -81,7 +82,10 @@ export default defineContentConfig({
 				author: z.string().min(1),
 				date: z.date(),
 				description: z.string().min(1),
+				width: z.number().int().positive(),
+				height: z.number().int().positive(),
 				tags: tagsSchema,
+				sitemap: defineSitemapSchema({ name: "blog", z }),
 				...coverSchema,
 			}),
 			indexes: [{ columns: ["date"] }],
@@ -91,8 +95,9 @@ export default defineContentConfig({
 			source: "playground/*.md",
 			schema: z.object({
 				date: z.date(),
-				description: z.string().optional(),
+				description: z.string().min(1),
 				tags: tagsSchema,
+				sitemap: defineSitemapSchema({ name: "playground", z }),
 				/** Dimensions of the cover: it keeps its ratio. */
 				width: z.number().int().positive().optional(),
 				height: z.number().int().positive().optional(),
@@ -105,9 +110,13 @@ export default defineContentConfig({
 			source: "work/*.md",
 			schema: z.object({
 				date: monthSchema,
+				description: z.string().min(1),
+				width: z.number().int().positive().default(1600),
+				height: z.number().int().positive().default(1000),
 				tone: hexColorSchema,
 				featured: z.boolean().default(false),
 				tags: z.array(z.enum(workTags)).default([]),
+				sitemap: defineSitemapSchema({ name: "work", z }),
 				...coverSchema,
 				image: coverSchema.image.optional(),
 				client: z.string().optional(),

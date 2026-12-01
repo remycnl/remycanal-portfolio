@@ -4,6 +4,8 @@ description: Motion isn't decoration. How I use it to create hierarchy, guide at
 author: Rémy Canal
 date: 2026-07-14
 image: /blog/designing-with-motion/cover.jpeg
+width: 2528
+height: 1696
 tags:
   - Motion
   - Design

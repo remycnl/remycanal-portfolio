@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { BadgeState } from "@/components/ui/Badge.vue"
+import { CONTACT_EMAIL } from "@/constants/contact"
 
 type FooterLink = {
 	to: string
@@ -17,8 +18,6 @@ const { triggerEl = null, theme = "violet" } = defineProps<{
 	triggerEl?: HTMLElement | null
 	theme?: FooterTheme
 }>()
-
-const EMAIL = "hello@remycanal.me"
 
 const BADGE_LABELS = {
 	idle: "Copy email",
@@ -101,10 +100,10 @@ const badge = useBadgePresentation({
 })
 
 async function copyEmail() {
-	const success = await copy(EMAIL)
+	const success = await copy(CONTACT_EMAIL)
 
 	if (!success) {
-		window.location.href = `mailto:${EMAIL}`
+		window.location.href = `mailto:${CONTACT_EMAIL}`
 		return
 	}
 
@@ -155,7 +154,7 @@ async function copyEmail() {
 						<button
 							type="button"
 							v-roll-hover
-							:aria-label="`Copy ${EMAIL} to clipboard`"
+							:aria-label="`Copy ${CONTACT_EMAIL} to clipboard`"
 							class="font-vg5000 text-fit-x pointer-events-auto cursor-pointer touch-manipulation tracking-tight break-all whitespace-nowrap transition-[color,translate] duration-500 ease-[cubic-bezier(.34,1.3,.64,1)] select-none [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none"
 							:class="[
 								themeClasses.hover,
@@ -165,7 +164,7 @@ async function copyEmail() {
 							@mouseleave="isHoveringEmail = false"
 							@click="copyEmail"
 						>
-							{{ EMAIL }}
+							{{ CONTACT_EMAIL }}
 						</button>
 
 						<span class="sr-only" role="status" aria-live="polite">

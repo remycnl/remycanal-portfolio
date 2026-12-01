@@ -2,15 +2,25 @@
 import { LEGAL } from "@/constants/legal"
 import { CREDITS } from "@/constants/credits"
 
-useSeoMeta({
-	title: "Credits",
-	description:
-		"Credits for remycanal.me: creation, typefaces, tools, technologies, clients and inspirations.",
+definePageMeta({
+	transitionBase: "var(--color-white)",
+	transitionAccent: "var(--color-violet)",
+	transitionDirection: { desktop: "corners", mobile: "top" },
+	loaderTheme: "dark",
 })
+
+const description =
+	"Credits for remycanal.me: the design and development, typefaces, tools, technologies, clients and inspirations behind the site."
 </script>
 
 <template>
-	<LegalPage title="Credits" :updated="LEGAL.updated">
+	<LegalPage
+		title="Credits"
+		:description="description"
+		noindex
+		:updated="LEGAL.updated"
+		:updated-iso="LEGAL.updatedIso"
+	>
 		<h2>Creation</h2>
 		<p>
 			Design, development, 3D models, illustrations, logos, stickers and photography by

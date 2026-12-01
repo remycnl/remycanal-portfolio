@@ -30,8 +30,7 @@ const props = withDefaults(defineProps<Props>(), {
 	reveal: true,
 })
 
-// The file is served as is: no image pipeline between the Markdown and the browser.
-// Only the app base URL is applied, for sites that are not served from the domain root.
+// Only the app base URL is applied to assets that are served as-is.
 const baseURL = useRuntimeConfig().app.baseURL
 
 function resolve(path?: string) {
@@ -43,6 +42,12 @@ const mediaSrc = computed(() => resolve(props.src))
 const posterSrc = computed(() => resolve(props.poster))
 
 const isVideo = computed(() => VIDEO.test(props.src))
+const isOptimizedImage = computed(
+	() =>
+		!isVideo.value &&
+		/^\/(?!\/)/.test(props.src) &&
+		/\.(?:jpe?g|png)(?:[?#]|$)/i.test(props.src)
+)
 
 const boxRatio = computed(() => {
 	if (props.ratio) return props.ratio
@@ -110,6 +115,21 @@ onBeforeUnmount(() => observer?.disconnect())
 					loop
 					playsinline
 					preload="metadata"
+					:class="fit"
+				/>
+				<NuxtImg
+					v-else-if="isOptimizedImage"
+					:src="mediaSrc"
+					:alt="alt"
+					:width="width"
+					:height="height"
+					sizes="100vw sm:90vw lg:70vw"
+					format="webp"
+					:quality="85"
+					:loading="eager ? 'eager' : 'lazy'"
+					:fetchpriority="eager ? 'high' : undefined"
+					:preload="eager"
+					decoding="async"
 					:class="fit"
 				/>
 				<img

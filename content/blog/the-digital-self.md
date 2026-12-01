@@ -4,6 +4,8 @@ description: A consumer-focused exploration of how we actively build and signal 
 author: Rémy Canal
 date: 2025-12-01
 image: /blog/the-digital-self/cover.jpg
+width: 3800
+height: 2138
 tags:
   - Consumer Behavior
   - Identity

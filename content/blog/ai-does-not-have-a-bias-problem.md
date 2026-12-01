@@ -4,6 +4,8 @@ description: AI bias is a mirror, not a glitch. Where it comes from, why more da
 author: Rémy Canal
 date: 2026-09-14
 image: /blog/ai-does-not-have-a-bias-problem/cover.jpg
+width: 7200
+height: 4050
 tags:
   - AI
   - Ethics

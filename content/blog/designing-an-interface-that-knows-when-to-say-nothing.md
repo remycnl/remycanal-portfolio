@@ -4,6 +4,8 @@ description: Every toast, tooltip and confirmation dialog spends a little of the
 author: Rémy Canal
 date: 2026-11-26
 image: /blog/designing-an-interface-that-knows-when-to-say-nothing/cover.jpg
+width: 8000
+height: 4500
 tags:
   - Design
   - UX

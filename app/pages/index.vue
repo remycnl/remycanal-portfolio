@@ -1,36 +1,21 @@
 <script setup lang="ts">
-useSeoMeta({
-	title: "Home",
-	description:
-		"Rémy Canal is a Full-Stack Developer and UI/UX Designer crafting distinctive digital experiences through thoughtful design, creative development, and refined interactions. Awwwards Young Jury Member.",
-	ogTitle: "Rémy Canal — Creative Developer & Designer",
-	ogDescription:
-		"Full-Stack Developer and UI/UX Designer, Awwwards Young Jury Member. Take a look at my portfolio ! :)",
-	ogImage: "https://www.remycanal.me/og-image.png",
-	ogImageWidth: 1200,
-	ogImageHeight: 630,
-	ogType: "website",
+definePageMeta({
+	transitionBase: "var(--color-white)",
+	transitionAccent: "var(--color-lime)",
+	transitionDirection: { desktop: "corners", mobile: "bottom" },
+	loaderTheme: "dark",
 })
 
-useHead({
-	script: [
-		{
-			type: "application/ld+json",
-			innerHTML: JSON.stringify({
-				"@context": "https://schema.org",
-				"@type": "Person",
-				name: "Rémy Canal",
-				jobTitle: ["Full-Stack Developer", "UI/UX Designer", "creative Developer"],
-				url: "https://www.remycanal.me",
-				image: "https://www.remycanal.me/og-image.png",
-				sameAs: [
-					"https://www.linkedin.com/in/remy-canal",
-					"https://github.com/remycnl",
-					"https://www.awwwards.com/remy.cnl",
-				],
-				award: "Awwwards Young Jury Member",
-			}),
-		},
+usePageSeo({
+	title: "Creative Developer & Designer in Lyon",
+	description:
+		"Rémy Canal is a creative developer and designer in Lyon, France, crafting distinctive websites and digital products through thoughtful UI/UX and interaction design.",
+	keywords: [
+		"creative developer Lyon",
+		"web designer Lyon",
+		"web development",
+		"UI/UX design",
+		"creative coding",
 	],
 })
 </script>

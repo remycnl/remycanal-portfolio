@@ -4,7 +4,13 @@ import { formatPostDate } from "@/utils/content"
 
 // Opened from a card, it covers the page it comes from. Reached directly (shared link, reload),
 // it covers its parent in the same way: the overlay store decides it from the URL.
-definePageMeta({ overlay: { theme: "white", parent: "/blog" } })
+definePageMeta({
+	overlay: { theme: "white", parent: "/blog" },
+	transitionBase: "var(--color-white)",
+	transitionAccent: "var(--color-violet)",
+	transitionDirection: { desktop: "left", mobile: "top" },
+	loaderTheme: "dark",
+})
 
 const route = useRoute()
 

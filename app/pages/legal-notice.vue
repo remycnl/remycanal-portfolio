@@ -1,15 +1,25 @@
 <script setup lang="ts">
 import { LEGAL } from "@/constants/legal"
 
-useSeoMeta({
-	title: "Legal notice",
-	description:
-		"Legal notice of remycanal.me: publisher, hosting provider, intellectual property and liability.",
+definePageMeta({
+	transitionBase: "var(--color-white)",
+	transitionAccent: "var(--color-violet)",
+	transitionDirection: { desktop: "right", mobile: "top" },
+	loaderTheme: "dark",
 })
+
+const description =
+	"Legal information for remycanal.me, including the publisher, hosting provider, intellectual property and liability."
 </script>
 
 <template>
-	<LegalPage title="Legal notice" :updated="LEGAL.updated">
+	<LegalPage
+		title="Legal Notice"
+		:description="description"
+		noindex
+		:updated="LEGAL.updated"
+		:updated-iso="LEGAL.updatedIso"
+	>
 		<p>
 			This legal notice applies to the website {{ LEGAL.url }}, in accordance with the
 			French law of 21 June 2004 on confidence in the digital economy (LCEN).

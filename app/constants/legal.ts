@@ -1,3 +1,5 @@
+import { CONTACT_EMAIL } from "@/constants/contact"
+
 // Source unique des informations légales : modifie ici, toutes les pages se mettent à jour.
 // Les champs vides ("") ne sont pas affichés.
 export const LEGAL = {
@@ -6,10 +8,11 @@ export const LEGAL = {
 	status: "sole proprietor (entrepreneur individuel, EI) operating a micro-enterprise",
 	siren: "990 923 500",
 	siret: "990 923 500 00013",
-	email: "hello@remycanal.me",
+	email: CONTACT_EMAIL,
 	vat: "VAT not applicable, art. 293 B of the French General Tax Code (CGI)",
 	url: "https://www.remycanal.me",
 	updated: "13 November 2026",
+	updatedIso: "2026-11-13",
 
 	// Sensible : non affichés par défaut.
 	// Attention : la LCEN (art. 6-III) demande le domicile et un téléphone pour un éditeur personne physique.

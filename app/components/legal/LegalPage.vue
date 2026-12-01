@@ -4,26 +4,27 @@ import type Lenis from "lenis"
 
 const props = defineProps<{
 	title: string
+	description: string
 	/** Date affichée (ex. « March 12, 2026 »). */
 	updated?: string
 	/** Date de mise à jour au format ISO (YYYY-MM-DD) : <time>, JSON-LD. Déduite de `updated` si déjà ISO. */
 	updatedIso?: string
-	/** Meta description (≈ 120–160 caractères), unique par page. Omise si non fournie : Google génère alors son propre extrait. */
-	description?: string
-	/** URL canonique absolue. Par défaut : origine + chemin courant, sans query ni hash. */
+	/** URL canonique absolue. Par défaut : URL du site + chemin courant, sans query ni hash. */
 	canonical?: string
 	/** Image Open Graph / Twitter (URL absolue). */
 	image?: string
-	/** true → `noindex, follow`. Par défaut les pages légales sont indexables. */
+	/** false → indexable. Les pages légales sont noindex par défaut. */
 	noindex?: boolean
 }>()
 
 /* ───────── SEO ─────────
    Tout est rendu côté serveur (SSR) : titre, description, canonical, Open Graph et JSON-LD. */
 const route = useRoute()
-const requestUrl = useRequestURL()
+const site = useSiteConfig()
 
-const pageUrl = computed(() => props.canonical ?? `${requestUrl.origin}${route.path}`)
+const pageUrl = computed(
+	() => props.canonical ?? new URL(route.path, `${site.url}/`).href
+)
 const isoDate = computed(() => {
 	if (props.updatedIso) return props.updatedIso
 	return props.updated && /^\d{4}-\d{2}-\d{2}/.test(props.updated)
@@ -31,57 +32,47 @@ const isoDate = computed(() => {
 		: undefined
 })
 
-const jsonLd = computed(() => {
-	const url = pageUrl.value
-	const origin = requestUrl.origin
-	const graph = [
-		{
-			"@type": "WebPage",
-			"@id": `${url}#webpage`,
-			url,
-			name: props.title,
-			...(props.description ? { description: props.description } : {}),
-			...(isoDate.value ? { dateModified: isoDate.value } : {}),
-			isPartOf: { "@type": "WebSite", url: origin },
-			breadcrumb: { "@id": `${url}#breadcrumb` },
-		},
-		{
-			"@type": "BreadcrumbList",
-			"@id": `${url}#breadcrumb`,
-			itemListElement: [
-				{ "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
-				{ "@type": "ListItem", position: 2, name: props.title, item: url },
-			],
-		},
-	]
-	// « < » échappé : évite toute fermeture prématurée de la balise <script>.
-	return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(
-		/</g,
-		"\\u003c"
-	)
-})
+const origin = new URL(site.url).origin
 
-useSeoMeta({
-	title: () => props.title,
-	description: () => props.description,
-	robots: () =>
-		props.noindex
-			? "noindex, follow"
-			: "index, follow, max-snippet:-1, max-image-preview:large",
-	ogType: "website",
-	ogTitle: () => props.title,
-	ogDescription: () => props.description,
-	ogUrl: () => pageUrl.value,
-	ogImage: () => props.image,
-	twitterCard: () => (props.image ? "summary_large_image" : "summary"),
-	twitterTitle: () => props.title,
-	twitterDescription: () => props.description,
-	twitterImage: () => props.image,
-})
+useSchemaOrg([
+	{
+		"@type": "WebPage",
+		"@id": computed(() => `${pageUrl.value}#webpage`),
+		url: pageUrl,
+		name: () => props.title,
+		description: () => props.description,
+		breadcrumb: { "@id": computed(() => `${pageUrl.value}#breadcrumb`) },
+		...(isoDate.value ? { dateModified: isoDate.value } : {}),
+	},
+	{
+		"@type": "BreadcrumbList",
+		"@id": computed(() => `${pageUrl.value}#breadcrumb`),
+		itemListElement: [
+			{
+				"@type": "ListItem",
+				position: 1,
+				name: "Home",
+				item: `${origin}/`,
+			},
+			{
+				"@type": "ListItem",
+				position: 2,
+				name: () => props.title,
+				item: pageUrl,
+			},
+		],
+	},
+])
 
-useHead({
-	link: [{ rel: "canonical", href: pageUrl }],
-	script: [{ type: "application/ld+json", innerHTML: jsonLd }],
+usePageSeo({
+	title: props.title,
+	description: props.description,
+	image: props.image,
+	canonical: props.canonical,
+	robots:
+		props.noindex === false
+			? "index, follow, max-snippet:-1, max-image-preview:large"
+			: "noindex, follow",
 })
 
 const { gsap, useGsapContext } = useGsap()

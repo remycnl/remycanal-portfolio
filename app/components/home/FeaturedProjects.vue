@@ -269,13 +269,17 @@ const pad = (n: number) => String(n).padStart(2, "0")
 								<div
 									class="bg-black-light isolate aspect-16/10 w-(--card-w) overflow-hidden rounded-xs"
 								>
-									<img
+									<NuxtImg
 										v-if="p.image"
 										:src="p.image"
 										:alt="p.title"
+										sizes="80vw md:50vw"
+										format="webp"
+										:quality="85"
 										draggable="false"
 										decoding="async"
 										:loading="i === 0 ? 'eager' : 'lazy'"
+										:fetchpriority="i === 0 ? 'high' : 'auto'"
 										class="h-full w-full object-cover will-change-transform"
 									/>
 								</div>

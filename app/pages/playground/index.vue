@@ -8,7 +8,13 @@ interface PlaygroundCard {
 	height?: number
 }
 
-definePageMeta({ footerTheme: "lime" })
+definePageMeta({
+	footerTheme: "lime",
+	transitionBase: "var(--color-black)",
+	transitionAccent: "var(--color-lime)",
+	transitionDirection: { desktop: "corners", mobile: "top" },
+	loaderTheme: "light",
+})
 
 /** Nuxt Content can hand numbers back as strings on the client. */
 function toDimension(value: unknown): number | undefined {
@@ -45,9 +51,18 @@ function ratioOf(item: PlaygroundCard) {
 	return item.width && item.height ? item.width / item.height : undefined
 }
 
-useSeoMeta({
-	title: "Playground",
-	description: "Experiments, sketches and everything I make along the way.",
+usePageSeo({
+	title: "Playground | Design Experiments & Creative Coding",
+	description:
+		"Visual experiments, logo studies, posters and side projects by Rémy Canal exploring art direction, design and creative coding.",
+	keywords: [
+		"creative coding",
+		"design experiments",
+		"logo design",
+		"poster design",
+		"art direction",
+		"visual design",
+	],
 })
 </script>
 

@@ -4,6 +4,8 @@ description: Four small lessons from recent projects, from prototyping the risky
 author: Rémy Canal
 date: 2026-05-21
 image: /blog/things-i-learned-this-year/cover.jpg
+width: 6048
+height: 4032
 tags:
   - Notes
   - Process

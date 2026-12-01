@@ -4,6 +4,8 @@ description: A consumer-focused reflection on the deep-seated need for belonging
 author: Rémy Canal
 date: 2025-11-29
 image: /blog/digital-tribes/cover.jpg
+width: 6240
+height: 4160
 tags:
   - Consumer Behavior
   - Online Communities

@@ -24,12 +24,16 @@
 			<!-- Portrait : cadre vertical, révélé au scroll, N&B qui passe en couleur au hover -->
 			<figure class="who-figure w-3/4 md:col-span-5 md:col-start-2 md:w-full">
 				<div class="who-photo group relative aspect-3/4 overflow-hidden">
-					<img
+					<NuxtImg
 						src="/img/remy.jpeg"
-						alt="Portrait de Rémy"
+						alt="Portrait of Rémy Canal, creative developer and designer"
 						width="1512"
 						height="2016"
+						sizes="75vw md:40vw"
+						format="webp"
+						:quality="85"
 						loading="lazy"
+						decoding="async"
 						class="who-photo-img size-full object-cover grayscale transition-[filter,scale] duration-700 ease-out group-hover:scale-[1.03] group-hover:grayscale-0"
 					/>
 				</div>
@@ -37,7 +41,7 @@
 					class="text-gray-dark mt-3 flex justify-between text-xs tracking-widest uppercase"
 				>
 					<span v-text-reveal>// Rémy Canal</span>
-					<span v-text-reveal>// french</span>
+					<span v-text-reveal>// French</span>
 				</figcaption>
 			</figure>
 

@@ -1,9 +1,11 @@
 declare module "#app" {
 	interface PageMeta {
-		footerTheme?: import("@/types/theme").SiteTheme /**
-		 * Marks a page as an overlay: opened from a card, it covers the page it comes from instead of
-		 * replacing it. Reached directly, it is a regular page.
-		 */
+		footerTheme?: import("@/types/theme").SiteTheme
+		transitionBase?: string
+		transitionAccent?: string
+		transitionDirection?: import("@/types/pixel-wipe").ResponsivePixelWipeDirection
+		loaderTheme?: "light" | "dark"
+		/** A page displayed as a sheet over its collection when opened from a card. */
 		overlay?: {
 			/** Surface of the sheet and colours of its close button. */
 			theme: "black" | "white"

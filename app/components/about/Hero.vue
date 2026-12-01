@@ -26,7 +26,7 @@
 			<h2 class="pointer-events-auto">
 				Bonjour!
 				<br />
-				I'm a french creative developer and designer.
+				I'm a French creative developer and designer.
 			</h2>
 		</div>
 	</section>
@@ -34,6 +34,7 @@
 
 <script lang="ts" setup>
 import type { BadgeData } from "@/types/badge"
+import { CONTACT_EMAIL } from "@/constants/contact"
 import { readThemeColor, withAlpha } from "@/utils/theme/readThemeColor"
 
 const pageTransitionActive = usePageTransitionActive()
@@ -61,7 +62,7 @@ const myBadgeData: BadgeData = {
 	venue: "Open to work",
 	address: "Web · Product · Design · Dev · Branding",
 	website: "www.remycanal.me",
-	email: "hello@remycanal.me",
+	email: CONTACT_EMAIL,
 	linkedin: "https://www.linkedin.com/in/remy-canal",
 	company: "Rémy Canal",
 	tagline: "Awwwards Young Jury Member",

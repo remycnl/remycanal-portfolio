@@ -14,7 +14,7 @@ const isScrollLocked = computed(() => isLoading.value || overlay.locked)
 
 useHead({
 	titleTemplate: (title) =>
-		title ? `${title} · Rémy Canal` : "Rémy Canal — Creative Developer & Designer",
+		title ? `${title} | Rémy Canal` : "Rémy Canal — Creative Developer & Designer",
 	htmlAttrs: {
 		lang: "en",
 		// Rendered by the server: the very first paint is already black and frozen.
@@ -30,7 +30,7 @@ useHead({
 useSeoMeta({
 	ogSiteName: "Rémy Canal",
 	themeColor: "#201e1e",
-	robots: "index, follow",
+	robots: "index, follow, max-snippet:-1, max-image-preview:large",
 })
 
 useAwayTitle()
@@ -103,7 +103,7 @@ const pageTransition = {
 </script>
 
 <template>
-	<LayoutAppLoader v-if="isLoading" />
+	<LayoutAppLoader v-if="isLoading" :theme="route.meta.loaderTheme ?? 'dark'" />
 
 	<NuxtRouteAnnouncer />
 	<NuxtLayout>

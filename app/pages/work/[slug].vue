@@ -5,6 +5,10 @@ import { workToneText } from "@/utils/work.ts"
 definePageMeta({
 	footerTheme: "lime",
 	overlay: { theme: "black", parent: "/work" },
+	transitionBase: "var(--color-black)",
+	transitionAccent: "var(--color-lime)",
+	transitionDirection: { desktop: "right", mobile: "bottom" },
+	loaderTheme: "dark",
 })
 
 const route = useRoute()

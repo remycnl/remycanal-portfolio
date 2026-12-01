@@ -4,6 +4,8 @@ description: Why Nuxt became my default for fast, expressive websites, and an ho
 author: Rémy Canal
 date: 2026-08-28
 image: /blog/why-i-love-nuxt/cover.jpeg
+width: 2752
+height: 1536
 tags:
   - Nuxt
   - Vue

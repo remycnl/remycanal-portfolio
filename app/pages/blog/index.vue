@@ -1,6 +1,13 @@
 <script lang="ts" setup>
 import { formatPostDate } from "@/utils/content"
 
+definePageMeta({
+	transitionBase: "var(--color-white)",
+	transitionAccent: "var(--color-violet)",
+	transitionDirection: { desktop: "left", mobile: "top" },
+	loaderTheme: "dark",
+})
+
 const { data: posts, error } = await useAsyncData(
 	"blog-posts",
 	() =>
@@ -13,9 +20,18 @@ const { data: posts, error } = await useAsyncData(
 
 const { loopRef, loopStyle } = useLoopHeight()
 
-useSeoMeta({
-	title: "Blog",
-	description: "I also have thoughts. Occasionally, I write them down.",
+usePageSeo({
+	title: "Blog | Design, Development & Digital Products",
+	description:
+		"Notes from Rémy Canal on interface design, creative development, Nuxt, motion and the ideas shaping digital products.",
+	keywords: [
+		"web design articles",
+		"creative development",
+		"Nuxt",
+		"interface design",
+		"motion design",
+		"digital products",
+	],
 })
 </script>
 
