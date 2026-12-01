@@ -3,7 +3,7 @@ definePageMeta({
 	transitionBase: "var(--color-white)",
 	transitionAccent: "var(--color-lime)",
 	transitionDirection: { desktop: "corners", mobile: "bottom" },
-	loaderTheme: "light",
+	loaderTheme: "dark",
 })
 
 usePageSeo({

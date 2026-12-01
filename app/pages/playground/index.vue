@@ -13,7 +13,7 @@ definePageMeta({
 	transitionBase: "var(--color-black)",
 	transitionAccent: "var(--color-lime)",
 	transitionDirection: { desktop: "corners", mobile: "top" },
-	loaderTheme: "dark",
+	loaderTheme: "light",
 })
 
 /** Nuxt Content can hand numbers back as strings on the client. */

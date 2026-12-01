@@ -138,7 +138,7 @@ async function copyEmail() {
 			<UiBadgeCursor :badge="badge" />
 
 			<div
-				class="pointer-events-none relative z-10 grid flex-1 grid-cols-2 grid-rows-[auto_auto_minmax(2.5rem,1fr)_auto] gap-(--footer-gap) [--footer-gap:1.25rem] [grid-template-areas:'intro_intro'_'nav_social'_'spacer_copy'_'legal_copy'] sm:grid-cols-[1fr_auto] sm:[--footer-gap:1.5rem] sm:[grid-template-areas:'intro_nav'_'social_nav'_'spacer_spacer'_'copy_legal'] lg:grid-cols-[1fr_auto_1fr] lg:grid-rows-[auto_minmax(var(--footer-gap),1fr)_auto] lg:[--footer-gap:clamp(0.75rem,2.4svh,1.75rem)] lg:[grid-template-areas:'intro_intro_nav'_'spacer_spacer_spacer'_'social_copy_legal'] xl:[--footer-gap:clamp(0.875rem,2.8svh,2rem)] 2xl:[--footer-gap:clamp(1rem,3.2svh,2.5rem)]"
+				class="pointer-events-none relative z-10 grid flex-1 grid-cols-2 grid-rows-[auto_auto_minmax(2.5rem,1fr)_auto] gap-(--footer-gap) [--footer-gap:1.25rem] [grid-template-areas:'intro_intro'_'nav_social'_'spacer_copy'_'legal_copy'] sm:grid-cols-[1fr_auto] sm:[--footer-gap:1.5rem] sm:[grid-template-areas:'intro_nav'_'social_nav'_'spacer_spacer'_'copy_legal'] lg:grid-cols-[1fr_auto_1fr] lg:grid-rows-[auto_minmax(var(--footer-gap),1fr)_auto] lg:[--footer-gap:clamp(0.75rem,2.4svh,1.75rem)] lg:[grid-template-areas:'intro_intro_nav'_'social_spacer_nav'_'social_copy_legal'] xl:[--footer-gap:clamp(0.875rem,2.8svh,2rem)] 2xl:[--footer-gap:clamp(1rem,3.2svh,2.5rem)]"
 			>
 				<div class="flex flex-col gap-(--footer-gap) [grid-area:intro]">
 					<p

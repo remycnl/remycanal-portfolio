@@ -53,6 +53,6 @@ definePageMeta({
 	transitionBase: "var(--color-black)",
 	transitionAccent: "var(--color-lime)",
 	transitionDirection: { desktop: "right", mobile: "bottom" },
-	loaderTheme: "dark",
+	loaderTheme: "light",
 })
 </script>
