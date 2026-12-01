@@ -1,23 +1,4 @@
 <script setup lang="ts">
-/**
- * <UiScrollProgress> — règle graduée de progression par sections.
- *
- * - Desktop (≥ 64rem) : pill verticale, fixée à droite, centrée verticalement.
- * - Mobile / tablette : pill horizontale, fixée en bas, centrée.
- *
- * Fonctionnement
- * - La position (en "sections", ex. 1.4) est calculée depuis le scroll, puis
- *   lissée par un ressort doux. Le ticker GSAP ne tourne que pendant le mouvement.
- * - Le fisheye des graduations est 100 % CSS : le JS n'écrit que quelques
- *   variables (--pos, --r, --shift, --fade-a, --fade-b) sur le conteneur.
- * - Si la règle dépasse la taille max, elle défile : la zone active reste
- *   centrée. Le fondu des bords n'apparaît que du côté où il reste du contenu.
- * - L'apparition / disparition est une transition CSS (compositor, sans JS).
- *
- * Usage :
- *   <UiScrollProgress ref="progress" :sections="[{ id, label }, …]" v-model:active="activeId" />
- *   progress.value?.scrollToId('intro')
- */
 import type Lenis from "lenis"
 
 const props = defineProps<{
@@ -45,7 +26,6 @@ const track = ref<HTMLElement | null>(null)
 const shown = ref(false)
 const overflowing = ref(false)
 
-/** Petits traits entre deux numéros (toujours ≥ 5) : 7 si peu de sections, sinon 5. */
 const ticksBetween = computed(() => (props.sections.length <= 4 ? 7 : 5))
 const stride = computed(() => ticksBetween.value + 1)
 
@@ -61,7 +41,6 @@ const items = computed(() => {
 
 const pad = (n: number) => String(n).padStart(2, "0")
 
-/* ───────── État (hors réactivité : mis à jour à chaque frame) ───────── */
 let reach: number[] = []
 let maxScroll = 0
 let step = 14
@@ -83,7 +62,6 @@ let measureRaf = 0
 
 const currentScroll = () => (lenis ? lenis.scroll : window.scrollY)
 
-/* ───────── Mesures ───────── */
 function measure() {
 	maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
 	const offset = sectionOffset()
@@ -98,9 +76,6 @@ function measure() {
 	if (!r.length || maxScroll <= 0 || r.some(Number.isNaN)) {
 		reach = []
 	} else {
-		// Les derniers titres peuvent être impossibles à atteindre (fin de page) :
-		// on les répartit sur la dernière portion de scroll pour que chacun
-		// reste atteignable et que la progression reste monotone.
 		const n = r.length
 		const j = r.findIndex((value) => value > maxScroll - 2)
 		if (j !== -1) {
@@ -112,7 +87,6 @@ function measure() {
 		reach = r
 	}
 
-	// Métriques de la règle (utilisées pour la faire défiler si elle dépasse la taille max).
 	const first = track.value?.querySelector<HTMLElement>(".sp-item")
 	if (first && viewport.value && track.value) {
 		const vertical = window.matchMedia("(min-width: 64rem)").matches
@@ -139,7 +113,6 @@ function computeTarget(y: number) {
 	return n - 1
 }
 
-/* ───────── Scroll → cible ───────── */
 function onScroll() {
 	const y = currentScroll()
 	target = computeTarget(y)
@@ -152,7 +125,6 @@ function onScroll() {
 	wake()
 }
 
-/* ───────── Ticker : ne tourne que pendant le mouvement ───────── */
 function wake() {
 	if (ticking) return
 	ticking = true
@@ -175,7 +147,6 @@ function tick(_time: number, deltaMs: number) {
 		x = target
 		v = 0
 	} else {
-		// Ressort légèrement sous-amorti : suit la cible sans à-coup.
 		const k = 120
 		const c = 2 * 0.85 * Math.sqrt(k)
 		v += ((target - x) * k - v * c) * dt
@@ -190,7 +161,6 @@ function tick(_time: number, deltaMs: number) {
 
 	const pos = x * stride.value
 
-	// La règle défile quand elle dépasse la taille max : la zone active reste centrée.
 	let shift = 0
 	let fadeA = 0
 	let fadeB = 0
@@ -200,7 +170,6 @@ function tick(_time: number, deltaMs: number) {
 			Math.max(padStart + pos * step + step / 2 - viewLen / 2, 0),
 			maxShift
 		)
-		// Fondu uniquement du côté où il reste du contenu : jamais sur le premier/dernier numéro.
 		fadeA = Math.min(shift, FADE)
 		fadeB = Math.min(maxShift - shift, FADE)
 	}
@@ -210,7 +179,6 @@ function tick(_time: number, deltaMs: number) {
 		lastPos = pos
 		lastShift = shift
 
-		// Le champ de magnification s'élargit un peu avec la vitesse.
 		const radius = 3 + Math.min(Math.abs(v) * 1.2, 2.5)
 
 		el.style.setProperty("--pos", pos.toFixed(4))
@@ -223,15 +191,11 @@ function tick(_time: number, deltaMs: number) {
 	if (settled) sleep()
 }
 
-/* ───────── Navigation ───────── */
 function scrollToId(id: string, options: { immediate?: boolean; hash?: boolean } = {}) {
 	const { immediate = false, hash = true } = options
 	const i = props.sections.findIndex((s) => s.id === id)
 	if (i < 0) return
 
-	// `reach` est rafraîchi via ResizeObserver + rAF : il a donc toujours une frame de retard
-	// après un changement de layout (menu mobile qui se ferme, polices, images…).
-	// On remesure ici, de façon synchrone, pour viser la position réelle au moment du clic.
 	measure()
 
 	if (hash) history.replaceState(null, "", `#${id}`)
@@ -259,7 +223,6 @@ function scrollToId(id: string, options: { immediate?: boolean; hash?: boolean }
 
 defineExpose({ scrollToId })
 
-/* ───────── Cycle de vie ───────── */
 function scheduleMeasure() {
 	cancelAnimationFrame(measureRaf)
 	measureRaf = requestAnimationFrame(() => {
@@ -280,13 +243,12 @@ onMounted(() => {
 	reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 	measure()
-	x = target = computeTarget(currentScroll()) // pas d'animation au chargement
+	x = target = computeTarget(currentScroll())
 
 	if (lenis) lenis.on("scroll", onScroll)
 	else window.addEventListener("scroll", onScroll, { passive: true })
 
 	window.addEventListener("resize", scheduleMeasure, { passive: true })
-	// La hauteur du contenu peut changer (polices, images, accordéons…).
 	resizeObserver = new ResizeObserver(scheduleMeasure)
 	resizeObserver.observe(document.body)
 
@@ -332,7 +294,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* ───────── Position : mobile = bas, horizontal ───────── */
 .sp {
 	position: fixed;
 	z-index: 50;
@@ -342,7 +303,6 @@ onBeforeUnmount(() => {
 	max-inline-size: calc(100vw - 2 * var(--spacing-edge));
 	bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
 
-	/* Caché : invisible, hors de l'arbre d'accessibilité et non cliquable. */
 	opacity: 0;
 	visibility: hidden;
 	translate: 0 1.5rem;
@@ -368,7 +328,6 @@ onBeforeUnmount(() => {
 	color: var(--color-white);
 }
 
-/* Taille max : au-delà, la règle défile (voir --shift). */
 .sp-viewport {
 	overflow: hidden;
 	inline-size: max-content;
@@ -397,7 +356,6 @@ onBeforeUnmount(() => {
 	will-change: translate;
 }
 
-/* ───────── Items + fisheye (100 % CSS, piloté par --pos / --r) ───────── */
 .sp-item {
 	--d: abs(var(--k) - var(--pos, 0));
 	--t: clamp(0, 1 - var(--d) / var(--r, 3), 1);
@@ -452,7 +410,6 @@ onBeforeUnmount(() => {
 	border-radius: 4px;
 }
 
-/* ───────── Desktop : droite, vertical ───────── */
 @media (min-width: 64rem) {
 	.sp {
 		inset-inline: auto var(--spacing-edge);

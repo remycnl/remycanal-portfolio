@@ -17,7 +17,6 @@ const covered = usePageCovered()
 
 const rootRef = useTemplateRef<HTMLElement>("rootRef")
 
-/** What the gauge follows: the sheet while an overlay is open, the page otherwise. */
 const scroller = computed(() => (overlay.sheet ? overlay.scroller : null))
 
 function clamp(value: number, min: number, max: number) {
@@ -32,16 +31,12 @@ const routeTheme = computed<SiteTheme>(
 	() => visibleRoute.value.meta.footerTheme ?? DEFAULT_SITE_THEME
 )
 
-/** The theme drawn by the gauge. */
 const theme = ref<SiteTheme>(routeTheme.value)
 
-// The route changes when the navigation starts, but the wipe only starts once the new page is
-// ready: the gauge waits for the screen to be fully covered.
 watch(covered, (isCovered) => {
 	if (isCovered) theme.value = routeTheme.value
 })
 
-// No wipe ran for this navigation: there is nothing to hide, it changes with the page.
 const stopPageFinish = nuxtApp.hook("page:finish", () => {
 	if (!transitionActive.value) theme.value = routeTheme.value
 })
@@ -50,7 +45,6 @@ const stopPageFinish = nuxtApp.hook("page:finish", () => {
 // Progress: how far the page (or the sheet) is scrolled, from 0 to 1.
 // ---------------------------------------------------------------------------
 
-/** Last measure: what dragging needs to turn a pointer position into a scroll position. */
 let progress = 0
 let range = 0
 
@@ -58,7 +52,6 @@ let frame = 0
 let glideTimer: ReturnType<typeof setTimeout> | undefined
 let hideTimer: ReturnType<typeof setTimeout> | undefined
 
-/** The fill glides to its new value instead of jumping, when the source changes. */
 function glide() {
 	const root = rootRef.value
 	if (!root) return
@@ -91,11 +84,8 @@ function update() {
 	const scrollable = height - view
 
 	if (scrollable <= 1) {
-		// While a page is swapped (or still loading), "nothing to scroll" is only transient: the
-		// gauge stays exactly as it is until the new page is in place.
 		if (transitionActive.value) return
 
-		// Otherwise it leaves only if the page really has nothing to scroll.
 		hideTimer ??= setTimeout(hide, HIDE_DELAY_MS)
 		return
 	}
@@ -115,7 +105,6 @@ function schedule() {
 
 watch(transitionActive, (active) => {
 	if (active) cancelHide()
-	// The new page is in place: the gauge settles on it, whatever was measured meanwhile.
 	else schedule()
 })
 
@@ -149,7 +138,6 @@ onMounted(() => {
 	window.addEventListener("scroll", schedule, { passive: true })
 	window.addEventListener("resize", schedule, { passive: true })
 
-	// The height of the page changes with its content, not with the window.
 	const app = document.getElementById("__nuxt")
 	if (app) {
 		appObserver = new ResizeObserver(schedule)
@@ -175,14 +163,12 @@ onBeforeUnmount(() => {
 // Dragging: the gauge works like a scrollbar. The pointer position along it is the progress.
 // ---------------------------------------------------------------------------
 
-/** Distance between the pointer and the tip of the fill while dragging, null when not dragging. */
 let grab: number | null = null
 
 function scrollTo(top: number) {
 	const sheet = scroller.value
 
 	if (sheet) sheet.scrollTop = top
-	// Immediate: a smooth scroll still running would fight the drag.
 	else if (lenis) lenis.scrollTo(top, { immediate: true, force: true })
 	else window.scrollTo({ top, left: 0, behavior: "instant" })
 }
@@ -203,7 +189,6 @@ function onPointerDown(event: PointerEvent) {
 	const pointer = event.clientY - top
 	const tip = progress * height
 
-	// On the tip, the fill follows the pointer without jumping. Anywhere else, it jumps there.
 	grab = Math.abs(pointer - tip) <= GRAB_RADIUS_PX ? pointer - tip : 0
 
 	root.setPointerCapture(event.pointerId)
@@ -227,7 +212,6 @@ function onPointerUp(event: PointerEvent) {
 </script>
 
 <template>
-	<!-- Outside of the app root: above the sheet, whatever the stacking contexts of the layout. -->
 	<Teleport to="#teleports">
 		<div
 			ref="rootRef"
@@ -249,10 +233,6 @@ function onPointerUp(event: PointerEvent) {
 </template>
 
 <style scoped>
-/*
- * The root is the grab zone: wider than the gauge, so that it is easy to catch with a pointer.
- * It carries the theme, whose variables (`--scrollbar-*`) the track and the fill read.
- */
 .gauge {
 	--gauge-width: 0.375rem;
 	--gauge-width-active: 0.625rem;
@@ -269,7 +249,6 @@ function onPointerUp(event: PointerEvent) {
 	transition: opacity 0.3s ease;
 }
 
-/* Mouse and trackpad: the gauge can be grabbed. */
 @media (hover: hover) and (pointer: fine) {
 	.gauge {
 		pointer-events: auto;
@@ -286,7 +265,6 @@ function onPointerUp(event: PointerEvent) {
 	}
 }
 
-/* Small screens and touch: thinner and more discreet. Only an indicator there, it is not grabbed. */
 @media (max-width: 767px), (pointer: coarse) {
 	.gauge {
 		--gauge-width: 0.1875rem;
@@ -322,7 +300,6 @@ function onPointerUp(event: PointerEvent) {
 	will-change: transform;
 }
 
-/* Only while the source changes: the rest of the time, the fill follows the scroll exactly. */
 .gauge[data-gliding] .gauge__fill {
 	transition: transform 0.6s cubic-bezier(0.76, 0, 0.24, 1);
 }

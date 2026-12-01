@@ -64,7 +64,6 @@ const info = computed(
 			: { title: "Request error", text: "This request couldn't be completed." })
 )
 
-// Réessayer n'a de sens que pour une erreur serveur, un timeout ou un rate limit
 const canRetry = computed(
 	() => code.value >= 500 || code.value === 408 || code.value === 429
 )
@@ -72,7 +71,6 @@ const canRetry = computed(
 const attemptedPath = computed(() => route.fullPath)
 const pageUrl = computed(() => `${requestUrl.origin}${route.fullPath}`)
 
-// Email de signalement pré-rempli (sauts de ligne CRLF, compatibles Outlook / Gmail / Apple Mail)
 const reportHref = computed(() => {
 	const siteName = new URL(LEGAL.url).hostname.replace(/^www\./, "")
 	const subject = `[${siteName}] ${code.value} - ${info.value.title}`
@@ -92,7 +90,6 @@ const reportHref = computed(() => {
 	return `mailto:${LEGAL.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 })
 
-// Détails techniques : uniquement en développement, jamais en production
 const devStack = computed(() =>
 	props.error.stack ? String(props.error.stack).replace(/<[^>]+>/g, "") : ""
 )
@@ -126,7 +123,6 @@ onMounted(() => {
 	<div
 		class="relative isolate grid min-h-dvh grid-rows-[1fr_auto] overflow-hidden bg-black text-center text-white"
 	>
-		<!-- Logo immense en fond, ancré en bas à gauche, qui dépasse volontairement -->
 		<div
 			aria-hidden="true"
 			class="logo-mark pointer-events-none absolute bottom-0 left-0 -z-10 aspect-square h-[clamp(28rem,105dvh,80rem)] translate-x-[-8%] translate-y-[12%]"
@@ -194,7 +190,6 @@ onMounted(() => {
 				/>
 			</nav>
 
-			<!-- Développement uniquement -->
 			<details
 				v-if="isDev"
 				class="font-vg5000 mx-auto h-fit w-fit max-w-full rounded-2xl border border-white/15 bg-black p-4 text-left text-sm"
@@ -249,7 +244,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-/* Le SVG sert de masque : seule sa forme compte, la couleur vient de --color-black-light */
 .logo-mark {
 	background-color: var(--color-black-light);
 	-webkit-mask: url("/logos/R-white.svg") no-repeat left bottom / contain;

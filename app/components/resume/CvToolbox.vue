@@ -7,29 +7,20 @@ const { featured, more } = defineProps<{
 	more: ResumeTool[]
 }>()
 
-// Passer à `true` pour afficher toute la toolbox dès l'arrivée sur la page.
 const open = ref(false)
 const listId = useId()
 
-// Une seule liste : les icônes du reste se placent à la suite des premières, dans le même flex-wrap.
-// `rank` : rang dans le reste (sert au décalage d'entrée), `null` pour les icônes toujours visibles.
 const tools = computed(() => [
 	...featured.map((tool) => ({ ...tool, rank: null })),
 	...more.map((tool, rank) => ({ ...tool, rank })),
 ])
 
-// Entrée des icônes du reste : fondu + montée, décalées de 25 ms. `starting:` joue la transition
-// au moment où l'icône passe de `hidden` à visible : du CSS pur, rien n'est animé en JS.
 const REVEAL =
 	"transition duration-300 delay-(--d) starting:translate-y-2 starting:opacity-0"
 
 const isDesktopPointer = useDesktopPointer()
 const tappable = computed(() => !isDesktopPointer.value)
 
-/*
- * Desktop : le <UiBadge> suit le pointeur et affiche le nom de l'icône survolée. Il reste affiché
- * d'une icône à la suivante (court délai avant de se cacher) : le texte glisse d'un nom à l'autre.
- */
 const HIDE_DELAY = 120
 
 const label = ref("")
@@ -55,30 +46,23 @@ function hide() {
 
 onBeforeUnmount(() => clearTimeout(hideTimer))
 
-// Même libellé pour idle, press et drag : le clic garde son effet d'écrasement sans changer le texte.
 const badge = computed<BadgeProps>(() => ({
 	active: hovering.value,
 	labels: { idle: label.value, press: label.value, drag: label.value },
 }))
 
-/*
- * Tactile / petit écran : pas de survol, donc pas de badge. Toucher une icône affiche son nom juste
- * au-dessus d'elle ; la retoucher le masque, en toucher une autre le déplace.
- */
 const selected = ref<string | null>(null)
 
 function select(name: string) {
 	selected.value = selected.value === name ? null : name
 }
 
-// Replier la liste ne doit pas laisser un nom flotter sur une icône qui vient de disparaître.
 watch(open, (isOpen) => {
 	if (!isOpen && more.some((tool) => tool.name === selected.value)) {
 		selected.value = null
 	}
 })
 
-// Le nom est centré sur l'icône ; près d'un bord de l'écran, on le décale pour qu'il reste entier.
 const EDGE_MARGIN = 12
 
 function placeLabel(element: unknown) {
@@ -132,7 +116,6 @@ function placeLabel(element: unknown) {
 			</li>
 		</ul>
 
-		<!-- Sous la liste : quand elle s'allonge, le bouton descend avec elle. -->
 		<button
 			v-if="more.length"
 			type="button"

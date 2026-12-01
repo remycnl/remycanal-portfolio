@@ -74,7 +74,6 @@ const STACK_WINDOW =
 const STACK_ITEM =
 	"text-fit col-start-1 row-start-1 block whitespace-nowrap will-change-[translate] translate-y-[calc((var(--idx)_-_var(--stack-pos,0))_*_(100%_+_var(--stack-gap)))]"
 
-// Flèches ← → de la pagination, dans le même pill que le compteur (responsive uniquement).
 const NAV_ARROW =
 	"text-fit text-black-light relative block cursor-pointer transition-opacity duration-300 after:absolute after:-inset-2 disabled:cursor-default disabled:opacity-30 lg:hidden"
 
@@ -199,7 +198,6 @@ const pad = (n: number) => String(n).padStart(2, "0")
 						</div>
 					</div>
 
-					<!-- Pagination : ← 01 / 05 → (flèches en responsive uniquement). Responsive : sous la carte, à la même distance (2.5rem) que le bloc date/titre au-dessus. -->
 					<div
 						class="bg-gray-light font-vg5000 text-gray-dark box-fit lg:bottom-edge absolute top-[calc(50%+var(--card-offset-y)+var(--card-half-h)+2.5rem)] left-1/2 z-10 inline-flex -translate-x-1/2 items-center rounded-full text-xs whitespace-nowrap lg:top-auto"
 					>
@@ -297,7 +295,6 @@ const pad = (n: number) => String(n).padStart(2, "0")
 					</h2>
 				</div>
 
-				<!-- En bas à droite, responsive comme desktop. -->
 				<div class="right-edge bottom-edge absolute z-20">
 					<UiAnimatedButton
 						label="All projects"

@@ -43,7 +43,6 @@ if (item.value.url) {
 	})
 }
 
-// The page takes the color of the project; the reveal flashes through the opposite one.
 const tone = workToneText(item.value.tone)
 
 useEntrySeo(item.value)

@@ -32,7 +32,6 @@ interface Setters {
 	scaleY: Setter
 }
 
-/** One text layer of the pill. A new layer is created each time the resolved face changes. */
 interface Layer {
 	id: number
 	label: string
@@ -67,7 +66,6 @@ const MAX_STRETCH = 0.22
 const SETTLE_DISTANCE = 0.05
 const SETTLE_SPEED = 2
 const HIDDEN_SCALE = 0.4
-/** Below this opacity the pill counts as hidden: changes are applied instantly instead of animated. */
 const SHOWN_OPACITY = 0.02
 
 const props = withDefaults(defineProps<BadgeProps>(), {
@@ -101,13 +99,11 @@ const labelMap = computed<Record<BadgeState, string>>(
 		) as Record<BadgeState, string>
 )
 
-/** What the pill must currently display. */
 const face = computed(() => ({
 	label: labelMap.value[activeState.value],
 	loading: activeState.value === "loading",
 }))
 
-/** Primitive key: a new `labels` object with identical content never triggers a transition. */
 const faceKey = computed(() => `${face.value.loading ? "l" : "t"}|${face.value.label}`)
 
 let layerSeq = 0
@@ -169,7 +165,6 @@ function syncCurrentWidth() {
 	if (width) gsap.set(pill, { width })
 }
 
-/** Animated transition: the new layer enters from below, the old ones leave through the top. */
 function swapTo(layer: Layer) {
 	const pill = pillRef.value
 	const el = layerEls.get(layer.id)
@@ -216,7 +211,6 @@ function swapTo(layer: Layer) {
 	}
 }
 
-/** Instant transition, used while the pill is hidden. */
 function snapTo(layer: Layer) {
 	const el = layerEls.get(layer.id)
 	if (!ready || !el) return
@@ -378,7 +372,6 @@ function release() {
 
 watch(activeState, scalePill)
 
-// Text transition: fires for state changes AND for label changes within the same state.
 watch(faceKey, async () => {
 	const layer = createLayer()
 	if (!ready) {
@@ -427,7 +420,6 @@ useGsapContext(() => {
 	gsap.set(presence, { opacity: 0, scale: HIDDEN_SCALE })
 	displayed = activeState.value
 
-	// Initial layer: shown immediately, no transition.
 	currentLayerId = layers.value.at(-1)!.id
 	const initial = layerEls.get(currentLayerId)
 	if (initial) gsap.set(initial, { opacity: 1, yPercent: 0 })

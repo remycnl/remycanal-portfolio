@@ -32,18 +32,10 @@ function clearCanvas(ctx: CanvasRenderingContext2D) {
 	ctx.clearRect(0, 0, BADGE_TEXTURE_WIDTH, BADGE_TEXTURE_HEIGHT)
 }
 
-// Espacement des lettres pour les libellés en petites capitales (pastille de tagline, etc.).
-// Propriété standard du Canvas Text API ; les moteurs qui ne l'implémentent pas encore l'ignorent
-// simplement (aucune erreur), le texte reste juste à l'espacement normal.
 function setLetterSpacing(ctx: CanvasRenderingContext2D, px: number) {
 	ctx.letterSpacing = `${px}px`
 }
 
-/**
- * Choisit la plus grande taille de police (multiple de 2, entre `minSize` et `maxSize`) telle que
- * `text` tienne dans `maxWidth`. Utilisé pour le nom : il doit rester le point focal de la carte
- * quelle que soit sa longueur, sans jamais déborder ni se faire écraser par un `maxWidth` de secours.
- */
 function fitFontSize(
 	ctx: CanvasRenderingContext2D,
 	text: string,
@@ -69,27 +61,14 @@ interface BlurZone {
 	h: number
 }
 
-// Le flou gaussien détruit de toute façon les hautes fréquences : on le calcule à 1/4 de la
-// résolution puis on le remonte, pour un résultat visuellement identique avec ~16× moins de pixels.
 const BLUR_DOWNSCALE = 4
 
-/**
- * Fond flouté, à bords totalement fondus (aucune forme géométrique visible), derrière chaque zone
- * de texte du recto — pour que le texte reste lisible sur la trame sans jamais avoir l'air d'un
- * bandeau plaqué. Trois calques, tous en basse résolution :
- * 1. une copie du fond déjà dessiné (fond + trame), floutée par le filtre Canvas natif ;
- * 2. un masque (un rectangle plein par zone, lui-même reflouté à un rayon généreux) qui ne laisse
- *    passer ce flou que là où c'est utile — un rectangle net reflouté devient un halo à bords
- *    totalement fondus, sans avoir à calculer de forme particulière ;
- * 3. la combinaison des deux, remontée à la taille de `ctx`.
- */
 function drawReadabilityBlur(ctx: CanvasRenderingContext2D, zones: BlurZone[]) {
 	if (typeof document === "undefined" || zones.length === 0) return
 	const width = ctx.canvas.width
 	const height = ctx.canvas.height
 	if (width === 0 || height === 0) return
 
-	// `k` convertit les unités logiques en pixels du calque réduit
 	const lowW = Math.max(1, Math.round(width / BLUR_DOWNSCALE))
 	const lowH = Math.max(1, Math.round(height / BLUR_DOWNSCALE))
 	const k = lowW / BADGE_TEXTURE_WIDTH
@@ -105,14 +84,11 @@ function drawReadabilityBlur(ctx: CanvasRenderingContext2D, zones: BlurZone[]) {
 	const mask = makeLayer()
 	if (!blurred.ctx || !maskSharp.ctx || !mask.ctx) return
 
-	// Copie réduite du fond (fond + trame), floutée : très discret, juste assez pour casser le
-	// contraste de la trame sous le texte, sans jamais toucher au texte lui-même
 	blurred.ctx.imageSmoothingQuality = "high"
 	blurred.ctx.filter = `blur(${6 * k}px)`
 	blurred.ctx.drawImage(ctx.canvas, 0, 0, lowW, lowH)
 	blurred.ctx.filter = "none"
 
-	// Masque : un rectangle plein par zone, reflouté largement (bords totalement fondus)
 	maskSharp.ctx.fillStyle = "#fff"
 	for (const zone of zones) {
 		const zw = zone.w * k
@@ -131,10 +107,6 @@ function drawReadabilityBlur(ctx: CanvasRenderingContext2D, zones: BlurZone[]) {
 	ctx.drawImage(blurred.canvas, 0, 0, BADGE_TEXTURE_WIDTH, BADGE_TEXTURE_HEIGHT)
 }
 
-/**
- * Pastille pleine à côté du mot-symbole (repère visuel minimal, sans monogramme) : utilisée au
- * recto et au verso pour une cohérence de marque sur les deux faces.
- */
 function drawBrandMark(
 	ctx: CanvasRenderingContext2D,
 	data: BadgeData,
@@ -147,8 +119,6 @@ function drawBrandMark(
 	ctx.fill()
 }
 
-// Le SVG est rastérisé une seule fois, à sa taille réelle à l'écran, puis blitté en bitmap :
-// redessiner un SVG ~100 fois (avec rotation) le re-rastérise à chaque appel.
 let rasterizedLogo: {
 	source: HTMLImageElement
 	pixels: number
@@ -172,17 +142,6 @@ function getRasterizedLogo(source: HTMLImageElement, logicalSize: number, scale:
 	return canvas
 }
 
-/**
- * Trame de fond du recto : le logo (`logoImage`, ex. /logos/R-white.svg) répété en grille façon
- * "brique" (une ligne sur deux décalée d'un demi-pas, pour casser l'effet de grille trop régulier),
- * légèrement pivoté, puis recoloré par un dégradé diagonal (bas-gauche → centre → haut-droite),
- * comme un reflet qui balaie la trame. `source-in` remplace la couleur de chaque pixel de logo par
- * celle du dégradé à cet endroit (pas seulement son alpha) : loin du centre, un léger voile
- * (MIN_ALPHA) reste toujours visible — jamais un noir qui se fond totalement dans la carte ; au
- * centre, ça monte à PEAK_ALPHA — un blanc retenu, jamais un blanc qui claque.
- * Dessinée sur un calque à part, à la résolution physique réelle de `ctx` (déduite de son ratio à
- * BADGE_TEXTURE_WIDTH), pour rester aussi nette que le reste.
- */
 function drawBrandPattern(
 	ctx: CanvasRenderingContext2D,
 	data: BadgeData,
@@ -202,8 +161,8 @@ function drawBrandPattern(
 	const TILE = 210
 	const LOGO_SIZE = 156
 	const ROTATION = (-18 * Math.PI) / 180
-	const pad = TILE * 2 // fixe la phase de la grille (ne pas modifier sans raison)
-	const reach = LOGO_SIZE * 0.72 // rayon d'un logo tourné
+	const pad = TILE * 2
+	const reach = LOGO_SIZE * 0.72
 	const logo = getRasterizedLogo(logoImage, LOGO_SIZE, scale)
 
 	let rowIndex = 0
@@ -211,7 +170,6 @@ function drawBrandPattern(
 		const offsetX = rowIndex % 2 === 0 ? 0 : TILE / 2
 		for (let col = -pad; col < BADGE_TEXTURE_WIDTH + pad; col += TILE) {
 			const x = col + offsetX
-			// Entièrement hors de la carte : inutile de le dessiner
 			if (
 				x < -reach ||
 				x > BADGE_TEXTURE_WIDTH + reach ||
@@ -228,12 +186,6 @@ function drawBrandPattern(
 		}
 	}
 
-	// source-in : remplace la couleur (et l'alpha) de chaque pixel de logo par celle du dégradé —
-	// diagonale bas-gauche → haut-droite, mais moins pentue qu'un vrai coin-à-coin (DIAGONAL_ANGLE) :
-	// la ligne du dégradé passe par le centre de la carte à cet angle plutôt que par les deux coins
-	// exacts. Une seule bosse lisse (gaussienne) posée sur un plancher constant (MIN_ALPHA), générée
-	// point par point plutôt que des arrêts choisis à la main : chaque arrêt est à peine différent du
-	// précédent, donc aucun logo ne peut voir de saut brutal : juste un voile → un pic → le même voile.
 	layerCtx.globalCompositeOperation = "source-in"
 	const DIAGONAL_ANGLE = (40 * Math.PI) / 180 // inclinaison depuis l'horizontale (un vrai coin-à-coin ferait ~54°)
 	const diagonalHalfLength = (BADGE_TEXTURE_WIDTH + BADGE_TEXTURE_HEIGHT) / 2
@@ -282,8 +234,6 @@ function drawHeader(ctx: CanvasRenderingContext2D, data: BadgeData) {
 }
 
 function drawNameBlock(ctx: CanvasRenderingContext2D, data: BadgeData) {
-	// Le nom reste le point focal de la carte, mais sans écraser le reste : il ne rétrécit que si
-	// le texte est trop long pour tenir, jamais au-delà de maxSize même pour un prénom très court.
 	ctx.textAlign = "left"
 	ctx.textBaseline = "alphabetic"
 	ctx.fillStyle = data.colors.nameColor
@@ -316,8 +266,6 @@ function drawVenueBlock(ctx: CanvasRenderingContext2D, data: BadgeData) {
 	ctx.globalAlpha = 1
 }
 
-// Plus de bandeau opaque en bas : le site flotte directement sur le fond (et sur la trame, côté
-// recto), pour que le motif couvre vraiment toute la carte jusqu'au bord bas, comme sur la
 function drawFooter(ctx: CanvasRenderingContext2D, data: BadgeData) {
 	ctx.fillStyle = data.colors.footerText
 	ctx.font = '400 34px "VG5000", ui-monospace, monospace'
@@ -326,8 +274,6 @@ function drawFooter(ctx: CanvasRenderingContext2D, data: BadgeData) {
 	ctx.fillText(data.website, BADGE_TEXTURE_WIDTH / 2, BADGE_TEXTURE_HEIGHT - 61)
 }
 
-// Le fond remplit tout le rectangle : les coins arrondis sont gérés par la géométrie 3D
-// (sinon les coins transparents du canvas apparaîtraient en noir sur les bords)
 function fillBackground(ctx: CanvasRenderingContext2D, data: BadgeData) {
 	clearCanvas(ctx)
 	ctx.fillStyle = data.colors.cardBg
@@ -392,7 +338,6 @@ function drawQrBlock(
 	const textX = qrX + qrSize + 52
 	const textWidth = BADGE_TEXTURE_WIDTH - textX - MARGIN
 
-	// Les trois valeurs partagent la même taille : la plus grande qui fait tenir la plus longue
 	const linkedinText = "linkedin.com/in/remy-canal"
 	const values = [linkedinText, data.email, data.website].filter(
 		(value): value is string => Boolean(value)
@@ -436,7 +381,7 @@ function drawAddressBlock(ctx: CanvasRenderingContext2D, data: BadgeData) {
 	ctx.fillStyle = data.colors.metaColor
 	ctx.font = '400 28px "VG5000", ui-monospace, monospace'
 	ctx.textAlign = "left"
-	ctx.fillText("DETAILS", MARGIN, y + 50) // pas une vraie adresse postale : libellé plus juste
+	ctx.fillText("DETAILS", MARGIN, y + 50)
 	ctx.fillStyle = data.colors.roleColor
 	ctx.font = '400 32px "VG5000", ui-monospace, monospace'
 	ctx.fillText(data.venue, MARGIN, y + 104, CONTENT_WIDTH)
@@ -447,8 +392,6 @@ function drawAddressBlock(ctx: CanvasRenderingContext2D, data: BadgeData) {
 }
 
 function drawBarcode(ctx: CanvasRenderingContext2D, data: BadgeData) {
-	// Vraiment en bas de la carte (juste au-dessus du site en footer), comme un vrai talon de badge —
-	// pas au milieu d'un grand vide.
 	const y = 1190
 	const barHeight = 90
 	let x = MARGIN
@@ -482,10 +425,6 @@ export function drawBadgeBackFace(
 }
 
 // ─── Sangle ──────────────────────────────────────────────────────────────────
-// Les textures de sangle sont périodiques en X (le long du ruban) : 2048 et 448 sont divisibles
-// par le pas du tissage (8 px), donc aucune couture visible quand la texture se répète.
-// Tout est dessiné en unités logiques STRAP_TEXTURE_WIDTH × STRAP_TEXTURE_HEIGHT : la résolution
-// réelle du canvas est choisie par l'appelant (via ctx.scale).
 export const STRAP_TEXTURE_WIDTH = 2048
 export const STRAP_TEXTURE_HEIGHT = 448
 
@@ -510,12 +449,6 @@ function drawTwill(
 	ctx.stroke()
 }
 
-/**
- * Couleur de la sangle : tissu sergé (twill) sombre, lisières tissées plus claires
- * et impression répétée (marque + pastille) lisible dans le sens de la longueur.
- * `baseColor` et `inkColor` sont les mêmes valeurs que `data.colors.cardBg` / `nameColor` : la
- * sangle et la carte partagent exactement le même noir et le même blanc.
- */
 export function drawStrapTexture(
 	ctx: CanvasRenderingContext2D,
 	label: string,
@@ -527,7 +460,6 @@ export function drawStrapTexture(
 	const height = STRAP_TEXTURE_HEIGHT
 	ctx.clearRect(0, 0, width, height)
 
-	// Base + fils de chaîne (horizontaux) + sergé diagonal
 	ctx.fillStyle = baseColor
 	ctx.fillRect(0, 0, width, height)
 	ctx.fillStyle = withAlpha(inkColor, 0.035)
@@ -535,7 +467,6 @@ export function drawStrapTexture(
 	drawTwill(ctx, width, height, withAlpha(inkColor, 0.05), 2)
 	drawTwill(ctx, width, height, withAlpha(baseColor, 0.25), 1)
 
-	// Lisières tissées
 	ctx.fillStyle = withAlpha(inkColor, 0.16)
 	ctx.fillRect(0, STRAP_BORDER_Y, width, STRAP_BORDER_THICKNESS)
 	ctx.fillRect(
@@ -548,7 +479,6 @@ export function drawStrapTexture(
 	ctx.fillRect(0, STRAP_BORDER_Y + STRAP_BORDER_THICKNESS + 6, width, 3)
 	ctx.fillRect(0, height - STRAP_BORDER_Y - STRAP_BORDER_THICKNESS - 9, width, 3)
 
-	// Impression : centrée à ~36 % du motif, dans la zone visible juste au-dessus du clip
 	ctx.textBaseline = "middle"
 	ctx.textAlign = "left"
 	ctx.font = '400 150px "VG5000", ui-monospace, monospace'
@@ -576,11 +506,6 @@ export function drawStrapTexture(
 	ctx.fillText(tag, pillX + pillWidth / 2, centerY + 4)
 }
 
-/**
- * Relief du tissu (bump map, niveaux de gris : clair = en relief) : mêmes dimensions logiques et même
- * périodicité que la couleur, pour que les reflets de la lumière suivent le tissage. Volontairement
- * indépendant du thème (blanc/noir/lime) : ces valeurs codent un relief, pas une couleur de marque.
- */
 export function drawStrapBumpTexture(ctx: CanvasRenderingContext2D): void {
 	const width = STRAP_TEXTURE_WIDTH
 	const height = STRAP_TEXTURE_HEIGHT

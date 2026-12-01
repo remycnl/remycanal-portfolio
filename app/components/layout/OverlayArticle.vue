@@ -38,7 +38,6 @@ const props = withDefaults(defineProps<Props>(), {
 
 const { overlay } = useOverlay()
 
-// ── Colors ──────────────────────────────────────────────────
 const isLight = computed(() => props.tone === "black")
 
 const accentColor = computed(
@@ -47,7 +46,6 @@ const accentColor = computed(
 
 const revealTheme = computed(() => props.reveal ?? (isLight.value ? "violet" : "lime"))
 
-// The Markdown headings and quotes reveal with the same color as the title.
 provide(OVERLAY_REVEAL_THEME, revealTheme)
 
 const style = computed(() => ({
@@ -59,9 +57,6 @@ const style = computed(() => ({
 
 const heroSrc = computed(() => props.video ?? props.image)
 
-// ── Arrival ─────────────────────────────────────────────────
-// Coming from the "next" block, the color of that block covers the page, then wipes away. The
-// title and the cover wait for it, so that they reveal on a page that can be seen.
 const curtainColor = useOverlayArrival().consume()
 const curtainOpen = ref(curtainColor !== null)
 
@@ -70,7 +65,6 @@ const settle = curtainColor ? curtain.delay + curtain.duration * 0.7 : 0
 const titleDelay = 0.35 + settle
 const heroDelay = 0.2 + settle
 
-// A new entry always opens at its top, whatever the scroll position the sheet had.
 onMounted(() => overlay.scroller?.scrollTo({ top: 0, behavior: "instant" }))
 </script>
 
@@ -83,7 +77,6 @@ onMounted(() => overlay.scroller?.scrollTo({ top: 0, behavior: "instant" }))
 		:style="style"
 	>
 		<div class="section-p-xy mt-edge w-full">
-			<!-- The top padding keeps the title clear of the site header (a pill 74px from the top). -->
 			<header class="pt-20">
 				<h1
 					id="overlay-title"
@@ -117,7 +110,6 @@ onMounted(() => overlay.scroller?.scrollTo({ top: 0, behavior: "instant" }))
 			/>
 		</div>
 
-		<!-- Outside the padded container: the panel fills the width of the page. -->
 		<LayoutOverlayNext v-if="next" :next="next" />
 
 		<LayoutOverlayClose :tone="tone" />

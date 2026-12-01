@@ -39,7 +39,6 @@ const ITEMS: readonly FaqItem[] = [
 	},
 ]
 
-/** Lettres du badge : chacune roule avec un léger décalage (effet "compteur"). */
 const OPEN_CHARS = Array.from("Open")
 const CLOSE_CHARS = Array.from("Close")
 const ROLL_STAGGER_MS = 28
@@ -47,7 +46,6 @@ const ROLL_STAGGER_MS = 28
 const { gsap } = useGsap()
 const uid = useId()
 
-/** Une seule question ouverte à la fois : en ouvrir une ferme les autres. */
 const openIndex = ref<number | null>(null)
 
 let ticking = false
@@ -55,23 +53,15 @@ let settleUntil = 0
 
 function toggle(index: number) {
 	openIndex.value = openIndex.value === index ? null : index
-	// Les panneaux s'animent (~300 ms) : la pastille suit les lignes qui se déplacent.
 	settleUntil = performance.now() + 500
 	wake()
 }
 
-/** Classes de la question : l'ouverte reste en blanc, les autres passent en blanc translucide. */
 function questionClass(index: number) {
 	if (openIndex.value === null) return "text-white"
 	return openIndex.value === index ? "text-white" : "text-white/70 hover:text-white"
 }
 
-/* ───────── Pastille blanche qui glisse au survol (desktop uniquement) ─────────
-   Un seul élément suit la ligne survolée avec deux ressorts : le bord d'attaque part
-   vite, le bord de fuite le rattrape (effet "liquide"). Elle lit la position réelle
-   du badge à chaque frame, donc elle suit aussi les lignes qui bougent pendant
-   l'ouverture / la fermeture d'un panneau. Sur tactile : pas de survol, les badges
-   sont blancs en permanence (voir le CSS). */
 const canHover = ref(false)
 const hoverIndex = ref<number | null>(null)
 const listEl = ref<HTMLElement | null>(null)
@@ -166,7 +156,6 @@ function onPointerEnter(event: PointerEvent, index: number) {
 }
 
 function enter(index: number) {
-	// Si la pastille était masquée depuis un moment, elle apparaît directement sur la ligne.
 	if (hoverIndex.value === null && performance.now() - lastLeave > 250) placed = false
 	hoverIndex.value = index
 	wake()
@@ -178,7 +167,6 @@ function leave() {
 	lastLeave = performance.now()
 }
 
-/** Navigation clavier : la pastille accompagne le focus visible. */
 function onFocusIn(event: FocusEvent, index: number) {
 	if ((event.target as HTMLElement).matches(":focus-visible")) enter(index)
 }
@@ -225,7 +213,6 @@ onBeforeUnmount(() => {
 		</h2>
 
 		<ul ref="listEl" class="relative isolate mt-5 flex flex-col" @pointerleave="leave">
-			<!-- Pastille blanche partagée : positionnée en JS, derrière le texte (-z-10 dans le contexte isolé). -->
 			<span
 				v-if="canHover"
 				ref="indicatorEl"
@@ -258,11 +245,6 @@ onBeforeUnmount(() => {
 
 						<span class="flex-1">{{ item.question }}</span>
 
-						<!-- Badge : « Open » sort par le haut pendant que « Close » monte, lettre par lettre.
-						     Les deux mots se superposent (même cellule de grille). Le clip est fait par la pastille
-						     elle-même (overflow-hidden) : la fenêtre n'est plus calée sur une hauteur de ligne, donc
-						     plus de descendante coupée. Le wrapper h-lh (1 ligne de texte) centre la pastille sur la
-						     1re ligne de la question, sans valeur magique. -->
 						<span class="flex h-lh shrink-0 items-center" aria-hidden="true">
 							<span
 								:ref="(el) => setBadge(el, index)"
@@ -301,7 +283,6 @@ onBeforeUnmount(() => {
 					</button>
 				</h3>
 
-				<!-- 0fr → 1fr anime jusqu'à la vraie hauteur du contenu, sans mesure en JS -->
 				<div
 					:id="`${uid}-panel-${index}`"
 					role="region"
@@ -329,14 +310,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* Tactile (pas de survol) : pastille blanche en permanence, texte violet.
-   Desktop (survol + pointeur précis) : pas de fond, texte en blanc translucide (70 %) comme les index ;
-   le fond blanc n'existe qu'au survol (pastille glissante en JS) et le texte passe alors en violet.
-   Gardé en CSS : il faut combiner media query + état, ce qu'un utilitaire seul exprime mal. */
 .faq-badge {
-	/* Distance de roulement = hauteur de la pastille : 1cap de texte + 2 × le padding vertical de box-fit.
-	   Le % se résout sur chaque lettre (hauteur = 1cap grâce à text-fit), donc le mot sort exactement
-	   de la pastille, quelle que soit la valeur de --fit-y. */
 	--roll: calc(100% + 2 * var(--fit-y, 0.5em));
 	background-color: var(--color-white);
 	color: var(--color-violet);

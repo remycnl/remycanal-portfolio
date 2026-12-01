@@ -332,10 +332,6 @@
 	</section>
 </template>
 
-<!--
-	Remplace uniquement le bloc <script lang="ts" setup> de la section « Previously on Rémy Canal ».
-	Le <template> ne change pas (tu peux juste supprimer l'attribut mort `ref="sectionRoot"` sur le <section>).
--->
 <script lang="ts" setup>
 const LG_BREAKPOINT = 1024
 const CARD_CHILD_STAGGER = 0.3
@@ -347,10 +343,6 @@ const cardRevealWhite = { ...cardReveal, theme: "white" }
 const ON_LIGHT = { textColorClass: "text-black" }
 const ON_DARK = { textColorClass: "text-white" }
 
-/**
- * Lignes propres à chaque case : le chat les mêle à ses répliques génériques quand il y arrive,
- * s'y repose ou y est survolé. ASCII uniquement (police pixel), courtes.
- */
 const INTRO_LINES = ["Previously on this portfolio...", "Episode one. Popcorn ready?"]
 const CHAPTER01_LINES = ["Where it all started.", "Hello, world!"]
 const CHAPTER02_LINES = ["Learning to build.", "So. Many. Projects."]
@@ -384,11 +376,6 @@ onMounted(() => {
 	isTouchDevice.value = window.matchMedia("(hover: none) and (pointer: coarse)").matches
 })
 
-/**
- * Le chat est un singleton auto-initialisé par `useCatZone` (taille responsive, vitesse, balade :
- * tout est dans les défauts de useSprite.ts). Cette section ne fait que déclarer ses cases.
- * Les cases vides n'existent qu'à partir de `lg` (elles sont `hidden` en dessous), d'où les deux groupes.
- */
 useCatZone({
 	desktop: {
 		minWidth: LG_BREAKPOINT,

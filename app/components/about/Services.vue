@@ -34,7 +34,6 @@
 					:class="[service.bg, service.fg]"
 				>
 					<div class="flex flex-col gap-5 lg:gap-[clamp(0.875rem,1.4vw,1.5rem)]">
-						<!-- Un repère dessiné au trait, discret : il illustre le service sans le décorer. -->
 						<svg
 							class="w-12 lg:w-[clamp(2.5rem,3.2vw,3.5rem)]"
 							:class="service.accent"
@@ -101,7 +100,6 @@
 						</div>
 					</div>
 
-					<!-- Voile qui assombrit les cartes éloignées du curseur (desktop) ou recouvertes (mobile) -->
 					<span
 						data-dim
 						class="pointer-events-none absolute inset-0 rounded-[inherit] bg-black opacity-0"
@@ -109,7 +107,6 @@
 					/>
 				</article>
 			</li>
-			<!-- Espace vide dans la liste : la pile reste collée pendant qu'on le traverse, puis tout repart. -->
 			<li class="service-hold" aria-hidden="true" />
 		</ul>
 	</section>
@@ -121,10 +118,8 @@ interface Service {
 	lead: string
 	gets: string[]
 	art: "design" | "code" | "motion" | "consulting"
-	/** Classes Tailwind complètes (pour être détectées au build). */
 	bg: string
 	fg: string
-	/** Couleur du repère dessiné, si elle doit différer du texte. */
 	accent?: string
 }
 
@@ -181,12 +176,6 @@ const services: Service[] = [
 	},
 ]
 
-/**
- * Desktop : les cartes réagissent en continu à la position du curseur, comme un dock.
- * Plus une carte est proche du curseur, plus elle monte et grossit ; les autres s'écartent
- * et pivotent légèrement vers l'extérieur, comme un éventail.
- */
-
 /** Écart max des voisines (vw). À garder supérieur au chevauchement `--overlap` du CSS. */
 const PUSH = 5
 /** Rotation max des voisines, en degrés. */
@@ -202,12 +191,6 @@ const REACH = 0.85
 /** Part du chemin parcourue à chaque frame (60 fps) : plus petit = plus d'inertie. */
 const FOLLOW = 0.1
 
-/**
- * Mobile : les cartes s'empilent (sticky). Chaque carte qui arrive fait reculer toutes celles
- * qui sont dessous : elles rétrécissent un peu plus à chaque couche et s'assombrissent, ce qui
- * dessine une pile en gradins. Une fois la dernière carte posée, la pile reste visible un
- * instant (élément `.service-hold`) avant de repartir d'un bloc avec le scroll normal.
- */
 /** Réduction d'échelle par carte posée par-dessus. */
 const STACK_STEP = 0.045
 /** Opacité max du voile sur les cartes les plus enfouies. */
@@ -231,10 +214,8 @@ interface Pose {
 
 const rest = (): Pose => ({ x: 0, y: 0, scale: 1, rotation: 0, dim: 0 })
 
-/** Valeur calculée du `top` sticky d'une carte, en px. */
 const stickyTop = (el: HTMLElement) => Number.parseFloat(getComputedStyle(el).top) || 0
 
-/** Rapproche `from` de `to` d'une fraction `k`, et s'arrête net quand c'est imperceptible. */
 const settle = (from: number, to: number, k: number) => {
 	const next = from + (to - from) * k
 	return Math.abs(to - next) < 0.0005 ? to : next
@@ -243,7 +224,6 @@ const settle = (from: number, to: number, k: number) => {
 useGsapContext(({ gsap, ScrollTrigger }) => {
 	const mm = gsap.matchMedia()
 
-	// Desktop : effet dock piloté par le curseur.
 	mm.add(
 		{
 			hover: "(min-width: 1024px) and (hover: hover)",
@@ -255,7 +235,6 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 			const items = cards.value
 			if (!hover || !row || items.length < 2) return
 
-			// En reduced motion, seul le voile change : aucune carte ne bouge.
 			const motion = calm ? 0 : 1
 			const dims = items.map((el) => el.querySelector<HTMLElement>("[data-dim]"))
 
@@ -267,7 +246,6 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 			let reach = 1
 			let running = false
 
-			// offsetLeft/offsetWidth ignorent les transforms : on mesure la position "au repos".
 			const measure = () => {
 				rowLeft = row.getBoundingClientRect().left
 				centers = items.map((el) => el.offsetLeft + el.offsetWidth / 2)
@@ -276,7 +254,6 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 				reach = Math.max(((last - first) / (items.length - 1)) * REACH, 1)
 			}
 
-			// Chaque frame, la pose actuelle rattrape la pose visée avec de l'inertie.
 			const tick = () => {
 				const k = 1 - Math.pow(1 - FOLLOW, gsap.ticker.deltaRatio())
 				let moving = false
@@ -332,7 +309,6 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 						Object.assign(target, rest())
 						return
 					}
-					// d < 0 : carte à gauche du curseur, d > 0 : à droite.
 					const d = ((centers[i] ?? 0) - pointerX) / reach
 					const side = Math.tanh(d)
 					const near = Math.exp(-d * d)
@@ -369,8 +345,6 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 		}
 	)
 
-	// Mobile : pile sticky. Le sticky est en CSS et reste actif en reduced motion ;
-	// seul le recul des cartes recouvertes est coupé.
 	mm.add(
 		{
 			stack: "(max-width: 1023.98px)",
@@ -389,9 +363,6 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 			let active = false
 			let running = false
 
-			// Avancement (0 → 1) de l'arrivée de chaque carte dans la pile, lu sur sa position réelle :
-			// 0 quand elle entre par le bas de l'écran, 1 quand elle est posée à son cran sticky.
-			// Le transform-origin est en haut, donc le `top` mesuré ne bouge pas quand la carte rétrécit.
 			const aim = () => {
 				const vh = window.innerHeight
 				const arrival = items.map((el, j) => {
@@ -402,7 +373,6 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 				})
 
 				goal.forEach((target, i) => {
-					// Profondeur : somme des arrivées de toutes les cartes posées par-dessus.
 					let depth = 0
 					for (let j = i + 1; j < items.length; j++) depth += arrival[j] ?? 0
 
@@ -432,8 +402,6 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 				return moving
 			}
 
-			// Tant que la pile est à l'écran, on lit la position des cartes à chaque frame :
-			// c'est ce qui garde l'effet parfaitement calé sur le scroll (smooth scroll compris).
 			const frame = () => {
 				if (active) aim()
 				if (!step() && !active) {
@@ -454,7 +422,6 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 				end: "bottom top",
 				onToggle: (self) => {
 					active = self.isActive
-					// À la sortie, on vise une dernière fois la pose finale puis on laisse l'inertie finir.
 					if (!active) aim()
 					wake()
 				},
@@ -481,20 +448,15 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 <style scoped>
 .services {
 	--pad: 1.5rem;
-	/* Mobile : cran sticky de la première carte (sous le haut d'écran) et pas entre deux cartes. */
 	--stack-top: 7rem;
 	--stack-step: 0.875rem;
-	/* Desktop : chevauchement horizontal des cartes. */
 	--overlap: 3vw;
 }
 
-/* Un sticky ne reste collé que tant que son parent a de la place en dessous de lui : ce vide
-   (un padding ne compterait pas) garde la pile complète visible avant que tout reparte d'un bloc. */
 .service-hold {
 	height: 30svh;
 }
 
-/* Mobile : pile sticky, chaque carte se pose un cran plus bas que la précédente. */
 .service-card {
 	position: sticky;
 	top: calc(var(--stack-top) + var(--i) * var(--stack-step));
@@ -506,21 +468,15 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 	margin-top: 0;
 }
 
-/* Quand la pile repart avec le scroll, un sticky est retenu par le bas de son parent, marge comprise.
-   Sans marge, toutes les cartes se retrouveraient au même endroit et la dernière masquerait les autres.
-   Cette marge dégressive (la dernière carte n'en a pas) garde les gradins de la pile intacts :
-   toutes les cartes décollent au même moment, chacune avec son décalage. */
 .service-card {
 	margin-bottom: calc((var(--last) - var(--i)) * var(--stack-step));
 }
 
 .service-body {
 	padding: var(--pad);
-	/* L'ombre porte vers le haut : c'est elle qui sépare une carte de celle qu'elle recouvre. */
 	box-shadow: 0 -1rem 2.5rem -1rem rgb(0 0 0 / 0.45);
 }
 
-/* Le point de la courbe de easing parcourt la courbe, avec le même easing qu'elle représente. */
 .service-dot {
 	opacity: 0;
 }
@@ -544,7 +500,6 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 	}
 }
 
-/* Desktop : une rangée de cartes qui se chevauchent, décalées en quinconce, qui flottent doucement. */
 @media (min-width: 1024px) {
 	.services {
 		--pad: clamp(1.25rem, 2vw, 2rem);
@@ -570,12 +525,10 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 		margin-left: 0;
 	}
 
-	/* Quinconce par décalage visuel (et non par marge) : toutes les cartes gardent la même hauteur. */
 	.service-card:nth-child(even) {
 		top: 6vh;
 	}
 
-	/* Le padding compense la zone recouverte par la carte suivante : le contenu reste lisible. */
 	.service-body {
 		flex: 1 1 auto;
 		min-width: 0;

@@ -320,17 +320,10 @@ function renderContactEmail(contact: ContactEmailInput) {
 	return { subject, html, text }
 }
 
-// ─── Sécurité ────────────────────────────────────────────────────────────────
-
-/** Hôtes autorisés à appeler l'endpoint (en plus de l'hôte de la requête : dev, previews). */
 const ALLOWED_HOSTS = new Set(["remycanal.me", "www.remycanal.me"])
 
-/** Taille max du body. 5000 caractères de message restent très en dessous. */
 const MAX_BODY_BYTES = 32 * 1024
 
-// ─── Validation ──────────────────────────────────────────────────────────────
-
-/** Caractères de contrôle (\r, \n, \t, NUL…) : interdits dans les champs d'une seule ligne. */
 const hasControlChars = (value: string) => /\p{Cc}/u.test(value)
 
 const schema = z.object({
@@ -364,9 +357,6 @@ const schema = z.object({
 	website: z.string().max(500).optional(),
 })
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-/** Le navigateur envoie toujours Origin sur un POST : on refuse les origines inconnues. */
 function isTrustedOrigin(event: H3Event, origin: string): boolean {
 	try {
 		const { host, hostname } = new URL(origin)
@@ -380,10 +370,8 @@ function isTrustedOrigin(event: H3Event, origin: string): boolean {
 	}
 }
 
-// ─── Handler ─────────────────────────────────────────────────────────────────
 
 export default defineEventHandler(async (event) => {
-	// 1. Méthode, origine, format et taille de la requête
 	assertMethod(event, "POST")
 
 	const origin = getHeader(event, "origin")
@@ -411,7 +399,6 @@ export default defineEventHandler(async (event) => {
 		})
 	}
 
-	// 2. Lecture du body
 	const body = await readBody(event)
 
 	if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -421,14 +408,12 @@ export default defineEventHandler(async (event) => {
 		})
 	}
 
-	// 3. Honeypot : faux succès pour les bots
 	if (typeof body.website === "string" && body.website.trim().length > 0) {
 		console.warn("[contact] Honeypot déclenché.")
 
 		return { ok: true }
 	}
 
-	// 4. Validation
 	const result = schema.safeParse(body)
 
 	if (!result.success) {
@@ -446,7 +431,6 @@ export default defineEventHandler(async (event) => {
 
 	const { name, email, subject, message } = result.data
 
-	// 5. Configuration
 	const config = useRuntimeConfig(event)
 
 	const missing = [
@@ -465,7 +449,6 @@ export default defineEventHandler(async (event) => {
 		})
 	}
 
-	// 6. Préparation de l'email
 	const {
 		subject: emailSubject,
 		html,
@@ -477,7 +460,6 @@ export default defineEventHandler(async (event) => {
 		message,
 	})
 
-	// 7. Envoi via Resend
 	let sendError: unknown = null
 
 	try {
@@ -505,11 +487,9 @@ export default defineEventHandler(async (event) => {
 		throw createError({
 			statusCode: 502,
 			statusMessage: "L'email n'a pas pu être envoyé.",
-			// En dev uniquement : le détail de l'erreur Resend apparaît dans l'onglet Network.
 			data: import.meta.dev ? { cause: sendError } : undefined,
 		})
 	}
 
-	// 8. Succès
 	return { ok: true }
 })

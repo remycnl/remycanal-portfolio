@@ -39,10 +39,6 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 	return t * t * (3 - 2 * t)
 }
 
-/**
- * Ruban plat avec épaisseur : deux faces (texturées) + deux tranches, éclairé comme un vrai tissu.
- * Sa face regarde vers +Z (la caméra) et il se tord doucement pour suivre l'orientation du clip.
- */
 export function createStrapRibbon(options: StrapRibbonOptions): StrapRibbon {
 	const { samples, width, thickness, textureLength, restLength, material } = options
 	const endSlant = options.endSlant ?? 0
@@ -54,7 +50,6 @@ export function createStrapRibbon(options: StrapRibbonOptions): StrapRibbon {
 	const uvs = new Float32Array(vertexCount * 2)
 	const indices: number[] = []
 
-	// index d'un sommet : échantillon i, bande s (0 front, 1 back, 2 gauche, 3 droite), côté k (0/1)
 	const vi = (i: number, s: number, k: number) => i * VERTS_PER_SAMPLE + s * 2 + k
 
 	for (let i = 0; i < samples; i++) {
@@ -72,11 +67,9 @@ export function createStrapRibbon(options: StrapRibbonOptions): StrapRibbon {
 		indices.push(vi(i, 3, 1), vi(i + 1, 3, 0), vi(i + 1, 3, 1))
 	}
 
-	// Tranche de coupe (bout de la sangle) : sommets propres pour avoir sa propre normale
 	indices.push(capBase, capBase + 1, capBase + 2)
 	indices.push(capBase, capBase + 2, capBase + 3)
 
-	// UV : u le long de la sangle (le texte se lit du bas vers le haut), v en travers
 	for (let i = 0; i <= samples; i++) {
 		const t = i / samples
 		const u = ((1 - t) * restLength) / textureLength
@@ -87,7 +80,7 @@ export function createStrapRibbon(options: StrapRibbonOptions): StrapRibbon {
 		}
 		set(0, 0, 0)
 		set(0, 1, 1)
-		set(1, 0, 1) // dos : v inversé pour que l'impression ne soit pas en miroir
+		set(1, 0, 1)
 		set(1, 1, 0)
 		set(2, 0, 0.99)
 		set(2, 1, 0.99)
@@ -113,7 +106,6 @@ export function createStrapRibbon(options: StrapRibbonOptions): StrapRibbon {
 	const mesh = new THREE.Mesh(geometry, material)
 	mesh.frustumCulled = false
 
-	// Vecteurs de travail réutilisés à chaque frame (aucune allocation dans update)
 	const P = new THREE.Vector3()
 	const T = new THREE.Vector3()
 	const B = new THREE.Vector3()
@@ -147,16 +139,14 @@ export function createStrapRibbon(options: StrapRibbonOptions): StrapRibbon {
 			curve.getPoint(t, P)
 			curve.getTangent(t, T)
 
-			// Largeur "au repos" : perpendiculaire à la tangente, face tournée vers +Z
 			B.crossVectors(Z, T)
 			if (B.lengthSq() < 1e-6) B.set(1, 0, 0)
 			B.normalize()
 
-			// Vers le clip, la largeur s'aligne progressivement sur l'axe du clip (torsion naturelle)
 			endB.copy(endAxis).addScaledVector(T, -endAxis.dot(T))
 			if (endB.lengthSq() > 1e-6) {
 				endB.normalize()
-				if (endB.dot(B) < 0) endB.negate() // le ruban est identique des deux côtés : on prend le chemin court
+				if (endB.dot(B) < 0) endB.negate()
 				B.lerp(endB, smoothstep(0.55, 1, t))
 				B.addScaledVector(T, -B.dot(T)).normalize()
 			}
@@ -165,8 +155,6 @@ export function createStrapRibbon(options: StrapRibbonOptions): StrapRibbon {
 			negN.copy(N).negate()
 			nLeft.copy(B).negate()
 
-			// Coupe en biais : au dernier échantillon, seul le côté +B avance le long de T
-			// (jamais de recul : cela retournerait le dernier segment)
 			const slantRight = i === samples ? endSlant * hw * 2 : 0
 			const slantLeft = 0
 
@@ -227,7 +215,6 @@ export function createStrapRibbon(options: StrapRibbonOptions): StrapRibbon {
 			writeVertex(vi(i, 3, 1), tmp, B)
 
 			if (i === samples) {
-				// Tranche de coupe : normale = direction de la sangle, redressée par le biais
 				capNormal.copy(T).addScaledVector(B, -endSlant).normalize()
 				const copyPos = (dst: number, src: number) => {
 					tmp.set(positions[src * 3]!, positions[src * 3 + 1]!, positions[src * 3 + 2]!)

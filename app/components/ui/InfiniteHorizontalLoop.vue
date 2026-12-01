@@ -4,7 +4,6 @@ import { horizontalLoop } from "@/utils/gsap/horizontalLoop"
 defineOptions({ inheritAttrs: false })
 
 const DESKTOP_MIN = 1024
-/** Débordement de la bande de chaque côté de l'écran quand elle est inclinée, pour masquer ses extrémités. */
 const TILT_OVERSCAN_VW = 5
 
 function nextFrames(count = 2) {
@@ -18,7 +17,6 @@ function withTimeout<T>(promise: Promise<T>, ms: number) {
 	return Promise.race([promise, new Promise<void>((resolve) => setTimeout(resolve, ms))])
 }
 
-/** Attend que les images du rail aient leurs dimensions finales (les erreurs sont ignorées). */
 function waitForImages(root: HTMLElement) {
 	return Promise.all(
 		Array.from(root.querySelectorAll("img")).map((img) =>
@@ -78,8 +76,6 @@ const label = computed(() =>
 	hasLogos.value ? props.logos!.map((logo) => logo.alt).join(", ") : props.text
 )
 
-// Bande inclinée : on l'élargit pour que ses extrémités sortent de l'écran,
-// et on réserve au-dessus et en dessous la hauteur que prend l'inclinaison.
 const bandStyle = computed(() => {
 	if (!props.rotate) return { background: props.bg }
 	return {
@@ -96,7 +92,6 @@ const stageStyle = computed(() => {
 	return { paddingBlock: `${((50 + TILT_OVERSCAN_VW) * sin).toFixed(2)}vw` }
 })
 
-// Seul le breakpoint desktop compte : mobile et tablette partagent la même valeur.
 const isDesktop = shallowRef(false)
 let desktopMql: MediaQueryList | undefined
 
@@ -118,7 +113,6 @@ const repeat = computed(() => {
 	return isDesktop.value ? (value.desktop ?? value.mobile) : value.mobile
 })
 
-// `right` fait défiler dans le sens inverse de la timeline GSAP.
 const baseDir = computed(() => (props.defaultDirection === "right" ? -1 : 1))
 
 const itemStyle = computed(() => ({
@@ -173,8 +167,6 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 		if (!document.hidden) rawVelocity = 0
 	}
 
-	// Reconstruit la boucle dès que la largeur d'un item change
-	// (largeur 0 pendant une transition, swap de font tardif, image chargée, etc.)
 	function watchSize(el: HTMLElement) {
 		sizeObserver?.disconnect()
 		lastWidth = el.offsetWidth
@@ -204,11 +196,6 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 		sizeObserver = null
 	}
 
-	/**
-	 * Une reconstruction remet les transforms à zéro, relit le layout et recrée la timeline :
-	 * jamais pendant que la vague découvre la page (ça se verrait). On attend que ce soit
-	 * invisible (écran couvert ou transition terminée) ; plusieurs demandes = une seule.
-	 */
 	function rebuild() {
 		if (disposed || rebuildQueued) return
 		rebuildQueued = true
@@ -221,7 +208,6 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 		})
 	}
 
-	/** Après une transition : on ne reconstruit que si la largeur a réellement changé. */
 	function rebuildIfNeeded() {
 		const first = items[0]
 		if (loop && first && first.offsetWidth === lastWidth) return
@@ -232,14 +218,11 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 		const id = generation
 		const rail = railEl.value
 
-		// Fonts et images, avec un timeout pour ne jamais rester bloqué
 		await withTimeout(
 			Promise.all([waitForFontsReady(fontsReady), rail && waitForImages(rail)]),
 			ASSETS_TIMEOUT
 		)
-		// Laisse le layout et la transition de page se stabiliser
 		await nextFrames(2)
-		// Pas de construction visible pendant la vague de découverte
 		await waitUntilSafeToWork()
 
 		if (id !== generation || !railEl.value || !wrapperEl.value) return
@@ -249,7 +232,6 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 		const lastItem = items.at(-1)
 		if (!firstItem || !lastItem) return
 
-		// Toujours observer : si la largeur est 0 ou change plus tard, on reconstruit
 		watchSize(firstItem)
 
 		if (!wrapperEl.value.offsetWidth || !firstItem.offsetWidth) return
@@ -268,7 +250,6 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 		})
 		loop.pause()
 
-		// Timeline invalide (NaN ou 0) : on la jette, l'observer retentera
 		const duration = loop.duration()
 		if (!Number.isFinite(duration) || duration <= 0) {
 			loop.kill()
@@ -323,7 +304,6 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 
 	const stopViewportResize = useViewportResize(rebuild, 200)
 
-	// À la fin de la transition de page : reconstruction seulement si la largeur a changé
 	const unhookTransition = nuxtApp.hook("page:transition:finish", rebuildIfNeeded)
 
 	return () => {

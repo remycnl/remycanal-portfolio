@@ -1,13 +1,5 @@
 import * as THREE from "three"
 
-/**
- * Quincaillerie d'un lanyard : embout plein (la sangle s'y perd) → tige d'émerillon → fût pivotant
- * → mousqueton à gâchette, dont le bas passe dans la fente de la carte.
- *
- * Repère : centre de la carte à l'origine, y vers le haut, z vers le spectateur.
- * L'axe de l'émerillon est la verticale x = 0, z = 0.
- */
-
 export interface HardwareParams {
 	slotCenterY: number
 	slotHeight: number
@@ -125,7 +117,6 @@ function buildPearPaths(): PearPaths {
 	const bottomRight = tangentPoint(centerBottom, BOTTOM_RADIUS, 1)
 	const bottomLeft = tangentPoint(centerBottom, BOTTOM_RADIUS, -1)
 
-	// Sens anti-horaire : arc du haut (droite → gauche), dos, arc du bas (gauche → bas → droite)
 	const bodyPoints = [
 		...arc(centerTop, TOP_RADIUS, thetaR, Math.PI - thetaR),
 		...line(topLeft, bottomLeft).slice(1),
@@ -135,7 +126,6 @@ function buildPearPaths(): PearPaths {
 	const body = withLengths(bodyPoints)
 	const gate = withLengths(gatePoints)
 
-	// demi-largeur du corps au point le plus bas
 	const total = body[body.length - 1]!.s
 	let lowest = body[0]!
 	for (const q of body) if (q.p.y < lowest.p.y) lowest = q
@@ -162,8 +152,6 @@ function bodyWidthAt(fraction: number): number {
 
 const PEAR = buildPearPaths()
 
-// ─── Cadre plat extrudé ──────────────────────────────────────────────────────
-
 function pointAtLength(
 	samples: PathSample[],
 	length: number,
@@ -185,11 +173,6 @@ function pointAtLength(
 	out.t.copy(a.t).lerp(b.t, k).normalize()
 }
 
-/**
- * Cadre plat suivant `samples` : la forme 2D (contour extérieur + contour intérieur, bouts plats)
- * est extrudée sur `depth` (perpendiculairement au plan de la boucle) avec des arêtes biseautées.
- * `trimStart` / `trimEnd` raccourcissent le chemin (le biseau rend ensuite cette longueur).
- */
 function createFrameGeometry(
 	samples: PathSample[],
 	widthAt: (fraction: number) => number,
@@ -208,7 +191,6 @@ function createFrameGeometry(
 		const length = THREE.MathUtils.lerp(from, to, i / steps)
 		pointAtLength(samples, length, cur)
 		const half = widthAt(length / total) / 2 - BEVEL
-		// sens anti-horaire : l'extérieur est à droite de la tangente
 		const nOut = new THREE.Vector2(cur.t.y, -cur.t.x)
 		outer.push(cur.p.clone().addScaledVector(nOut, half))
 		inner.push(cur.p.clone().addScaledVector(nOut, -half))
@@ -229,13 +211,11 @@ function createFrameGeometry(
 		curveSegments: 1,
 	})
 	geometry.translate(0, 0, -extrudeDepth / 2)
-	// forme (x, y) → plan de la boucle (z, y) ; l'extrusion part sur x
 	geometry.rotateY(-Math.PI / 2)
 	geometry.computeVertexNormals()
 	return geometry
 }
 
-/** Plaque arrondie (rectangle à coins ronds) extrudée, dans le plan de la boucle. Centrée en (0,0,0). */
 function createRoundedPlateGeometry(
 	width: number,
 	height: number,
@@ -279,7 +259,7 @@ export function computeHardwareLayout(
 	const slotTop = p.slotCenterY + p.slotHeight / 2
 	const loopBottomY = slotTop - PEAR.bottomHalfWidth - LOOP_JEU
 	const loopOuterTopY = loopBottomY + PEAR.outerTopY
-	const barrelBottomY = loopOuterTopY - 0.012 // le haut du cadre est noyé dans le fût
+	const barrelBottomY = loopOuterTopY - 0.012
 	const barrelTopY = barrelBottomY + BARREL_HEIGHT
 	const flangeY = barrelTopY + 0.005
 	const capBodyY0 = barrelTopY + 0.032
@@ -295,9 +275,6 @@ export function computeHardwareLayout(
 	}
 }
 
-// ─── Émerillon et embout ─────────────────────────────────────────────────────
-
-// Fût de l'émerillon (tourne avec le mousqueton) : pièce tournée, centrée en (0,0,0)
 function createBarrelGeometry(): THREE.BufferGeometry {
 	const h = BARREL_HEIGHT / 2
 	const profile: [number, number][] = [
@@ -320,7 +297,6 @@ function createBarrelGeometry(): THREE.BufferGeometry {
 	)
 }
 
-// Bride de l'émerillon (solidaire de la sangle) : petite rondelle chanfreinée
 function createFlangeGeometry(): THREE.BufferGeometry {
 	const profile: [number, number][] = [
 		[0, -0.0035],
@@ -336,7 +312,6 @@ function createFlangeGeometry(): THREE.BufferGeometry {
 	)
 }
 
-// Bossage sous l'embout : cône court qui reçoit la tige. y = 0 en haut.
 function createBossGeometry(): THREE.BufferGeometry {
 	const profile: [number, number][] = [
 		[0, -0.022],
@@ -352,7 +327,6 @@ function createBossGeometry(): THREE.BufferGeometry {
 	)
 }
 
-// Embout plein : plaque rectangulaire aux coins arrondis, extrudée, arêtes biseautées. y = 0 au bas.
 function createCapGeometry(strapWidth: number): THREE.BufferGeometry {
 	const w = strapWidth + 0.028
 	const h = CAP_BODY_HEIGHT
@@ -401,21 +375,15 @@ export function createLanyardHardware(
 	const rotating = new THREE.Group()
 	const fixed = new THREE.Group()
 
-	// ── Fût de l'émerillon
 	const barrel = new THREE.Mesh(createBarrelGeometry(), material)
 	barrel.position.set(0, layout.barrelBottomY + layout.barrelHeight / 2, 0)
 	rotating.add(barrel)
 
-	// ── Mousqueton : boucle dans un plan vertical, tournée de `yaw` autour de l'axe de l'émerillon
 	const mousqueton = new THREE.Group()
 	mousqueton.position.set(0, layout.loopBottomY, 0)
 	mousqueton.rotation.y = p.yaw
 	rotating.add(mousqueton)
 
-	// La goutte est centrée sur l'axe : on décale son repère plan pour que x_plan = 0 soit l'axe
-	// (le contour est déjà symétrique autour de x = 0, avec la gâchette du côté +u)
-
-	// corps : arc du haut, dos, arc du bas, jusqu'au bec (bout plat à la charnière et au bec)
 	mousqueton.add(
 		new THREE.Mesh(
 			createFrameGeometry(PEAR.body, bodyWidthAt, BODY_DEPTH, 0, SEAM_GAP / 2),
@@ -423,8 +391,6 @@ export function createLanyardHardware(
 		)
 	)
 
-	// gâchette : barre droite avant, du bec à la charnière. Un joint fin la sépare du bec (boucle fermée) ;
-	// en haut elle pénètre dans le corps, où passe le rivet de charnière.
 	mousqueton.add(
 		new THREE.Mesh(
 			createFrameGeometry(PEAR.gate, () => GATE_WIDTH, GATE_DEPTH, SEAM_GAP / 2, -0.012),
@@ -432,7 +398,6 @@ export function createLanyardHardware(
 		)
 	)
 
-	// rivet de charnière : traverse le col, ses têtes dépassent de chaque côté
 	const hinge = PEAR.hinge
 	const rivetLength = BODY_DEPTH + 0.004
 	const rivet = new THREE.Mesh(
@@ -452,8 +417,6 @@ export function createLanyardHardware(
 		mousqueton.add(head)
 	}
 
-	// poussoir de gâchette : plaque arrondie striée, collée sur l'extérieur de la gâchette, dans son tiers haut.
-	// Elle est inclinée comme la gâchette.
 	const gateAngle = Math.atan2(PEAR.gateDirection.x, PEAR.gateDirection.y) // écart à la verticale, dans le plan
 	const thumbAlong = 0.3 // fraction de la gâchette depuis la charnière
 	const thumbCenter = PEAR.hinge.clone().lerp(PEAR.nose, thumbAlong)
@@ -481,7 +444,6 @@ export function createLanyardHardware(
 	}
 	mousqueton.add(thumb)
 
-	// ── Partie fixe (repère centré sur le point d'attache)
 	const fromAttach = (y: number) => y - layout.attachY
 
 	const flange = new THREE.Mesh(createFlangeGeometry(), material)
@@ -505,7 +467,6 @@ export function createLanyardHardware(
 	boss.position.set(0, fromAttach(layout.capBodyY0 + 0.001), 0)
 	fixed.add(boss)
 
-	// deux rivets de sertissage sur chaque face de l'embout
 	const capW = strapWidth + 0.028
 	for (const side of [-1, 1]) {
 		for (const sx of [-1, 1]) {

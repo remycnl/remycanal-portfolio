@@ -1,10 +1,3 @@
-/**
- * Resolves once the image is loaded and decoded, and never rejects.
- * Waits for the `load` event first, then decodes off the main thread, so the reveal never starts
- * on an empty image nor decodes in the middle of the animation.
- * `timeout` (ms) is only a safety net: a failed or very slow image must not keep a text hidden.
- * A lazy image that has not loaded yet is switched to eager, so it starts loading right away.
- */
 export function decodeImage(
 	img: HTMLImageElement | null | undefined,
 	timeout = 4000

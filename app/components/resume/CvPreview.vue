@@ -11,10 +11,8 @@ const { src, label, active } = defineProps<{
 
 const IMAGE_EXTENSIONS = new Set(["AVIF", "GIF", "JPEG", "JPG", "PNG", "SVG", "WEBP"])
 
-/** Hauteur CSS maximale de la vignette (sm:h-40) : sert à dimensionner son rendu PDF. */
 const PREVIEW_HEIGHT = 160
 
-/** Un PDF mesure ses pages en points (1/72 pouce) ; le CSS en pixels (1/96 pouce). */
 const CSS_PX_PER_POINT = 96 / 72
 
 const extension = fileExtension(src)
@@ -32,26 +30,16 @@ const thumbCanvas = useTemplateRef<HTMLCanvasElement>("thumbCanvas")
 const ready = ref(false)
 const failed = ref(false)
 
-/** Largeur d'origine du fichier en pixels CSS : celle de la page pour un PDF (une image la donne elle-même). */
 let pdfWidth = 0
 
 let disposed = false
 
-/* ------------------------------ Rendu du PDF ------------------------------ */
-
-/** Copie `source` dans `target`, pixel pour pixel (redimensionner `target` l'efface, d'où la copie en une fois). */
 function paint(target: HTMLCanvasElement, source: HTMLCanvasElement) {
 	target.width = source.width
 	target.height = source.height
 	target.getContext("2d")?.drawImage(source, 0, 0)
 }
 
-/*
- * pdf.js se charge à la demande, jamais dans le bundle initial, et son worker traite le fichier hors
- * du thread principal. Le document n'est chargé qu'une fois et gardé jusqu'au démontage : la vignette,
- * puis la version nette de l'agrandissement, réutilisent la même page sans retélécharger ni
- * réanalyser le fichier.
- */
 let pdfTask: PDFDocumentLoadingTask | undefined
 let pdfPage: Promise<PDFPageProxy> | undefined
 
@@ -76,11 +64,6 @@ function loadFirstPage() {
 	return pdfPage
 }
 
-/**
- * Rend la première page d'un PDF sur un canvas hors écran, à la hauteur CSS demandée (×DPR,
- * plafonné à 2). Renvoie ce canvas et la largeur d'origine de la page en pixels CSS.
- * Le canvas prend le ratio réel de la page (portrait, paysage, peu importe).
- */
 async function renderFirstPage(cssHeight: number) {
 	const page = await loadFirstPage()
 	const base = page.getViewport({ scale: 1 })
@@ -140,22 +123,6 @@ watch(
 	{ immediate: true }
 )
 
-/* ----------------------------- Agrandissement ----------------------------- */
-
-/*
- * Au clic, la vignette « décolle » et s'agrandit jusqu'au centre de l'écran, puis revient à sa place
- * à la fermeture (FLIP). Tout passe par `transform` et `opacity`, animés par le compositeur :
- * aucun layout, aucun flou d'arrière-plan, aucun lag.
- * <dialog> + showModal() : l'élément vit dans le « top layer », donc au-dessus de tout (même du
- * `isolate z-10` du CV et des `overflow-hidden` du panneau), avec le focus piégé, le reste de la
- * page inerte et Échap géré nativement.
- *
- * Exactitude des tailles :
- * - l'animation part du rectangle réel de l'image / du canvas (pas du cadre, bordure comprise) ;
- * - Lenis est figé avant la mesure : la page ne glisse plus entre la mesure et l'animation ;
- * - la courbe n'a aucun dépassement : la taille ne dépasse jamais la taille finale ;
- * - la taille finale ne dépasse jamais celle du fichier d'origine.
- */
 const EASE_OPEN = "cubic-bezier(.16,1,.3,1)"
 const EASE_CLOSE = "cubic-bezier(.65,0,.35,1)"
 const OPEN_DURATION = 600
@@ -167,7 +134,6 @@ const zoomCanvas = useTemplateRef<HTMLCanvasElement>("zoomCanvas")
 
 const expanded = ref(false)
 const shown = ref(false)
-// La vignette d'origine s'efface pendant que sa copie agrandie la remplace.
 const covered = ref(false)
 
 let ratio = 1
@@ -179,14 +145,12 @@ const zoomable = computed(() => kind !== "file" && ready.value && !failed.value)
 const prefersReducedMotion = () =>
 	window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
-/** Rectangle réel du média affiché dans la vignette (sans la bordure du cadre). */
 function mediaRect() {
 	const media = kind === "pdf" ? thumbCanvas.value : thumbImage.value
 
 	return (media ?? frame.value)?.getBoundingClientRect()
 }
 
-/** Ratio réel du média affiché dans la vignette. */
 function measureRatio(fallback = 1) {
 	const canvas = thumbCanvas.value
 	const image = thumbImage.value
@@ -202,7 +166,6 @@ function measureRatio(fallback = 1) {
 	return fallback
 }
 
-/** Zone d'affichage de l'aperçu : le <dialog> plein écran, tel qu'il est vraiment peint. */
 function viewportBox() {
 	return (
 		dialog.value?.getBoundingClientRect() ??
@@ -215,7 +178,6 @@ function viewportBox() {
 	)
 }
 
-/** La plus grande taille qui tienne à l'écran avec le ratio du fichier, sans jamais dépasser sa taille d'origine. */
 function fit() {
 	const view = viewportBox()
 	const original = kind === "image" ? (thumbImage.value?.naturalWidth ?? 0) : pdfWidth
@@ -240,7 +202,6 @@ function applySize() {
 	}
 }
 
-/** Transform qui ramène la boîte agrandie (centrée dans l'écran) exactement sur le rectangle `rect`. */
 function flipTo(rect: DOMRect) {
 	const view = viewportBox()
 	const dx = rect.left + rect.width / 2 - (view.left + view.width / 2)
@@ -249,22 +210,11 @@ function flipTo(rect: DOMRect) {
 	return `translate(${dx}px, ${dy}px) scale(${rect.width / size.width})`
 }
 
-/* ---------------------------- Version nette (PDF) --------------------------- */
-
-/*
- * Agrandi, le PDF a besoin de bien plus de pixels que la vignette. Le rendre seulement à l'ouverture
- * laissait voir la vignette étirée (donc floue) le temps du calcul. On le prépare donc d'avance, au
- * repos, dès que la vignette est prête : l'ouverture n'a plus qu'à le coller. Si la fenêtre a trop
- * changé de taille entre-temps, l'ouverture colle d'abord la version déjà prête, puis en rend une
- * nouvelle à la bonne taille.
- */
 let sharp: HTMLCanvasElement | undefined
-/** Hauteur CSS pour laquelle `sharp` a été rendu. */
 let sharpHeight = 0
 let sharpRunning = false
 
 function sharpen(cssHeight: number) {
-	// Une version rendue au moins à 95 % de la taille voulue suffit.
 	if (sharpRunning || (sharp && sharpHeight >= cssHeight * 0.95)) {
 		return
 	}
@@ -276,7 +226,6 @@ function sharpen(cssHeight: number) {
 			sharp = canvas
 			sharpHeight = cssHeight
 
-			// L'aperçu a pu s'ouvrir pendant le rendu : on remplace alors les pixels d'un seul coup.
 			if (zoomCanvas.value && expanded.value) {
 				paint(zoomCanvas.value, canvas)
 			}
@@ -317,7 +266,6 @@ async function expand() {
 		return
 	}
 
-	// Lenis fige la page tout de suite : la vignette ne bouge plus entre la mesure et l'animation.
 	const lenis = useNuxtApp().$lenis
 
 	lenis?.stop()
@@ -344,13 +292,10 @@ async function expand() {
 		return
 	}
 
-	// Ouvrir d'abord : la taille se calcule sur la vraie zone peinte du <dialog>. Tout ce qui suit
-	// se fait dans la même tâche, avant le premier rendu : rien n'est jamais vu à une taille intermédiaire.
 	modal.showModal()
 	applySize()
 
 	if (kind === "pdf" && zoomCanvas.value) {
-		// La version nette est prête d'avance dans la plupart des cas ; sinon la vignette fait patienter.
 		const source = sharp ?? canvas
 
 		if (source) {
@@ -370,7 +315,6 @@ async function expand() {
 	}
 
 	if (kind === "pdf") {
-		// Ne fait rien si la version préparée a déjà la bonne taille.
 		sharpen(size.height)
 	}
 }
@@ -387,7 +331,6 @@ async function collapse() {
 	shown.value = false
 
 	if (box && to && !prefersReducedMotion()) {
-		// Part de l'état courant : fermer en plein milieu de l'ouverture ne produit aucun saut.
 		const current = getComputedStyle(box).transform
 
 		for (const animation of box.getAnimations()) {
@@ -401,7 +344,6 @@ async function collapse() {
 				fill: "forwards",
 			}).finished
 		} catch {
-			// Animation annulée (démontage) : on ferme quand même.
 		}
 	}
 
@@ -413,7 +355,6 @@ async function collapse() {
 	closing = false
 }
 
-/** Clic sur la vignette : agrandit si possible, sinon le lien s'ouvre normalement. */
 function activate(event: Event) {
 	if (!zoomable.value) {
 		return
@@ -435,11 +376,6 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-	<!--
-		Vignette. Toujours le même <a> : changer de balise en cours de route (<a> → <button>) ferait
-		remonter tout le sous-arbre et perdre le canvas déjà peint. Une fois l'aperçu prêt, le clic
-		est intercepté pour agrandir ; sinon le lien vers le fichier s'ouvre normalement.
-	-->
 	<a
 		:href="src"
 		target="_blank"
@@ -449,10 +385,6 @@ onBeforeUnmount(() => {
 		:class="zoomable && 'cursor-zoom-in'"
 		@click="activate"
 	>
-		<!--
-			Hauteur fixe, largeur selon le ratio du fichier. Avant chargement : un gabarit portrait en
-			gris très clair (et non en blanc), pour qu'on voie que l'aperçu arrive.
-		-->
 		<span
 			ref="frame"
 			class="border-gray-dark/50 shadow-frame block h-32 overflow-hidden rounded-lg border sm:h-40"
@@ -482,7 +414,6 @@ onBeforeUnmount(() => {
 				:class="ready ? 'opacity-100' : 'opacity-0'"
 			/>
 
-			<!-- Format sans aperçu possible (ou PDF illisible) : une tuile avec l'extension. -->
 			<span
 				v-else
 				class="font-vg5000 text-gray-dark/60 grid aspect-square h-full place-items-center text-sm"
@@ -499,11 +430,6 @@ onBeforeUnmount(() => {
 		</span>
 	</a>
 
-	<!--
-		Aperçu agrandi. Frère de la vignette (jamais dedans : un <dialog> et ses boutons ne peuvent pas
-		être imbriqués dans un lien). Un clic n'importe où, la croix ou Échap ferment.
-		Pas de `display` ici : le <dialog> reste masqué tant qu'il n'est pas ouvert.
-	-->
 	<dialog
 		v-if="expanded"
 		ref="dialog"
@@ -512,7 +438,6 @@ onBeforeUnmount(() => {
 		@cancel.prevent="collapse"
 		@click="collapse"
 	>
-		<!-- `starting:` : le fondu joue tout seul à l'apparition, rien à orchestrer en JS. -->
 		<div
 			class="absolute inset-0 bg-black/85 transition-opacity duration-300 ease-out motion-reduce:transition-none starting:opacity-0"
 			:class="shown ? 'opacity-100' : 'opacity-0'"

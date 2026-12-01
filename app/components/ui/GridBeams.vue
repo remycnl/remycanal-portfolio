@@ -45,8 +45,6 @@ const props = withDefaults(defineProps<Props>(), {
 	durationMax: 4800,
 })
 
-// Seules variables injectées en inline : elles dépendent uniquement des props,
-// donc identiques côté serveur et côté client (plus de mismatch d'hydratation).
 const cssVars = computed(() => ({
 	"--beam-keep": `${100 - props.darken}%`,
 	"--beam-darken": `${props.darken}%`,
@@ -258,7 +256,6 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .grid-beams {
-	/* Couleur de base : thème "white" par défaut, comme avant */
 	--beam-base: var(--color-gray-light, oklch(0.937 0 0));
 	--beam-color: color-mix(
 		in oklch,

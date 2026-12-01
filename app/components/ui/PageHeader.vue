@@ -56,16 +56,6 @@ const ui = computed(() => tones[tint])
 
 const revealOptions = computed(() => ({ theme: ui.value.reveal, immediate: true }))
 
-/*
- * Every item is a real HTML element (a <div>, or a <div> holding a tiny <svg>), never an SVG child:
- * transform animations on HTML elements run on the compositor thread, SVG children do not.
- * Sizes are percentages of the shape container, so the whole thing scales with its width.
- *
- * Triangles: right triangles in a row, each with its own corner radius and a rotation in 90° steps.
- * Neither sequence is linear on purpose: it gives a rhythm instead of a pattern.
- * The radius comes from a round `stroke-linejoin` on a triangle inset by that radius, so the
- * silhouette always fills its cell exactly.
- */
 const TRIANGLE_CELL = 100
 const TRIANGLE_GAP = 8
 const TRIANGLES = [
@@ -76,11 +66,6 @@ const TRIANGLES = [
 	{ rotate: 90, radius: 18 },
 ]
 
-/*
- * Below `md` there is less room: one triangle fewer (the last one), and one oval fewer on each side.
- * The layout is rebuilt for the new count (aspect ratio, widths, oval heights), so the shape keeps
- * its proportions instead of just being cropped.
- */
 const COMPACT_QUERY = "(max-width: 767px)"
 const TRIANGLES_COMPACT_COUNT = TRIANGLES.length - 1
 
@@ -101,19 +86,11 @@ function buildTriangles(count: number) {
 	}
 }
 
-/*
- * Ovals: tall ellipses side by side, all the same width and color. They touch with a slight
- * overlap (step a bit under their width) so each one stays readable while still being "stuck" to
- * its neighbours. Their height falls off with a cosine from the center to the edges.
- * Each one is a real ellipse (`border-radius: 50%`), never a pill: no flat sides.
- */
 const OVAL_COUNT = 7
 const OVALS_COMPACT_COUNT = OVAL_COUNT - 2
 const OVAL_RX = 64
-/** Distance between centers: just under 2 * OVAL_RX, so neighbours overlap by a few pixels only. */
 const OVAL_STEP = 100
 const OVAL_RY_MAX = 170
-/** Height of the outermost ovals, as a share of the tallest one. */
 const OVAL_EDGE_RATIO = 0.5
 
 function buildOvals(count: number) {
@@ -142,8 +119,6 @@ function buildOvals(count: number) {
 	}
 }
 
-// Server and first client render use the full layout (same markup, no hydration mismatch);
-// the compact one is applied on mount, while the shape is still invisible.
 const isCompact = ref(false)
 
 const triangleLayout = computed(() =>
@@ -171,26 +146,9 @@ const zoneEl = useTemplateRef<HTMLElement>("zoneEl")
 const layerEl = useTemplateRef<HTMLElement>("layerEl")
 const shapeEl = useTemplateRef<HTMLElement>("shapeEl")
 
-// Stickers under the cursor: desktop pointer only, nothing on responsive / touch.
 const isDesktop = useDesktopPointer()
 useCursorStickers(zoneEl, layerEl, isDesktop, { sources: stickers })
 
-/*
- * Entrance: every item pops on its own (spring scale).
- * - triangles: random order, with a little jitter on each delay;
- * - ovals: the middle one first, then the neighbours one by one, alternating left and right.
- *
- * Idle: once it has popped, every item breathes on its own, with its own amplitude, speed and
- * phase, so the shape never moves as one block.
- *
- * Two nested elements per item: the outer one pops, the inner one breathes. The two transforms
- * multiply, so they never fight each other. Both are Web Animations on `transform` only: they run
- * on the compositor thread and stay smooth while the main thread is busy.
- *
- * Nothing is cancelled when the component unmounts: during a page transition the old page is still
- * on screen, and cancelling would snap every item back to its resting state before the page
- * actually leaves. The animations stop with their elements once those are removed from the DOM.
- */
 const ITEM_DURATION = 900
 const TRIANGLE_STAGGER = 110
 const TRIANGLE_JITTER = 40
@@ -205,7 +163,6 @@ let compactQuery: MediaQueryList | undefined
 
 const random = (min: number, max: number) => min + Math.random() * (max - min)
 
-/** Random order, never the natural left-to-right one. */
 function shuffledOrder(count: number) {
 	const order = Array.from({ length: count }, (_, i) => i)
 	for (let i = count - 1; i > 0; i--) {
@@ -218,7 +175,6 @@ function shuffledOrder(count: number) {
 	return order
 }
 
-/** Middle first, then outward, alternating left and right. */
 function centerOutOrder(count: number) {
 	const mid = Math.floor((count - 1) / 2)
 	const order = [mid]
@@ -229,7 +185,6 @@ function centerOutOrder(count: number) {
 	return order
 }
 
-/** Idle breathing: starts at scale(1), so there is no jump after the pop. Runs once per item. */
 function startBreathing(item: HTMLElement, delay: number) {
 	const target = item.querySelector<Element>("[data-shape-breathe]")
 	if (!target || target.hasAttribute("data-breathing")) return
@@ -254,8 +209,6 @@ function onCompactChange(event: MediaQueryListEvent) {
 	isCompact.value = event.matches
 }
 
-// Crossing the breakpoint after the intro: items created by the new layout appear at rest and only
-// get their own breathing; the ones that stay keep running untouched.
 watch(isCompact, async () => {
 	if (!introDone) return
 	await nextTick()
@@ -273,7 +226,6 @@ onMounted(async () => {
 	isCompact.value = compactQuery.matches
 	compactQuery.addEventListener("change", onCompactChange)
 
-	// Let Vue render the layout for this screen before reading the DOM.
 	await nextTick()
 
 	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -285,7 +237,6 @@ onMounted(async () => {
 	await waitForPageTransition()
 	if (disposed) return
 
-	// Start on a calm frame, after the layout work of the page has settled.
 	await new Promise<void>((resolve) =>
 		requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
 	)
@@ -304,7 +255,6 @@ onMounted(async () => {
 			? rank * OVAL_STAGGER
 			: rank * TRIANGLE_STAGGER + Math.random() * TRIANGLE_JITTER
 
-		// `fill: both` keeps each item at scale(0) while it waits for its turn.
 		item.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }], {
 			duration: ITEM_DURATION,
 			delay,
@@ -315,7 +265,6 @@ onMounted(async () => {
 		startBreathing(item, delay + ITEM_DURATION + random(0, BREATHE_START_SPREAD))
 	})
 
-	// Items are all at scale(0) at this point: showing the container cannot flash anything.
 	container.style.opacity = "1"
 	introDone = true
 })
@@ -325,7 +274,6 @@ onBeforeUnmount(() => {
 	compactQuery?.removeEventListener("change", onCompactChange)
 })
 
-/** Scrolls so that the top of the content that follows the header (the loop) hits the top of the screen. */
 const { $lenis } = useNuxtApp()
 
 function scrollToContent() {
@@ -352,7 +300,6 @@ function scrollToContent() {
 			'min-h-[calc(100svh-var(--loop-height,0px))]',
 		]"
 	>
-		<!-- Shape : le padding edge borne la largeur disponible, la forme ne touche jamais les bords. -->
 		<div
 			aria-hidden="true"
 			class="px-edge pointer-events-none absolute inset-0 flex items-center justify-center"
@@ -362,7 +309,6 @@ function scrollToContent() {
 				:class="[shapeSpec.size, ui.shape, 'opacity-0']"
 				:style="{ aspectRatio: `${shapeSpec.width} / ${shapeSpec.height}` }"
 			>
-				<!-- Triangles : une cellule par triangle, la cellule pop, le svg respire. -->
 				<div
 					v-if="shape === 'triangles'"
 					class="grid size-full content-center"
@@ -392,7 +338,6 @@ function scrollToContent() {
 					</div>
 				</div>
 
-				<!-- Ovales : positionnés en pourcentages, l'élément extérieur pop, l'intérieur respire. -->
 				<div v-else class="relative size-full">
 					<div
 						v-for="(oval, i) in ovalLayout.items"
@@ -407,10 +352,6 @@ function scrollToContent() {
 			</div>
 		</div>
 
-		<!--
-			Responsive : le bloc remplit le header, titre en haut à gauche, description en bas à droite
-			(au-dessus de la flèche grâce au padding bas). Dès md : textes en bas, comme avant.
-		-->
 		<div
 			class="px-edge pb-edge relative isolate z-10 flex flex-col justify-end max-md:flex-1 max-md:pb-[calc(var(--spacing-edge)+4rem)]"
 		>
@@ -434,7 +375,6 @@ function scrollToContent() {
 			</div>
 		</div>
 
-		<!-- Flèche : hors du flux, ne décale rien -->
 		<button
 			type="button"
 			aria-label="Scroll to content"
@@ -452,7 +392,6 @@ function scrollToContent() {
 			<span class="box-fit inline-block rotate-90 text-3xl">→</span>
 		</button>
 
-		<!-- Stickers sous la souris (desktop uniquement) -->
 		<div
 			ref="layerEl"
 			aria-hidden="true"

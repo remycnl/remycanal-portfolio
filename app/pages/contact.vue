@@ -31,10 +31,6 @@ const SOCIALS = [
 	{ label: "LinkedIn", href: "https://www.linkedin.com/in/remy-canal" },
 ] as const
 
-/**
- * Blanc par défaut, légèrement atténué au survol ;
- * le focus est en blanc.
- */
 const LINK_CLASS =
 	"text-white transition-colors hover:text-white/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
 
@@ -55,7 +51,6 @@ const BADGE_OFFSET = { x: 84, y: 64 }
 const isDesktopPointer = useDesktopPointer()
 const { copied, copy } = useCopyToClipboard()
 
-/** Badge qui suit le curseur sur l'e-mail (même logique que le footer). */
 const isHoveringEmail = shallowRef(false)
 const badgeState = computed<BadgeState | undefined>(() =>
 	copied.value ? "view" : undefined
@@ -97,11 +92,9 @@ async function copyEmail() {
 		<div
 			class="p-edge mt-section relative z-10 grid min-h-svh grid-cols-1 content-start gap-x-6 gap-y-12 lg:grid-cols-12 lg:grid-rows-[auto_1fr_auto] lg:gap-y-16"
 		>
-			<!-- Header -->
 			<header
 				class="relative [--indent:clamp(11rem,17vw,15rem)] [--title-size:clamp(2rem,6.4vw,6rem)] lg:col-span-12 lg:row-start-1"
 			>
-				<!-- Main title -->
 				<h1
 					v-text-reveal="{ immediate: true, theme: 'black-light' }"
 					class="font-lineal-black text-(length:--title-size) leading-[0.95] tracking-[-0.03em] uppercase"
@@ -111,8 +104,6 @@ async function copyEmail() {
 					<span class="block pl-[0.9em] lg:pl-(--indent)">starts somehow.</span>
 				</h1>
 
-				<!-- Download button: directly below the main title on mobile,
-                     positioned on the right on desktop. -->
 				<div
 					class="mt-8 lg:absolute lg:top-[calc(var(--title-size)*0.475)] lg:right-0 lg:mt-0 lg:-translate-y-1/2"
 				>
@@ -144,8 +135,6 @@ async function copyEmail() {
 					</div>
 				</div>
 
-				<!-- Intro: below the download button on mobile,
-                     positioned to the left of the title on desktop. -->
 				<p
 					v-text-reveal="{ immediate: true, theme: 'black-light' }"
 					class="font-lineal mt-8 max-w-[26ch] text-lg leading-snug text-white/70 lg:absolute lg:top-[calc(var(--title-size)*1.08)] lg:left-0 lg:mt-0 lg:w-[calc(var(--indent)-2rem)]"
@@ -154,13 +143,10 @@ async function copyEmail() {
 				</p>
 			</header>
 
-			<!-- Contact form -->
 			<ContactForm class="lg:col-span-6 lg:row-start-2" />
 
-			<!-- FAQ -->
 			<ContactFAQ class="lg:col-span-5 lg:col-start-8 lg:row-start-2" />
 
-			<!-- Footer -->
 			<div
 				class="flex flex-col gap-6 border-t border-white/15 pt-6 lg:col-span-12 lg:row-start-3 lg:flex-row lg:items-end lg:justify-between"
 			>
@@ -225,7 +211,6 @@ async function copyEmail() {
 			</div>
 		</div>
 
-		<!-- Cursor badge (même composant que le footer) -->
 		<UiBadgeCursor :badge="badge" />
 	</section>
 </template>

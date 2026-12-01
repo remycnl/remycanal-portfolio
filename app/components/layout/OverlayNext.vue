@@ -1,15 +1,4 @@
 <script lang="ts">
-/**
- * Le ressenti du geste, réglé par un seul chiffre : `push`, l'effort de référence qu'il faut
- * pour aller au bout. Le reste en découle (voir DISTANCE).
- *
- * `push` ne dépend pas de l'écran : c'est TRAVEL qui convertit les pixels réellement parcourus
- * (molette ou doigt) en effort, selon la hauteur de la fenêtre.
- *
- * Plus la jauge est pleine, plus chaque pixel avance peu : le coût d'un pixel est
- * proportionnel à 1 + hardness × p². La jauge affichée suit l'effort via un ressort amorti,
- * de plus en plus mou vers la fin, et retombe quand on lâche.
- */
 const FEEL = {
 	push: 1500, // effort de référence pour atteindre l'aimant (≈ 15 crans de molette sur un écran moyen)
 	hardness: 6, // la fin coûte 7× plus d'effort par pixel que le début
@@ -29,11 +18,6 @@ const FEEL = {
 	leaveFade: 260, // ms de fondu du contenu avant de changer de page
 } as const
 
-/**
- * Course pour aller au bout, selon l'entrée : une fraction de la hauteur d'écran, bornée.
- * Molette / trackpad : px de défilement. Tactile : px parcourus par le doigt.
- * Exemples tactile : petit téléphone ≈ 240 px, iPhone ≈ 290 px, tablette ≈ 400 px.
- */
 const TRAVEL = {
 	wheel: { ratio: 1.6, min: 900, max: 1800 },
 	touch: { ratio: 0.42, min: 240, max: 400 },
@@ -51,12 +35,6 @@ const HAPTIC = {
 type Haptics = { tick: () => void; commit: () => void }
 let haptics: Haptics | null | undefined
 
-/**
- * Créé à la demande, une seule fois, et seulement sur écran tactile.
- * Android : Vibration API, durées très courtes.
- * iOS Safari n'a pas de vibrate : un interrupteur natif (`<input switch>`) caché, activé par son
- * label, déclenche le retour haptique système (iOS 17.4+). Intensité fixe, légère.
- */
 function getHaptics(): Haptics | null {
 	if (haptics !== undefined) return haptics
 	haptics = null
@@ -118,12 +96,11 @@ const DISTANCE = FEEL.push / (FEEL.commit + (FEEL.hardness * FEEL.commit ** 3) /
 /** Tolérance en px pour considérer le bas de page atteint. */
 const REACHED = 1.5
 
-/** La physique de la jauge, sans DOM : un effort entre, une position lissée sort. */
 class Gauge {
-	goal = 0 // ce que le geste demande, de 0 à 1
-	shown = 0 // position du ressort, ce qu'on affiche
+	goal = 0
+	shown = 0
 	committed = false
-	held = false // doigt posé : la jauge ne retombe pas
+	held = false
 	private vel = 0
 	private lastInput = 0
 	private idle: number = FEEL.idleDelay
@@ -142,13 +119,11 @@ class Gauge {
 		this.idle = idle
 	}
 
-	/** Remonter relâche la jauge, sans résistance. */
 	pull(amount: number, now: number) {
 		this.goal = Math.max(0, this.goal - amount / DISTANCE)
 		this.lastInput = now
 	}
 
-	/** Le doigt se lève : le délai avant retombée repart de zéro. */
 	release(now: number) {
 		this.held = false
 		this.lastInput = now
@@ -171,7 +146,6 @@ class Gauge {
 		if (this.committed) {
 			this.goal = 1
 		} else if (!this.held && this.goal > 0 && now - this.lastInput > this.idle) {
-			// Le rappel se tend avec la jauge : doux au début, vif près de la fin.
 			this.goal = Math.max(
 				0,
 				this.goal - (FEEL.drainBase + FEEL.drainGain * this.goal ** 2) * dt
@@ -209,32 +183,12 @@ class Gauge {
 		)
 	}
 
-	/** Pose la jauge exactement à 0 ou 1, sans reste d'inertie. */
 	land(value: 0 | 1) {
 		this.shown = value
 		this.vel = 0
 	}
 }
 
-/**
- * Du changement de page à l'arrivée en haut : le geste n'appartient plus à personne.
- *
- * Une molette lancée, un doigt toujours posé, une touche maintenue : tant que le geste dure,
- * il pousse. Sur l'ancienne page il n'y a plus rien à parcourir ; sur la nouvelle, il la
- * ferait défiler vers le bas, voire enchaîner sur la suivante. Le geste qui a déclenché le
- * changement est donc pris en charge de l'aimant jusqu'à sa fin réelle :
- *
- * 1. Dès l'aimant, molette et glissé sont absorbés (preventDefault) et plus aucune jauge, celle-ci
- *    comme celle de la page suivante, ne compte rien.
- * 2. Une fois la nouvelle page en place, on la recale en haut à chaque frame, fenêtre ET feuille.
- *    Une page trouvée ailleurs qu'en haut vaut « le geste pousse encore » : c'est le seul signal
- *    commun à l'inertie de la molette, à l'élan du doigt et à la touche maintenue.
- * 3. On rend la main quand le geste est fini (rien ne pousse depuis `quiet` ms, doigt levé), ou à
- *    l'arrivée si l'utilisateur a recommencé volontairement entre-temps (nouveau toucher, clic,
- *    nouvelle touche). `holdMax` borne le tout : un geste interminable finit par reprendre la main.
- *
- * `behavior: "instant"` : un `scroll-behavior: smooth` du site ne doit jamais ralentir ça.
- */
 const GATE = {
 	waitMax: 2000, // ms d'attente max que l'ancienne page disparaisse
 	settle: 250, // ms minimum en haut une fois la page en place (polices, images, ancrage de scroll)
@@ -242,7 +196,6 @@ const GATE = {
 	holdMax: 1500, // ms max, une fois arrivé, avant de rendre la main quoi qu'il arrive
 } as const
 
-/** Recale la fenêtre et la feuille en haut. Vrai si l'une des deux était ailleurs. */
 function toTop(sheet: HTMLElement | null | undefined) {
 	let moved = false
 	if (sheet && sheet.scrollTop > 0) {
@@ -263,12 +216,10 @@ class InputGate {
 	private touching = false
 	private deliberate = false
 
-	/** Vrai tant qu'un geste est pris en charge : aucune jauge ne doit le compter. */
 	get held() {
 		return this.abort !== null
 	}
 
-	/** À l'aimant : le geste en cours devient celui du changement de page, et de rien d'autre. */
 	hold(touching = false) {
 		if (this.abort) return
 		const abort = new AbortController()
@@ -286,7 +237,6 @@ class InputGate {
 			this.touching = event.touches.length > 0
 			this.lastPush = performance.now()
 		}
-		// Le toucher qui a lancé le geste est déjà posé : tout nouveau toucher, clic ou touche est voulu.
 		const again = () => {
 			this.deliberate = true
 		}
@@ -300,7 +250,6 @@ class InputGate {
 		window.addEventListener("keydown", (event) => !event.repeat && again(), { signal })
 	}
 
-	/** Rend la main : plus rien n'est absorbé ni recalé. Idempotent. */
 	drop() {
 		this.abort?.abort()
 		this.abort = null
@@ -308,11 +257,6 @@ class InputGate {
 		this.done = null
 	}
 
-	/**
-	 * La navigation a abouti : on attend que l'ancienne page ait disparu (scroller avant, c'est
-	 * montrer son haut un instant ; une attente maximale évite de rester bloqué), puis on tient la
-	 * nouvelle en haut jusqu'à la fin du geste. Résolu quand la main est rendue.
-	 */
 	arrive(oldGone: () => boolean, scroller: () => HTMLElement | null | undefined) {
 		return new Promise<void>((resolve) => {
 			if (!this.abort) return resolve()
@@ -321,7 +265,7 @@ class InputGate {
 			let landedAt = 0
 
 			const frame = (now: number) => {
-				if (!this.abort) return // drop() a déjà tout rendu
+				if (!this.abort) return
 
 				if (!landedAt) {
 					if (!oldGone() && now - waitingSince < GATE.waitMax) {
@@ -347,7 +291,6 @@ class InputGate {
 	}
 }
 
-/** Un seul geste à la fois, pour toute l'application : la page quittée et la page d'arrivée le partagent. */
 const gate = new InputGate()
 </script>
 
@@ -362,7 +305,6 @@ const arrival = useOverlayArrival()
 const isDesktopPointer = useDesktopPointer()
 const rootEl = useTemplateRef<HTMLElement>("rootEl")
 
-/** Une seule source de vérité : le fondu CSS et l'attente du script durent exactement pareil. */
 const fadeStyle = { "--leave-fade": `${FEEL.leaveFade}ms` }
 
 const leavingNow = ref(false)
@@ -376,12 +318,10 @@ const pad = (value: number) => String(value).padStart(2, "0")
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 const prefersReducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 
-/** Le contenu s'efface, la page suivante s'ouvre sous la même couleur, et on y arrive en haut. */
 async function leave() {
 	if (leaving) return
 	leaving = true
 	leavingNow.value = true
-	// Déjà pris à l'aimant ; ici pour le clic qui part sans passer par la jauge.
 	gate.hold()
 
 	const el = rootEl.value
@@ -391,9 +331,7 @@ async function leave() {
 	if (!prefersReducedMotion()) await sleep(FEEL.leaveFade)
 
 	try {
-		// `replace` garde l'historique propre : « fermer » revient à la page d'origine.
 		const result = await navigateTo(target, { replace: inSheet })
-		// Une navigation avortée ne lève pas d'erreur : elle renvoie un objet Error.
 		if (result instanceof Error) throw result
 	} catch {
 		gate.drop()
@@ -404,9 +342,6 @@ async function leave() {
 		return
 	}
 
-	// La page suivante est en place : on y arrive tout en haut, et le geste qui nous y a menés
-	// ne la fait pas défiler. Si ce composant a été conservé (même instance, nouvelles données),
-	// `props.next` a changé : l'ancienne page est « partie ».
 	await gate.arrive(
 		() => !el || !el.isConnected || props.next.path !== target,
 		() => overlay.scroller
@@ -428,7 +363,6 @@ function onClick(event: MouseEvent) {
 		return
 	}
 	event.preventDefault()
-	// Le clic joue la fin de course de la jauge, puis `leave()` prend le relais.
 	if (fillGauge) fillGauge()
 	else void leave()
 }
@@ -465,9 +399,7 @@ onMounted(() => {
 	let watchdog = 0
 
 	const gauge = new Gauge(() => {
-		// Dès l'aimant, le geste appartient au changement de page : rien ne doit le prolonger ailleurs.
 		gate.hold(gauge.held)
-		// Garde-fou : si la fin de course n'aboutit pas (onglet figé, frame perdue), on part quand même.
 		watchdog = window.setTimeout(() => {
 			if (leaving) return
 			gauge.land(1)
@@ -478,12 +410,11 @@ onMounted(() => {
 
 	let previous = 0
 	let frame = 0
-	let span = 0 // largeur du titre, en px
+	let span = 0
 	let touchY: number | null = null
 	let lastP = -1
 	let listeners: AbortController | undefined
 
-	// Mesure du titre, hors du chemin chaud.
 	const measure = () => {
 		span = wrap.offsetWidth
 	}
@@ -491,11 +422,6 @@ onMounted(() => {
 	const resizeObserver = new ResizeObserver(measure)
 	resizeObserver.observe(wrap)
 
-	/**
-	 * Gains pixels → effort, par type d'entrée. La course dépend de la hauteur d'écran, bornée.
-	 * Recalculés au changement de largeur seulement (useViewportResize ignore les changements de
-	 * hauteur seuls : la barre d'URL mobile qui apparaît ou disparaît ne déclenche rien).
-	 */
 	let wheelGain = 1
 	let touchGain = 1
 	const computeGains = () => {
@@ -508,7 +434,6 @@ onMounted(() => {
 	computeGains()
 	const stopViewportResize = useViewportResize(computeGains)
 
-	/** Pixels restants avant le bas de page. La feuille défile dans l'overlay, la fenêtre sinon. */
 	function room() {
 		const sheet = overlay.scroller
 		const left = sheet
@@ -517,18 +442,13 @@ onMounted(() => {
 		return Math.max(0, left - REACHED)
 	}
 
-	/** Rendu : uniquement transform et opacity, écrits directement sur les éléments. */
 	function paint(force = false) {
 		const p = gauge.shown
 		if (!force && Math.abs(p - lastP) < 0.0002) return
 		lastP = p
 
-		// Décalages entiers : le texte reste net en mouvement, et le bord de la révélation
-		// tombe toujours sur un pixel franc.
 		stage.style.transform = `translate3d(0,${Math.round(-p * 18)}px,0)`
 
-		// Révélation du titre : le calque et son contenu glissent en sens inverse.
-		// Sans mesure valide, on garde l'état initial (replié) plutôt que de tout révéler.
 		if (!span) measure()
 		if (span) {
 			const d = Math.round((1 - p) * span)
@@ -538,7 +458,6 @@ onMounted(() => {
 
 		hint.style.opacity = Math.max(0, 1 - p * 3.5).toFixed(3)
 
-		// Les coins se redressent par mise à l'échelle, sans animer border-radius.
 		const corner = `scale(${(1 - p).toFixed(4)})`
 		cornerL.style.transform = corner
 		cornerR.style.transform = corner
@@ -596,20 +515,10 @@ onMounted(() => {
 			gauge.land(0)
 			paint(true)
 		} else {
-			run() // retombée en douceur
+			run()
 		}
 	}
 
-	/**
-	 * `delta` positif : on descend. Le scroll natif consomme d'abord ce qu'il reste de page ;
-	 * seul le surplus alimente la jauge. L'élan du scroll se prolonge donc dans le geste,
-	 * sans seuil ni temps mort.
-	 *
-	 * `gain` convertit les pixels de l'entrée en effort (voir TRAVEL), `idle` fixe le délai avant
-	 * que la jauge ne retombe. Le plafond `maxStep` s'applique au delta brut.
-	 *
-	 * Tant que `gate` tient un geste, rien ne compte : c'est le reste du geste précédent.
-	 */
 	function nudge(delta: number, gain = 1, idle?: number) {
 		if (leaving || gauge.committed || gate.held || delta === 0) return
 
@@ -626,11 +535,6 @@ onMounted(() => {
 		run()
 	}
 
-	/**
-	 * Haptique du geste tactile : un cran à chaque seuil franchi, dans les deux sens, et un cran
-	 * plus ferme quand l'aimant prend. Seul le doigt en déclenche : la retombée de la jauge,
-	 * une fois le doigt levé, reste silencieuse.
-	 */
 	function feel(from: number, to: number) {
 		if (detentOf(from) === detentOf(to)) return
 		const h = getHaptics()
@@ -639,7 +543,6 @@ onMounted(() => {
 		else h.tick()
 	}
 
-	// Entrées : écoutées seulement quand le panneau approche, toutes passives.
 	const onWheel = (event: WheelEvent) => {
 		if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
 		const unit =
@@ -655,7 +558,6 @@ onMounted(() => {
 	const onTouchMove = (event: TouchEvent) => {
 		const y = event.touches[0]?.clientY
 		if (y === undefined) return
-		// Si l'écoute démarre en plein geste, le premier point sert de repère.
 		if (touchY !== null) {
 			const before = gauge.goal
 			nudge(touchY - y, touchGain, FEEL.touchIdleDelay)
@@ -679,7 +581,6 @@ onMounted(() => {
 		) {
 			return
 		}
-		// Au clavier, le défilement natif se charge de la page ; on ne compte qu'au bas.
 		if (room() > 0) return
 		gauge.push(FEEL.keyStep, performance.now())
 		run()
@@ -704,7 +605,6 @@ onMounted(() => {
 		window.addEventListener("keydown", onKeydown, { signal: listeners.signal })
 	}
 
-	// Le panneau n'écoute le geste, et ne promeut ses calques, que lorsqu'il approche.
 	const intersectionObserver = new IntersectionObserver(
 		([entry]) => {
 			if (!entry) return
@@ -727,7 +627,6 @@ onMounted(() => {
 	}
 })
 
-// Page conservée par un <KeepAlive> puis réaffichée : on repart d'un état propre.
 onActivated(() => {
 	leaving = false
 	leavingNow.value = false
@@ -738,11 +637,6 @@ onBeforeUnmount(() => teardown?.())
 </script>
 
 <template>
-	<!--
-		Le dernier écran de la page : un panneau à la couleur du texte, le texte à la couleur de la
-		page. Un seul geste, une seule jauge : le titre se remplit de gauche à droite, bord net.
-		Le script n'écrit que transform et opacity, sur les éléments marqués data-part.
-	-->
 	<section
 		ref="rootEl"
 		aria-label="Next"
@@ -764,7 +658,6 @@ onBeforeUnmount(() => teardown?.())
 					<span>{{ pad(next.index) }} / {{ pad(next.total) }}</span>
 				</span>
 
-				<!-- Le titre est la jauge : une seconde copie, en pleine couleur, est révélée de gauche à droite. -->
 				<span
 					class="font-lineal-bold relative block w-fit max-w-[14em] text-[clamp(2.5rem,1.3rem+4.8vw,6.5rem)] leading-none tracking-[-0.03em] text-balance"
 				>
@@ -796,16 +689,10 @@ onBeforeUnmount(() => teardown?.())
 </template>
 
 <style scoped>
-/*
- * Règle de ce fichier : on n'anime que transform et opacity (compositor), jamais un layout
- * ni un paint. Les états initiaux ci-dessous sont ceux du rendu serveur, et du script avant
- * le premier geste.
- */
 .next-panel {
 	--radius: 2rem;
 }
 
-/* Les calques ne sont promus que lorsque le panneau approche de l'écran. */
 [data-near] [data-part="stage"],
 [data-near] .wrap,
 [data-near] .inner,
@@ -813,8 +700,6 @@ onBeforeUnmount(() => teardown?.())
 	will-change: transform;
 }
 
-/* Départ : le contenu s'efface sur la durée exacte que le script attend (--leave-fade),
-   et le lien ne reçoit plus de clic. */
 [data-part="stage"] {
 	transition: opacity var(--leave-fade, 260ms) ease-out;
 }
@@ -827,8 +712,6 @@ onBeforeUnmount(() => teardown?.())
 	pointer-events: none;
 }
 
-/* Coins : le négatif de l'arrondi, à la couleur de la page. Mis à l'échelle de 1 à 0, ils
-   redressent le panneau sans jamais toucher à border-radius. */
 .corner {
 	position: absolute;
 	top: 0;
@@ -858,9 +741,6 @@ onBeforeUnmount(() => teardown?.())
 	);
 }
 
-/* Révélation à bord net : le calque, aussi large que le titre, glisse vers la droite ; son
-   contenu glisse en sens inverse, donc le texte ne bouge pas. État initial : tout est replié
-   hors du titre. */
 .wrap {
 	position: absolute;
 	inset: -0.2em 0;
@@ -873,7 +753,6 @@ onBeforeUnmount(() => teardown?.())
 	transform: translate3d(100%, 0, 0);
 }
 
-/* Invitation : un trait qui s'écoule, le seul mouvement spontané. */
 .cue {
 	display: block;
 	width: 1px;

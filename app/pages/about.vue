@@ -25,6 +25,7 @@
 				},
 			]"
 		/> -->
+		<AboutCta />
 	</div>
 </template>
 

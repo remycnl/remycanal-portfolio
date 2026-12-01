@@ -8,10 +8,8 @@ const { overlay, close } = useOverlay()
 const { gsap } = useGsap()
 const route = useRoute()
 
-/** True when the page is displayed in the overlay sheet, false when it is a regular page. */
 const inSheet = inject(OVERLAY_SHEET_KEY, false)
 
-// Black text: the black pill of the header. White text: its white version, with a light gray border.
 const colors = computed(() =>
 	props.tone === "white"
 		? "border-gray-light bg-white text-black focus-visible:shadow-[0_0_0_2px_var(--color-gray-light),0_0_0_4px_var(--color-black)]"
@@ -20,11 +18,9 @@ const colors = computed(() =>
 
 const parent = computed(() => route.meta.overlay?.parent ?? "/")
 
-// In the sheet, "close" goes back to the page behind; reached directly, to the section of the page.
 const target = computed(() => (inSheet && overlay.background?.fullPath) || parent.value)
 
 function onClick(event: MouseEvent) {
-	// A regular page: the link navigates on its own, page transition included.
 	if (!inSheet) return
 	if (
 		event.button !== 0 ||
@@ -49,7 +45,6 @@ function onKeydown(event: KeyboardEvent) {
 onMounted(() => window.addEventListener("keydown", onKeydown))
 onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown))
 
-// Same press feedback as the links of the header: it sinks, then springs back.
 let pressed = false
 const prefersReducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 
@@ -79,16 +74,6 @@ function onRelease(event: PointerEvent) {
 </script>
 
 <template>
-	<!--
-		The pill of the header: bordered, rounded, 54px tall. It never goes under the header (a centered
-		pill, above the sheet): on its row where there is room (phone, wide screens), under it where
-		the navigation is wide (tablet, laptop).
-
-		What it shows depends on what the device can do:
-		- mouse and keyboard: the word, rolling on hover, and the Esc shortcut
-		- touch, tablet: the word
-		- touch, phone: a cross
-	-->
 	<NuxtLink
 		:to="target"
 		aria-keyshortcuts="Escape"
@@ -106,7 +91,6 @@ function onRelease(event: PointerEvent) {
 		@pointerleave="onRelease"
 		@pointercancel="onRelease"
 	>
-		<!-- Hidden on a phone (the cross says it), but still the name of the link. -->
 		<span
 			v-roll-hover="{ host: 'a' }"
 			class="sr-only sm:not-sr-only [@media(hover:hover)_and_(pointer:fine)]:not-sr-only"
@@ -121,7 +105,6 @@ function onRelease(event: PointerEvent) {
 			Esc
 		</span>
 
-		<!-- The dots of the menu icon in its open state: the corners and the center draw a cross. -->
 		<svg
 			width="24"
 			height="24"

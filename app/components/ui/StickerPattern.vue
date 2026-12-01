@@ -5,7 +5,6 @@
 		class="pointer-events-none absolute inset-0 z-1 overflow-hidden"
 		aria-hidden="true"
 	>
-		<!-- The span is the parallax layer, the img keeps the pop-in transforms. -->
 		<span
 			v-for="cell in lattice.cells"
 			:key="cell.id"
@@ -54,7 +53,6 @@ interface StickerCell {
 	rotate: number
 	left: number
 	top: number
-	/** Normalized distance (0 to 1) from the wave origin at the top center of the container. */
 	wave: number
 }
 
@@ -102,13 +100,9 @@ const POP_SPREAD = 0.7
 const DEPOP_DURATION = 0.28
 const DEPOP_SPREAD = 0.3
 
-/** Max counter-drift of a sticker at depth 1 across the container, as a fraction of the amplitude unit. */
 const PARALLAX_DRIFT = 0.075
-/** Max push away from the pointer at depth 1, as a fraction of the amplitude unit. */
 const PUSH_DISTANCE = 0.14
-/** Max tilt (deg) next to the pointer at depth 1. */
 const PUSH_TILT = 6
-/** Max tilt (deg) at depth 1 following the pointer across the container. */
 const DRIFT_TILT = 1.5
 
 const EMPTY_LATTICE: Lattice = { cells: [], stickerSize: 0 }
@@ -175,7 +169,6 @@ function buildLattice(
 const { useGsapContext } = useGsap()
 const isDesktopPointer = useDesktopPointer()
 
-/** General wait: the app reveal first (loader), then any page transition still running. */
 async function waitForPageReady() {
 	await waitForAppReady()
 	await waitForPageTransition()
@@ -206,14 +199,6 @@ useGsapContext(({ gsap }) => {
 		for (const el of els) el.style.willChange = value
 	}
 
-	/* ---------------------------------- Parallax ---------------------------------- */
-	/*
-	 * Every sticker is a small damped spring chasing a target offset. The target mixes
-	 * a global drift (opposite to the pointer, deeper layers move more) and a soft
-	 * gaussian push away from the pointer. The pointer itself is smoothed, and the whole
-	 * effect eases in and out, so nothing ever snaps. The ticker sleeps once settled.
-	 */
-
 	const pointer = { x: 0, y: 0, active: false }
 	let movers: Mover[] = []
 	let parallaxOn = false
@@ -229,7 +214,6 @@ useGsapContext(({ gsap }) => {
 
 		movers = getLayerEls(root).map((el, index) => {
 			const cell = cells[index]
-			// Deterministic pseudo-random depth in [0.5, 1.31], so neighbours never share a layer.
 			const depth = 0.5 + ((index * 7) % 10) * 0.09
 
 			return {
@@ -283,7 +267,6 @@ useGsapContext(({ gsap }) => {
 		gsap.ticker.remove(tick)
 	}
 
-	/** Wakes the ticker only when the pointer is, or just was, over the pattern. */
 	function maybeWake() {
 		if (awake || !parallaxOn || !movers.length) return
 		const root = rootRef.value
@@ -330,7 +313,6 @@ useGsapContext(({ gsap }) => {
 		wasInside = inside
 
 		const size = lattice.value.stickerSize
-		// Amplitudes grow with the stickers but keep a floor, so small stickers still feel alive.
 		const unit = 60 + size * 0.5
 		const sigma = 60 + size
 		const soft = sigma * 0.25
@@ -423,8 +405,6 @@ useGsapContext(({ gsap }) => {
 	const stopWatchingPointer = watch(isDesktopPointer, syncParallax)
 	syncParallax()
 
-	/* ------------------------------------ Waves ----------------------------------- */
-
 	pop = async () => {
 		if (!rootRef.value) return
 
@@ -432,7 +412,6 @@ useGsapContext(({ gsap }) => {
 
 		if (props.waitForReady) {
 			await waitForPageReady()
-			// A newer pop / depop, or an unmount, took over while waiting.
 			if (run !== session) return
 		}
 
@@ -469,7 +448,6 @@ useGsapContext(({ gsap }) => {
 			typeof props.opacity === "number" ? gsap.utils.clamp(0, 1, props.opacity) : 1
 
 		gsap.set(els, {
-			// Without fade the stickers still start hidden (class) and are shown here, so they grow from nothing.
 			opacity: fade ? 0 : 1,
 			scale: fade ? ENTER_SCALE : 0,
 			y: ENTER_Y,

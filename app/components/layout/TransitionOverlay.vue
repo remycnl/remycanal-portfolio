@@ -51,11 +51,6 @@ const CELL_SIZE: Record<Breakpoint, number> = {
 const COVER_DURATION = 780
 const REVEAL_DURATION = 860
 
-/**
- * Plafond de pixels du canvas de la vague. Illimité = bords parfaitement nets.
- * Si la console montre une latence de présentation élevée (`presentLatency`), essaie
- * `2_500_000` : le GPU a beaucoup moins de pixels à gérer, les bords sont un peu plus doux.
- */
 const MAX_CANVAS_PIXELS = Number.POSITIVE_INFINITY
 
 let engine: ReturnType<typeof createPixelWipeEngine> | null = null
@@ -110,14 +105,11 @@ function summarize(entry: LoafEntry) {
 	return {
 		phase,
 		total: ms(duration),
-		// Temps avant le début du rendu : scripts + attente. Sans script, le thread attendait.
 		beforeRender: renderStart ? ms(renderStart - startTime) : null,
-		// Callbacks requestAnimationFrame (dont le dessin de la vague).
 		raf:
 			renderStart && styleAndLayoutStart ? ms(styleAndLayoutStart - renderStart) : null,
 		styleLayout:
 			styleAndLayoutStart && paintTime ? ms(paintTime - styleAndLayoutStart) : null,
-		// Du paint à l'affichage réel : GPU / compositeur. Sain : < 50 ms.
 		presentLatency:
 			paintTime && presentationTime ? ms(presentationTime - paintTime) : null,
 		scripts: (entry.scripts ?? []).map((script) => {
@@ -131,11 +123,6 @@ function summarize(entry: LoafEntry) {
 	}
 }
 
-/**
- * Journalise les frames longues pendant la transition, sous forme d'une ligne JSON à copier.
- * Tout est aussi accumulé dans `window.__transitionJank` : on peut donc fermer les DevTools
- * (ils faussent les mesures), faire la transition, puis les rouvrir et lire le tableau.
- */
 function watchJank(): () => void {
 	if (!import.meta.dev || typeof PerformanceObserver === "undefined") return () => {}
 
@@ -204,13 +191,9 @@ async function cover(done: () => void) {
 		duration: COVER_DURATION,
 	})
 
-	// On laisse le navigateur PRÉSENTER la dernière frame (écran 100 % couvert) avant que la
-	// page change : sinon le montage de la nouvelle page bloque le thread dans la même tâche
-	// et l'écran reste figé sur une vague incomplète pendant tout le montage.
 	phase = "cover-paint"
 	await waitForPaint()
 
-	// The screen is fully covered: what must change out of sight changes now.
 	phase = "page-swap"
 	covered.value = true
 	done()
@@ -220,12 +203,9 @@ async function reveal(done: () => void) {
 	const colors = activeColors ?? resolveColors()
 	const direction = activeDirection ?? resolveDirection()
 
-	// Écran toujours couvert : la nouvelle page finit de se monter (layout, images visibles
-	// décodées, tâches différées) pour que la vague démarre sur un thread principal calme.
 	phase = "stable-wait"
 	await waitForStablePage()
 
-	// The screen starts to uncover: nothing may change in plain sight from here.
 	covered.value = false
 
 	phase = "reveal"
@@ -236,7 +216,6 @@ async function reveal(done: () => void) {
 		duration: REVEAL_DURATION,
 	})
 
-	// Dernière frame présentée avant de libérer les intros de page (travail lourd).
 	phase = "reveal-paint"
 	await waitForPaint()
 
@@ -254,8 +233,6 @@ onMounted(() => {
 	engine = createPixelWipeEngine({
 		gsap: $gsap,
 		getCanvas: () => canvasRef.value,
-		// Taille réelle de l'overlay (fixed inset-0), pas window.innerWidth/innerHeight :
-		// évite le décalage avec la barre d'URL mobile ou une scrollbar.
 		getSize: () => {
 			const rect = rootRef.value?.getBoundingClientRect()
 			return { width: rect?.width ?? 0, height: rect?.height ?? 0 }

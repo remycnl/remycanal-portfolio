@@ -6,7 +6,6 @@ interface PatternHandle {
 	depop: () => Promise<void>
 }
 
-/** Four or more sources, so that no two neighbouring cells share a sticker. */
 const PATTERN_STICKERS = [
 	"/stickers/character_lime.svg",
 	"/stickers/flower_lime.svg",
@@ -15,11 +14,6 @@ const PATTERN_STICKERS = [
 	"/stickers/computer_lime.svg",
 ] as const
 
-/**
- * Pattern scale per viewport width, first match wins, 1 below the smallest step.
- * Lower is smaller and denser: the lime block grows with the screen, so the scale shrinks
- * with it to keep stickers around the same size everywhere.
- */
 const PATTERN_SCALES = [
 	{ minWidth: 1536, scale: 0.35 },
 	{ minWidth: 1280, scale: 0.45 },
@@ -32,25 +26,11 @@ const STATUS = "Currently seeking a final-year internship."
 const SUBTITLE =
 	"A look back at the experiences that shaped me and the path I'm building."
 
-/**
- * Cat cells. Each hero block is a zone of the cat (useSprite singleton, auto-initialised by
- * useCatZone) and it wanders between them on its own, in all directions.
- *
- * - `host: hero`: the hero is sticky (curtain), so the cat lives *inside* it. It follows the
- *   pin, the CV slides over it, and it pauses while the hero carries `data-covered`.
- * - z-5: above the blocks, under the title (z-10) and the CTA, which stay readable and clickable.
- * - The empty strip only exists from `lg` up (it is `hidden` below), hence its own group.
- *   No `initial` there: the cat always starts on the lime pattern block.
- */
 const CAT_Z_INDEX = 5
 const LG_BREAKPOINT = 1024
 const LIME_CELL = { textColorClass: "text-black" }
 const BLACK_CELL = { textColorClass: "text-white" }
 
-/**
- * Lines specific to each block: the cat mixes them with its generic ones when it arrives, rests or
- * is hovered there. Keep them ASCII (pixel font) and short.
- */
 const PATTERN_LINES = ["So many stickers!", "I'm basically a sticker too."]
 const COPY_LINES = ["The journey so far...", "Psst. The CV button is right here."]
 const PANEL_LINES = ["He is looking for an internship.", "Hire him. I vouch for him."]
@@ -84,7 +64,6 @@ useCatZone({
 	},
 })
 
-// true once the 3D character is visible: the sticker is its poster.
 const { heroReady } = useResumeCharacterState()
 
 let unsubscribeResize: (() => void) | null = null
@@ -98,7 +77,6 @@ function resolvePatternScale() {
 	return PATTERN_SCALES.find((step) => width >= step.minWidth)?.scale ?? 1
 }
 
-/** Replays the pop when the block size or the scale really changed (a pinch-zoom alone won't). */
 async function onViewportResize() {
 	const host = patternHostRef.value
 	if (!host) return
@@ -123,7 +101,6 @@ onMounted(async () => {
 	patternScale.value = resolvePatternScale()
 	await nextTick()
 
-	// The lime block height depends on the title, so wait for the fonts before measuring.
 	await Promise.race([document.fonts?.ready, wait(1000)])
 	if (!host.isConnected) return
 
@@ -160,7 +137,6 @@ onBeforeUnmount(() => {
 			</div>
 
 			<div ref="copy" class="p-edge relative">
-				<!-- -mt pulls the first line up so the lime / lime-dark edge runs through it -->
 				<h1
 					v-text-reveal="{ singlePhrase: true, immediate: true }"
 					:id="titleId"
@@ -177,11 +153,6 @@ onBeforeUnmount(() => {
 					{{ SUBTITLE }}
 				</p>
 
-				<!--
-					Desktop: anchored bottom-right of the column, the bubble spills onto the black panel.
-					Below lg: right-aligned, in the smaller button format.
-					z-10 / lg:z-20: the CTA stays above the cat (z-5) and clickable.
-				-->
 				<div
 					class="lg:p-edge relative z-10 mt-6 flex justify-end lg:absolute lg:right-0 lg:bottom-0 lg:z-20 lg:mt-0 lg:translate-x-[11vw]"
 				>
@@ -228,11 +199,6 @@ onBeforeUnmount(() => {
 				<div
 					class="p-edge relative flex flex-1 flex-col items-stretch justify-between gap-6"
 				>
-					<!--
-						Status: top-left of the black block at every size. `text-fit` trims the text to its
-						cap height, so the pinging dot (pushed down by half of the cap height minus its own
-						size) sits exactly on the middle of the first line.
-					-->
 					<div
 						class="font-lineal-regular flex max-w-[20ch] items-start gap-3 self-start text-[clamp(0.875rem,2vw,1.125rem)] lg:max-w-[30ch] lg:text-[clamp(0.875rem,1.15vw,1.35rem)]"
 					>
@@ -249,14 +215,6 @@ onBeforeUnmount(() => {
 						<p v-text-reveal="{ immediate: true }" class="text-fit">{{ STATUS }}</p>
 					</div>
 
-					<!--
-						Slot of the 3D character: same box as the former <img>. The sticker stays as the
-						poster until the WebGL scene is visible, and as the fallback if WebGL is
-						unavailable. The whole section is sticky (curtain): the CV slides over it and
-						covers the character. The character is <ResumeHeroCharacter>, rendered client-side
-						only (not a .client.vue file, see its header) and which only needs this slot as its
-						parent.
-					-->
 					<div
 						data-character-slot="hero"
 						class="relative block self-end"
@@ -283,7 +241,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style>
-/* Hero fully covered by the CV: freeze its CSS animations (ping, etc.). */
 [data-character-section="hero"][data-covered] *,
 [data-character-section="hero"][data-covered] *::before,
 [data-character-section="hero"][data-covered] *::after {

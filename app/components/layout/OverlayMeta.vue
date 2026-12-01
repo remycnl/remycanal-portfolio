@@ -17,7 +17,6 @@ withDefaults(
 </script>
 
 <template>
-	<!-- One band: every piece of information sits on the same line when it fits. -->
 	<dl
 		v-if="items.length || tags.length"
 		class="gap-x-edge flex flex-wrap gap-y-8 border-t border-current/20 pt-6"

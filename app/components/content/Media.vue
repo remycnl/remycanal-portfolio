@@ -30,7 +30,6 @@ const props = withDefaults(defineProps<Props>(), {
 	reveal: true,
 })
 
-// Only the app base URL is applied to assets that are served as-is.
 const baseURL = useRuntimeConfig().app.baseURL
 
 function resolve(path?: string) {
@@ -55,18 +54,12 @@ const boxRatio = computed(() => {
 	return isVideo.value ? "16 / 9" : undefined
 })
 
-// With a ratio the box has a definite size and the media fills it; without one, the image
-// takes its natural height. The media overshoots the box by 1px on every side (the box clips it):
-// a box with a fractional height and a media snapped to the pixel would otherwise leave a hairline
-// of the background along the bottom edge.
 const fit = computed(() =>
 	boxRatio.value
 		? "absolute -inset-px size-[calc(100%+2px)] max-w-none object-cover"
 		: "block h-auto w-full"
 )
 
-// A video without controls plays only while visible, muted and looping,
-// and never moves for people who asked for reduced motion.
 const videoEl = useTemplateRef<HTMLVideoElement>("videoEl")
 const windowEl = useTemplateRef<HTMLElement>("windowEl")
 const reducedMotion = ref(false)
@@ -103,7 +96,6 @@ onBeforeUnmount(() => observer?.disconnect())
 			class="relative block overflow-hidden rounded-xs bg-current/8 [&:fullscreen]:rounded-none [&:fullscreen]:bg-black [&:fullscreen_video]:object-contain"
 			:style="{ aspectRatio: boxRatio }"
 		>
-			<!-- Layer of the reveal: it carries the inverse transformation (see v-image-reveal), so the controls are unveiled with the media. -->
 			<span :class="['relative block', boxRatio ? 'size-full' : '']">
 				<video
 					v-if="isVideo"

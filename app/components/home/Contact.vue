@@ -30,11 +30,6 @@ withDefaults(
 
 const DESKTOP_QUERY = "(min-width: 1024px)"
 
-/**
- * Pattern scale per viewport width, first match wins, 1 below the smallest step.
- * Lower is smaller and denser. The card is full width below lg and half width from lg,
- * so the steps follow the card size to keep stickers around the same size everywhere.
- */
 const PATTERN_SCALES = [
 	{ minWidth: 1536, scale: 0.5 },
 	{ minWidth: 1280, scale: 0.6 },
@@ -42,11 +37,6 @@ const PATTERN_SCALES = [
 	{ minWidth: 768, scale: 0.5 },
 ] as const
 
-/**
- * Colors by context, the only place to change them.
- * - page: from lg, the text and the button sit on the page background.
- * - card: below lg, the text and the button sit on the violet card.
- */
 const REVEAL_THEME = { page: "violet", card: "black" } as const
 const BUTTON_COLORS = {
 	page: { pill: "violet", bubble: "violet", text: "white", icon: "white" },
@@ -59,7 +49,6 @@ const cardRef = useTemplateRef<HTMLElement>("card")
 const patternRef = useTemplateRef<PatternHandle>("pattern")
 const patternScale = ref(1)
 
-// Read synchronously on the client: the reveal directive runs before `onMounted`.
 const isDesktop = ref(import.meta.client ? matchesDesktop() : false)
 const revealTheme = computed(() =>
 	isDesktop.value ? REVEAL_THEME.page : REVEAL_THEME.card
@@ -78,10 +67,6 @@ function resolvePatternScale() {
 	return PATTERN_SCALES.find((step) => width >= step.minWidth)?.scale ?? 1
 }
 
-/**
- * On a real width change: updates the breakpoint, then replays the pop if the card size
- * or the pattern scale really changed (a pinch-zoom alone won't).
- */
 async function onViewportResize() {
 	isDesktop.value = matchesDesktop()
 
@@ -98,7 +83,6 @@ async function onViewportResize() {
 	lastHeight = height
 	patternScale.value = scale
 
-	// Before the first reveal there is nothing to rebuild: the pop will use the new scale.
 	if (!started) return
 	await nextTick()
 	void patternRef.value?.pop()
@@ -110,13 +94,11 @@ onMounted(() => {
 
 	patternScale.value = resolvePatternScale()
 
-	// The pattern pops the first time the card is seen.
 	observer = new IntersectionObserver(
 		async ([entry]) => {
 			if (!entry?.isIntersecting) return
 			observer?.disconnect()
 
-			// The card height depends on the title on mobile, so wait for the fonts before measuring.
 			await Promise.race([document.fonts?.ready, wait(1000)])
 			if (!card.isConnected) return
 
@@ -141,18 +123,12 @@ onBeforeUnmount(() => {
 
 <template>
 	<section class="section-p-x pb-edge -mt-70 md:-mt-120 lg:-mt-80 2xl:-mt-100">
-		<!--
-			< lg : a single violet card, white text, pattern behind, button in the card.
-			≥ lg : text and button on the left, square violet card with the pattern on the right.
-		-->
 		<div
 			class="bg-violet p-edge relative isolate flex min-h-100 flex-col overflow-hidden rounded-lg text-white lg:grid lg:min-h-0 lg:grid-cols-2 lg:items-center lg:gap-12 lg:overflow-visible lg:rounded-none lg:bg-transparent lg:p-0 lg:text-black xl:gap-20"
 		>
-			<!-- Text -->
 			<div
 				class="relative z-10 flex flex-col gap-5 lg:col-start-1 lg:row-start-1 lg:gap-8"
 			>
-				<!-- The key replays the reveal with the right theme if the breakpoint is crossed. -->
 				<h2
 					:key="revealTheme"
 					v-text-reveal="{ theme: revealTheme }"
@@ -166,7 +142,6 @@ onBeforeUnmount(() => {
 					{{ text }}
 				</p>
 
-				<!-- From lg: under the text, on the page -->
 				<div class="hidden self-start lg:block">
 					<UiAnimatedButton
 						v-bind="BUTTON_COLORS.page"
@@ -177,7 +152,6 @@ onBeforeUnmount(() => {
 				</div>
 			</div>
 
-			<!-- Visual: fills the block below lg, becomes the right-hand card from lg -->
 			<div
 				ref="card"
 				class="lg:bg-violet absolute inset-0 z-0 overflow-hidden lg:relative lg:inset-auto lg:col-start-2 lg:row-start-1 lg:aspect-square lg:rounded-lg"
@@ -189,7 +163,6 @@ onBeforeUnmount(() => {
 					:scale="patternScale"
 				/>
 
-				<!-- Below lg: bottom-right of the card -->
 				<div class="absolute right-5 bottom-5 z-10 sm:right-8 sm:bottom-8 lg:hidden">
 					<UiAnimatedButton
 						v-bind="BUTTON_COLORS.card"

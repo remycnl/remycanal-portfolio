@@ -37,11 +37,9 @@ function burst(x: number, y: number) {
 	cursor = (cursor + 1) % POOL_SIZE
 	if (!slot) return
 
-	// A slot still playing is recycled: its old animations stop, its bars go back to rest.
 	for (const animation of slot.animations) animation.cancel()
 	slot.animations.length = 0
 
-	// The colour is the theme at the moment of the click: it does not change while it plays.
 	slot.root.dataset.theme = siteTheme.value
 	slot.root.style.transform = `translate3d(${x}px, ${y}px, 0)`
 
@@ -51,7 +49,6 @@ function burst(x: number, y: number) {
 
 		const rotate = `rotate(${angle}deg)`
 
-		// The inner end flies faster than the outer tip: the bar shortens as it leaves.
 		slot.animations.push(
 			bar.animate(
 				[
@@ -72,7 +69,6 @@ function burst(x: number, y: number) {
 }
 
 function onPointerDown(event: PointerEvent) {
-	// Mouse and pen, main button: a finger on a hybrid laptop does not count.
 	if (!event.isPrimary || event.pointerType === "touch" || event.button !== 0) return
 
 	if (reducedMotion?.matches || !isRevealed.value || transitionActive.value) return
@@ -104,8 +100,6 @@ function disable() {
 	slots = []
 }
 
-// Desktop only: the pool is rendered and listened to only while the device is a desktop pointer.
-// After the render, so that the slots exist when they are read.
 watch(isDesktopPointer, (isDesktop) => (isDesktop ? enable() : disable()), {
 	flush: "post",
 })
@@ -114,7 +108,6 @@ onBeforeUnmount(disable)
 </script>
 
 <template>
-	<!-- Outside of the app root, below the page transition: it plays above everything else. -->
 	<Teleport to="#teleports">
 		<div v-if="isDesktopPointer" class="click-fx" aria-hidden="true">
 			<div v-for="slot in POOL_SIZE" :key="slot" ref="slotRefs" class="click-fx__slot">
@@ -134,7 +127,6 @@ onBeforeUnmount(disable)
 	contain: layout paint style;
 }
 
-/* Moved to the click with a transform. Its `data-theme` gives the variable below its colour. */
 .click-fx__slot {
 	position: absolute;
 	top: 0;
@@ -143,10 +135,6 @@ onBeforeUnmount(disable)
 	height: 0;
 }
 
-/*
- * A bar stands on the click point, its inner end at the origin, and turns around it. At rest it
- * is invisible: it only exists while its animation runs.
- */
 .click-fx__bar {
 	position: absolute;
 	top: 0;

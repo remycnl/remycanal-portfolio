@@ -1,9 +1,4 @@
 <script setup lang="ts">
-/**
- * Color name from the Tailwind theme (`violet` reads `--color-violet`), so only the name is
- * passed. Any raw CSS color (`#fff`, `rgb(...)`, `oklch(...)`, `var(...)`) is used as is.
- * The `(string & {})` keeps the autocomplete on the known names while accepting any theme color.
- */
 type ButtonColor =
 	"black" | "black-light" | "white" | "gray-light" | "lime" | "violet" | (string & {})
 

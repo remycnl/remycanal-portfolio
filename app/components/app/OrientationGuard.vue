@@ -2,16 +2,14 @@
 const isLandscapePhone = ref(false)
 
 function check() {
-	// screen.* décrit l'appareil, pas le viewport : le clavier virtuel ne le change pas
 	const type = screen.orientation?.type
-	const legacy = (window as Window & { orientation?: number }).orientation // iOS < 16.4
+	const legacy = (window as Window & { orientation?: number }).orientation
 
 	let landscape: boolean
 	if (type) landscape = type.startsWith("landscape")
 	else if (typeof legacy === "number") landscape = Math.abs(legacy) === 90
 	else landscape = screen.width > screen.height
 
-	// Téléphone uniquement (pas tablette ni desktop), indépendant du viewport
 	const isPhone =
 		Math.min(screen.width, screen.height) <= 600 &&
 		window.matchMedia("(pointer: coarse)").matches
@@ -75,7 +73,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* inchangé */
 .orientation-guard-phone {
 	animation: orientation-guard-rotate 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }

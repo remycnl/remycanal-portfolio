@@ -1,6 +1,5 @@
 export interface CardCell<T> {
 	item: T
-	/** Grid classes of the card. */
 	class: string
 }
 
@@ -64,7 +63,6 @@ function spanOf(slot: string): number {
 	return Number(/col-span-(\d+)$/.exec(slot)?.[1] ?? 0)
 }
 
-/** Close formats (16/9 and 3/2, for instance) count as the same one, so they keep the editorial order. */
 function bucketRatio(ratio: number | undefined): number {
 	const safe = ratio && Number.isFinite(ratio) && ratio > 0 ? ratio : DEFAULT_RATIO
 	return Math.round(Math.min(Math.max(safe, MIN_RATIO), MAX_RATIO) * 3) / 3
@@ -82,10 +80,6 @@ function permutations(size: number): number[][] {
 	return result
 }
 
-/**
- * Places the slots of a row on its items so that the biggest spans go to the widest formats. The
- * original order is kept unless another one is strictly better, so equal formats keep the rhythm.
- */
 function arrangeRow(slots: readonly string[], ratios: readonly number[]): string[] {
 	const available = slots.slice(0, ratios.length)
 	if (available.length < 2) return [...available]

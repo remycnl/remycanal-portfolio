@@ -14,7 +14,6 @@ function relativeLuminance(hex: string) {
 	return 0.2126 * linear[0]! + 0.7152 * linear[1]! + 0.0722 * linear[2]!
 }
 
-/** Chooses the higher-contrast text color for a project's tone background. */
 export function workToneText(tone: string): "black" | "white" {
 	const luminance = relativeLuminance(tone)
 	const blackContrast = (luminance + 0.05) / 0.05

@@ -5,12 +5,8 @@ const MASCOT = "/stickers/characterFull_lime.svg"
 
 const { heroReady, cvReady } = useResumeCharacterState()
 
-// La bande du personnage n'existe qu'à partir de `lg` : on n'y monte la scène 3D que sur un
-// pointeur desktop (jamais de WebGL caché ou inutile sur mobile / tactile, le sticker reste le repli).
 const isDesktopPointer = useDesktopPointer()
 
-// La scène 3D du CV n'est montée qu'une fois celle du hero prête, puis à l'idle : jamais deux
-// initialisations WebGL en même temps au chargement, et le sticker reste le repli si WebGL échoue.
 const mountCharacter = ref(false)
 
 let cancelIdle: (() => void) | null = null
@@ -53,15 +49,12 @@ onBeforeUnmount(() => {
 	cancelIdle = null
 })
 
-// Mois courant, partagé SSR → client : il sert aux durées des postes en cours. Remis à jour au
-// montage pour qu'une page générée statiquement ne reste pas figée sur le mois du build.
 const today = useState("resume-today", () => currentMonth())
 
 onMounted(() => {
 	today.value = currentMonth()
 })
 
-// À garder en dernier : tout ce qui précède s'exécute avant l'attente de la requête.
 const { data } = await useAsyncData("resume-cv", () => queryCollection("resume").first())
 
 if (!data.value) {
@@ -72,9 +65,6 @@ if (!data.value) {
 	})
 }
 
-// Nuxt Content type les champs à `.default()` comme optionnels, et TypeScript perd le narrowing
-// d'un `v-if` à l'intérieur des slots. On normalise donc une fois ici : le template reçoit des
-// valeurs toujours définies, et les périodes arrivent déjà formatées.
 const resume = computed(() => {
 	const cv = data.value
 
@@ -103,26 +93,6 @@ const resume = computed(() => {
 		data-character-section="cv"
 		class="relative isolate z-10 grid min-h-screen w-full grid-cols-[minmax(0,1fr)] [--cv-frame:3rem] [--cv-gap:0.75rem] sm:[--cv-frame:3.5rem] sm:[--cv-gap:1.5rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]"
 	>
-		<!--
-			Pas de commentaire avant la racine <div> : Vue en ferait un fragment en dev (NUXT_E4004).
-			Racine positionnée, avec un z-index au-dessus du hero sticky : le CV glisse par-dessus lui
-			(rideau) et l'opacité des fonds (cellules blanches + grises) le masque entièrement.
-
-			Desktop (lg) : une rangée de grille par section ; chaque cellule blanche et chaque cellule gris
-			clair porte `section-p-xy`, donc le titre sticky et la première ligne du contenu démarrent à la
-			même hauteur. Mobile : une seule colonne, chaque section est un bloc gris (voir <ResumeCvSection>).
-			--cv-frame / --cv-gap : taille des cadres de logos et écart logo → texte, lus par les sous-composants.
-		-->
-
-		<!--
-			Bande du personnage, desktop uniquement : sortie du flux (`absolute`) pour que les cellules
-			portent les fonds, mais même rôle qu'avant. `flow-root` : la marge négative du slot ne remonte
-			pas à la bande. `overflow-clip` : la bande clippe le slot tant qu'il dépasse au-dessus d'elle,
-			sans devenir un conteneur de défilement (le sticky reste intact). Peinte au-dessus des cellules,
-			elle laisse passer les clics (`pointer-events-none`) ; le slot les reprend (`pointer-events-auto`).
-			Slot : même boîte que celui du hero, sticky sur la même ligne. --cv-pin-top et --cv-above sont
-			calés par <ResumeCvCharacter>. L'opacité globale se règle avec --cv-character-opacity (0.5).
-		-->
 		<div
 			class="pointer-events-none absolute inset-y-0 left-0 hidden w-1/4 overflow-clip lg:flow-root"
 		>
@@ -153,7 +123,6 @@ const resume = computed(() => {
 					<span>{{ resume.headline }}</span>
 				</p>
 
-				<!-- Le lien est inline-grid une fois la directive posée : aucune classe `display` ici, elle se battrait avec. -->
 				<p class="mt-1 text-base sm:text-xl">
 					<a
 						v-roll-hover
@@ -268,7 +237,6 @@ const resume = computed(() => {
 			<p class="text-gray-dark/60 text-sm italic sm:text-xl">{{ resume.languages }}</p>
 		</ResumeCvSection>
 
-		<!-- Sans titre : la cellule blanche reste vide, la bande continue jusqu'en bas. -->
 		<ResumeCvSection>
 			<UiAnimatedButton
 				label="Have a spot for me on your team?"

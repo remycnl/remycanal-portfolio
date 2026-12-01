@@ -2,26 +2,6 @@
 import { computeHeroLayout, findStickyBlocker } from "@/utils/character/layout"
 import { readResizeKey, readSmallViewportHeight } from "@/utils/character/viewport"
 
-/**
- * Personnage du hero. À rendre dans `<ClientOnly>`, DANS le slot du hero
- * (`data-character-slot="hero"`, dans la section `data-character-section="hero"`, suivie du CV).
- *
- * ⚠️ Pas de suffixe `.client.vue` : pour ces composants Nuxt exécute le `setup` (donc les
- * `onMounted`) au premier montage, avant que le template réel soit rendu, et les template refs
- * y sont encore nulles. `<ClientOnly>` monte au contraire le composant normalement.
- *
- * Le hero entier est `position: sticky` (rideau) : son contenu, personnage compris, ne bouge
- * plus et c'est le CV, positionné plus haut dans la pile, qui glisse par-dessus et le masque.
- * Aucun JS pendant le scroll : on ne cale qu'une variable CSS (`--hero-pin-top`, utile
- * seulement si le hero est plus haut que l'écran) et on arme deux pauses :
- *  - la boucle de rendu, quand le CV a entièrement recouvert le personnage ;
- *  - les animations CSS du hero (`data-covered`), quand le CV a entièrement recouvert le hero.
- *
- * Contrainte CSS : aucun ancêtre du hero ne doit avoir un `overflow` autre que visible/clip
- * (sinon sticky n'a plus d'effet ; un warning en dev désigne l'élément fautif).
- */
-
-// Valeur « jamais atteinte » tant que le CV n'est pas mesuré.
 const NEVER = 1e9
 
 const rootRef = useTemplateRef<HTMLDivElement>("root")
@@ -63,7 +43,6 @@ function measure() {
 
 	section = hero
 
-	// Le CV suit directement le hero : son haut ne dépend pas du décalage sticky du hero.
 	const cv = hero.nextElementSibling
 	const viewportHeight = readSmallViewportHeight()
 
@@ -119,7 +98,6 @@ onMounted(() => {
 	})
 
 	unsubscribeResize = useViewportResize(() => {
-		// Changement purement vertical (barre d'URL mobile) : rien n'a bougé.
 		if (readResizeKey() === resizeKey) {
 			return
 		}

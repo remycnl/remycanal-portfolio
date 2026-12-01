@@ -1,6 +1,4 @@
 <template>
-	<!-- Hauteur = écran moins la loop, qui est juste au-dessus dans le layout :
-	     en bas de page, loop + footer font exactement 100svh. -->
 	<div
 		ref="wrapRef"
 		class="relative z-50 h-[calc(100svh-var(--loop-height))] w-full"
@@ -15,7 +13,6 @@
 <script setup lang="ts">
 const wrapRef = useTemplateRef<HTMLElement>("wrapRef")
 
-// Read-only here: the theme is kept in step with the page by `useSiteThemeSync()` in app.vue.
 const siteTheme = useSiteTheme()
 
 const wrapClipPath = "polygon(0% 0, 100% 0%, 100% 100%, 0 100%)"

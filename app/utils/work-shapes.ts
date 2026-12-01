@@ -1,10 +1,3 @@
-/**
- * Géométrie de la grille « Work » : chaque rangée est séparée de la suivante par une
- * diagonale légère, et chaque carte est découpée selon ces diagonales (`clip-path`).
- *
- * Fonctions pures, sans accès au DOM : facile à tester et à réutiliser.
- */
-
 export interface WorkPoint {
 	x: number
 	y: number
@@ -54,7 +47,6 @@ function direction(from: WorkPoint, to: WorkPoint): WorkPoint {
 	return { x: dx / length, y: dy / length }
 }
 
-/** Polygone aux coins arrondis, au format `path()` de `clip-path`. */
 function roundedPath(points: readonly WorkPoint[], radius: number): string {
 	const count = points.length
 	let path = ""
@@ -87,7 +79,6 @@ function roundedPath(points: readonly WorkPoint[], radius: number): string {
 	return `${path}Z`
 }
 
-/** Regroupe les cellules (dans l'ordre du DOM) par rangée visuelle. */
 function groupRows(cells: readonly WorkCell[]): WorkCell[][] {
 	const rows: WorkCell[][] = []
 
@@ -121,8 +112,6 @@ export function computeWorkShapes(
 
 	const slope = (i: number) => (i <= 0 || i > last ? 0 : SLOPES[(i - 1) % SLOPES.length]!)
 
-	// Les diagonales conservent l'écart (gap) de la grille entre deux rangées :
-	// le haut de la rangée k et le bas de la rangée k-1 partagent la même pente.
 	const topEdge = (k: number, x: number) => tops[k]! + slope(k) * (x - centerX)
 	const bottomEdge = (k: number, x: number) => bottoms[k]! + slope(k + 1) * (x - centerX)
 

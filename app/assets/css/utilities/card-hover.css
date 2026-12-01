@@ -1,12 +1,3 @@
-/*
- * Cartes projet : états (repos, survol, focus, pressé) et animations.
- *
- * Tout l'état passe par des variables CSS posées sur `.card-link`. Les enfants
- * (`.card-media`, `.card-follow`, `.card-frame`, `.work-card-image`) ne font que les lire.
- * Les valeurs `cqw` sont résolues chez l'élément qui consomme la variable, donc par
- * rapport à `.card-link` (qui est un container).
- */
-
 .card-link {
 	/* Tokens */
 	--card-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -25,7 +16,6 @@
 	--card-delay: 0ms;
 }
 
-/* Ressort avec léger dépassement, si le navigateur sait faire `linear()`. */
 @supports (transition-timing-function: linear(0, 1)) {
 	.card-link {
 		--card-spring: linear(
@@ -74,10 +64,6 @@
 /* Consommateurs                                                               */
 /* -------------------------------------------------------------------------- */
 
-/*
- * `tan(atan2(a, b))` vaut a / b : astuce pour diviser deux longueurs et obtenir un
- * facteur sans unité. Le média rétrécit de `--card-gap` de chaque côté.
- */
 .card-media {
 	scale: calc(1 - tan(atan2(var(--card-gap) * 2, 100cqw)))
 		calc(1 - tan(atan2(var(--card-gap) * 2, 100cqw / var(--card-ratio, 1.7778))));
@@ -99,7 +85,6 @@
 /* États                                                                       */
 /* -------------------------------------------------------------------------- */
 
-/* Survol : uniquement avec une vraie souris, jamais sur tactile (hover « collant »). */
 @media (hover: hover) and (pointer: fine) {
 	.card-link:hover {
 		--card-gap: var(--card-gap-hover);
@@ -116,7 +101,6 @@
 	--card-frame-duration: 250ms;
 }
 
-/* Pressé à la souris. */
 @media (hover: hover) and (pointer: fine) {
 	.card-link:active {
 		--card-gap: var(--card-gap-press);
@@ -128,7 +112,6 @@
 	}
 }
 
-/* Pressé au tactile (`data-pressed`, posé par le plugin `card-press`), ou navigation en cours. */
 .card-link[data-pressed],
 .card-link[aria-busy="true"] {
 	--card-gap: var(--card-gap-press);
@@ -143,14 +126,6 @@
 /* Tactile                                                                     */
 /* -------------------------------------------------------------------------- */
 
-/*
- * Doux et sans rebond. Même courbe à l'entrée et à la sortie (départ progressif, arrivée
- * longue) : l'inversion à la fin d'un tap repart de là où le mouvement s'était arrêté, sans
- * à-coup, et un début de scroll ne produit pas de flash. Le délai avant l'état pressé, le
- * maintien minimum après un tap et l'annulation au scroll sont gérés par le plugin
- * `card-press`.
- * Doit rester le complément exact de la media query du survol ci-dessus.
- */
 @media (hover: none), (pointer: coarse) {
 	.card-link {
 		--card-ease: cubic-bezier(0.33, 0, 0.2, 1);

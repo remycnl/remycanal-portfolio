@@ -3,19 +3,12 @@ import type { ScrollTriggerInstance } from "@/composables/useGsap"
 const FAST_SCROLL = 900
 const FAST_LEAD = 140
 
-/** Distance (px) above the bottom of the viewport at which an element starts revealing. */
 function getStartOffset(): number {
 	const { innerWidth: w, innerHeight: h } = window
 	const ratio = w < 640 ? 0.12 : w < 1024 ? 0.16 : 0.2
 	return Math.round(Math.min(Math.max(h * ratio, 100), 320))
 }
 
-/**
- * Calls `onReveal` once, when `el` enters the viewport (or has been scrolled past).
- * A second, earlier trigger anticipates the reveal when the scroll is fast.
- * As soon as one of them fires, both are killed.
- * Returns a function that kills both triggers.
- */
 export function createRevealTrigger(
 	ScrollTrigger: ScrollTriggerInstance,
 	el: HTMLElement,
@@ -60,7 +53,6 @@ export function createRevealTrigger(
 		)
 	}
 
-	// A trigger can fire synchronously while being created (element already scrolled past).
 	if (done) kill()
 
 	return kill

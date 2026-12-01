@@ -8,9 +8,7 @@ interface Props {
 
 const props = defineProps<Props>()
 
-/** Seconds skipped by the arrow keys. */
 const SEEK_STEP = 5
-/** Time without interaction before the controls fade out while the video plays, in ms. */
 const IDLE_DELAY = 2400
 
 const button =
@@ -21,10 +19,8 @@ const stacked =
 const paused = ref(true)
 const muted = ref(true)
 const duration = ref(0)
-/** Whole seconds elapsed: the text only changes once a second, the playhead is painted separately. */
 const second = ref(0)
 const scrubbing = ref(false)
-/** A video that was playing when the scrub started: it plays again on release. */
 const resuming = ref(false)
 const active = ref(false)
 const keyboardFocus = ref(false)
@@ -32,7 +28,6 @@ const fullscreen = ref(false)
 
 const track = useTemplateRef<HTMLElement>("track")
 
-/** What the person sees: a video paused only to be scrubbed still reads as playing. */
 const showPaused = computed(() => paused.value && !resuming.value)
 const visible = computed(
 	() => showPaused.value || active.value || scrubbing.value || keyboardFocus.value
@@ -44,10 +39,6 @@ function format(seconds: number) {
 }
 
 const label = computed(() => `${format(second.value)} / ${format(duration.value)}`)
-
-// ── Playhead ────────────────────────────────────────────────
-// The playhead and the buffer are CSS variables written straight to the DOM: no re-render per
-// frame, and the bars only use `scale` / `translate`, which never trigger a layout.
 
 function paint() {
 	const el = props.video
@@ -66,7 +57,6 @@ function paintBuffered() {
 
 	const total = Number.isFinite(el.duration) ? el.duration : 0
 	let end = 0
-	// The buffered range that holds the playhead.
 	for (let index = 0; index < el.buffered.length; index++) {
 		if (
 			el.buffered.start(index) <= el.currentTime &&
@@ -91,7 +81,6 @@ function stopLoop() {
 	frame = 0
 }
 
-// The playhead only needs to move on screen while the video plays and the controls are visible.
 watch(
 	() => !paused.value && visible.value,
 	(running) => {
@@ -100,8 +89,6 @@ watch(
 		if (running) frame = requestAnimationFrame(loop)
 	}
 )
-
-// ── Video state ─────────────────────────────────────────────
 
 function syncDuration(el: HTMLVideoElement) {
 	duration.value = Number.isFinite(el.duration) ? el.duration : 0
@@ -149,8 +136,6 @@ watch(
 	{ immediate: true }
 )
 
-// ── Actions ─────────────────────────────────────────────────
-
 function togglePlay() {
 	const el = props.video
 	if (!el) return
@@ -179,7 +164,6 @@ async function toggleFullscreen() {
 	try {
 		if (document.fullscreenElement) await document.exitFullscreen()
 		else if (target.requestFullscreen) await target.requestFullscreen()
-		// iPhone only goes fullscreen through the video itself, and loses the custom controls.
 		else
 			(
 				props.video as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null
@@ -194,8 +178,6 @@ function syncFullscreen() {
 		Boolean(props.container) && document.fullscreenElement === props.container
 }
 
-// ── Idle ────────────────────────────────────────────────────
-
 let idleTimer: ReturnType<typeof setTimeout> | undefined
 
 function wake(delay = IDLE_DELAY) {
@@ -205,12 +187,10 @@ function wake(delay = IDLE_DELAY) {
 }
 
 function onLeave(event: PointerEvent) {
-	// A finger leaving the screen is not a mouse leaving the player: only the mouse hides at once.
 	if (event.pointerType === "mouse") wake(500)
 }
 
 function onSurfaceClick() {
-	// On a playing video, the first tap only brings the controls back, like on a phone.
 	if (visible.value) togglePlay()
 	wake()
 }
@@ -221,7 +201,6 @@ function onFocusIn(event: FocusEvent) {
 
 function onKeydown(event: KeyboardEvent) {
 	wake()
-	// Buttons and the slider keep their own keys: shortcuts only apply to the player itself.
 	if (event.target !== event.currentTarget) return
 
 	const actions: Record<string, () => void> = {
@@ -238,8 +217,6 @@ function onKeydown(event: KeyboardEvent) {
 	event.preventDefault()
 	action()
 }
-
-// ── Scrubbing ───────────────────────────────────────────────
 
 function ratioAt(event: PointerEvent) {
 	const rect = track.value?.getBoundingClientRect()
@@ -326,7 +303,6 @@ onBeforeUnmount(() => {
 		@focusin="onFocusIn"
 		@focusout="keyboardFocus = false"
 	>
-		<!-- Play indicator: decorative, the click goes through to the surface. -->
 		<span
 			aria-hidden="true"
 			:class="[

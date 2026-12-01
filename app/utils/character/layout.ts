@@ -1,12 +1,3 @@
-/**
- * Géométrie du « rideau » entre le hero (épinglé) et le CV (qui glisse par-dessus).
- *
- * Le mouvement lui-même est du `position: sticky` pur. Ces fonctions ne servent qu'à calculer,
- * au chargement et au resize, les quelques valeurs CSS qui calent les deux personnages sur la
- * même ligne : celui du hero est recouvert par le bord haut du CV, celui du CV est révélé par
- * ce même bord.
- */
-
 export interface HeroLayoutInput {
 	/** Haut du slot du personnage, relatif au haut de la section hero (px). */
 	slotOffset: number
@@ -96,10 +87,6 @@ export function computeCvRange(input: CvRangeInput): CvRange {
 	}
 }
 
-/**
- * `position: sticky` ne fonctionne pas si un ancêtre a un `overflow` autre que visible/clip :
- * il devient le conteneur de défilement. Renvoie ce premier ancêtre bloquant, s'il existe.
- */
 export function findStickyBlocker(element: Element): HTMLElement | null {
 	for (let node = element.parentElement; node; node = node.parentElement) {
 		if (node === document.documentElement) {

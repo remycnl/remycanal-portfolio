@@ -16,7 +16,6 @@ definePageMeta({
 	loaderTheme: "light",
 })
 
-/** Nuxt Content can hand numbers back as strings on the client. */
 function toDimension(value: unknown): number | undefined {
 	const number = Number(value)
 	return Number.isFinite(number) && number > 0 ? number : undefined

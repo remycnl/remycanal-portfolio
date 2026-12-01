@@ -1,7 +1,3 @@
-/**
- * Réglages de mouvement de l'overlay, au même endroit.
- * La durée, la courbe et l'angle de l'apparition des images se règlent dans assets/css/image-reveal.css.
- */
 export const OVERLAY_MOTION = {
 	/** Passage au contenu suivant (LayoutOverlayNext). */
 	next: {

@@ -9,15 +9,12 @@ const {
 	documents = [],
 } = defineProps<{
 	logo?: string
-	/** Couleur de fond (hex) du cadre du logo ; la bordure s'en déduit. */
 	background?: string
-	/** Description, images et documents alimentent le panneau : le « + » n'existe que s'il y en a au moins un. */
 	description?: string
 	images?: ResumeImage[]
 	documents?: ResumeDocument[]
 }>()
 
-// Images et documents partagent le même aperçu : <ResumeCvPreview> déduit le type de l'extension.
 const previews = computed(() => [
 	...images.map(({ src, alt }) => ({ src, label: alt })),
 	...documents.map(({ href, label }) => ({ src: href, label })),
@@ -28,7 +25,6 @@ const expandable = computed(() => Boolean(description) || previews.value.length 
 const open = ref(false)
 const panelId = useId()
 
-// Les aperçus ne se chargent qu'à l'intérêt (survol, focus, ouverture) : prêts quand le panneau s'ouvre.
 const warm = ref(false)
 
 function toggle() {
@@ -43,7 +39,6 @@ function toggle() {
 
 <template>
 	<div class="max-w-4xl">
-		<!-- Mobile : logo et « + » en haut, alignés sur la première ligne. À partir de `sm` : centrés. -->
 		<component
 			:is="expandable ? 'button' : 'div'"
 			:type="expandable ? 'button' : undefined"
@@ -60,7 +55,6 @@ function toggle() {
 			<span
 				class="flex min-w-0 flex-1 flex-col gap-0.5 text-sm sm:gap-1 sm:text-lg lg:text-xl"
 			>
-				<!-- `gap-x-[0.5em]` : l'espace de chaque côté de « @ », « | » et « • » (≈ 2 espaces). -->
 				<span class="flex flex-wrap items-baseline gap-x-[0.5em]">
 					<slot name="title" />
 				</span>
@@ -71,10 +65,6 @@ function toggle() {
 				</span>
 			</span>
 
-			<!--
-				« + » en vg5000. Le glyphe est rogné à la hauteur d'x (`text-fit-x`) et centré dans une boîte
-				carrée de 1em : la rotation se fait autour de son propre centre, sans décalage.
-			-->
 			<span
 				v-if="expandable"
 				aria-hidden="true"
@@ -88,13 +78,6 @@ function toggle() {
 			</span>
 		</component>
 
-		<!--
-			Une seule animation de layout (la rangée de grille passe de 0fr à 1fr) et une seule de
-			compositeur (fondu + glissement du contenu) : rien n'est animé élément par élément.
-			`-mx-3 px-3` / `py-4` : de la place pour les ombres, coupées sinon par `overflow-hidden`.
-			Le padding vertical est sur l'enfant : fermé, la hauteur tombe bien à 0. `inert` : rien de
-			focusable ni lu quand c'est replié.
-		-->
 		<div
 			v-if="expandable"
 			:id="panelId"
@@ -114,7 +97,6 @@ function toggle() {
 						{{ description }}
 					</p>
 
-					<!-- Les aperçus se suivent dans le même flex-wrap, chacun à la taille de son fichier. -->
 					<ul v-if="previews.length" class="flex flex-wrap items-start gap-3">
 						<li v-for="preview in previews" :key="preview.src">
 							<ResumeCvPreview v-bind="preview" :active="warm" />

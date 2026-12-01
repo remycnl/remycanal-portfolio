@@ -7,7 +7,6 @@
 		aria-live="polite"
 		aria-label="Chargement"
 	>
-		<!-- Rideau : le bord bas du path est animé (montée + bombé) -->
 		<svg
 			class="pointer-events-none absolute inset-0 h-full w-full"
 			viewBox="0 0 100 100"
@@ -73,7 +72,6 @@
 					</span>
 				</div>
 
-				<!-- Le wrapper porte l'animation de sortie ; le x du compteur reste géré par le composable -->
 				<div ref="counterOutRef" class="will-change-transform">
 					<span
 						ref="counterRef"
@@ -157,11 +155,6 @@ const curtainRef = useTemplateRef<SVGPathElement>("curtainRef")
 let unbind: (() => void) | undefined
 let ctx: gsap.Context | undefined
 
-/**
- * Dessine le rideau pour une progression p (0 = fermé, 1 = ouvert).
- * Le bord bas monte, et le centre prend du retard (bombé) en milieu de course,
- * ce qui donne l'effet de tissu tiré vers le haut.
- */
 const drawCurtain = (progress: number) => {
 	const edge = 100 * (1 - progress)
 	const bow = Math.sin(Math.PI * progress) * CURTAIN_BOW
@@ -194,13 +187,11 @@ const playReveal = () => {
 
 		$gsap
 			.timeline({ onComplete: finish })
-			// Le compteur marque 100 % puis s'élève
 			.to(
 				counterOutRef.value,
 				{ y: -60, opacity: 0, duration: 0.7, ease: "power3.in" },
 				0.15
 			)
-			// Les labels partent en cascade vers le haut
 			.to(
 				outs,
 				{
@@ -212,7 +203,6 @@ const playReveal = () => {
 				},
 				0.2
 			)
-			// Le rideau se lève : la page devient interactive et le scroll se débloque
 			.call(
 				() => {
 					isRevealing.value = true
@@ -243,7 +233,6 @@ onMounted(() => {
 		unbind = bind(trackRef.value, counterRef.value)
 	}
 
-	// Cas où le loader est monté alors que tout est déjà prêt (HMR, reduced motion)
 	if (isComplete.value) playReveal()
 })
 

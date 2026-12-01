@@ -35,15 +35,6 @@ const props = withDefaults(defineProps<Props>(), {
 
 const imgRef = useTemplateRef<HTMLImageElement>("imgRef")
 
-/*
- * Animation scroll classique.
- *
- * Pour les stickers du header :
- *
- *   :animate="false"
- *
- * donc ce composable n'est pas lancé.
- */
 if (props.animate) {
 	useElementPop(imgRef, {
 		rotateTo: props.rotate,
@@ -52,15 +43,6 @@ if (props.animate) {
 	})
 }
 
-/*
- * Drag.
- *
- * Le composable cherche automatiquement un ancêtre
- * [data-drag-bounds].
- *
- * Dans le header, cet ancêtre est le layer fixed inset-0,
- * donc le sticker peut être déplacé dans tout le viewport.
- */
 if (props.draggable) {
 	useDraggableSticker(imgRef, {
 		baseRotation: props.rotate,

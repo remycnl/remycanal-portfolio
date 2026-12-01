@@ -1,9 +1,6 @@
 <script lang="ts" setup>
-// ::embed{url="https://youtu.be/xxxx" title="Making of"}
-// ::
 interface Props {
 	url: string
-	/** Required: describes the frame for screen readers. */
 	title: string
 	ratio?: string
 	caption?: string

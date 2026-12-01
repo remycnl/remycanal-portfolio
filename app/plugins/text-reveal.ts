@@ -2,7 +2,6 @@ import type { Directive } from "vue"
 import { createRevealTrigger } from "@/utils/revealTrigger"
 import { readThemeColor } from "@/utils/theme/readThemeColor"
 
-/** Result of `sequence`. */
 interface RevealSequence {
 	/** Résolue quand le reveal peut jouer. Le texte reste masqué (phase `idle`) tant qu'elle ne l'est pas. */
 	opened: Promise<void>

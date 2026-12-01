@@ -7,11 +7,6 @@ interface SpringOptions {
 	points?: number
 }
 
-/**
- * Generates a CSS `linear()` easing from a damped spring, so the animation can run on the
- * compositor (WAAPI / CSS) with a natural spring feel. Falls back to a simple "back out" curve
- * where `linear()` is not supported.
- */
 export function springEasing({
 	damping = 0.5,
 	duration = 1.4,

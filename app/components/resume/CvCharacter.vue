@@ -2,21 +2,6 @@
 import { computeCvPlacement, computeCvRange } from "@/utils/character/layout"
 import { readResizeKey, readSafeTop } from "@/utils/character/viewport"
 
-/**
- * Personnage du CV. À monter DANS le slot sticky de la bande blanche
- * (`data-character-slot="cv"`, dans la section `data-character-section="cv"`), qui clippe son
- * débordement (`overflow: clip`). Composant normal, pas `.client.vue` (voir HeroCharacter).
- *
- * Le slot est remonté AU-DESSUS de la bande (marge négative) et épinglé exactement sur la ligne
- * du personnage du hero : il est donc déjà « en place » dès le scroll 0, mais caché, car la
- * bande clippe ce qui dépasse. Le bord haut du CV, en montant, le dévoile : ce que le CV recouvre
- * côté noir réapparaît côté blanc, au même instant, sous le hero. Il reste sticky jusqu'à
- * `bottomGap` du bas de la bande (marge basse du slot), puis défile avec elle.
- *
- * Seules deux variables CSS sont calées sur le slot (`--cv-pin-top`, `--cv-above`) et sa boucle
- * de rendu n'est active que dans la plage de scroll où il est visible.
- */
-
 const NEVER = 1e9
 
 const rootRef = useTemplateRef<HTMLDivElement>("root")
@@ -24,7 +9,6 @@ const { cvReady, pinTop, above } = useResumeCharacterState()
 
 const { ScrollTrigger } = useGsap()
 
-// En pause tant que le bord du CV n'a pas atteint le personnage.
 const isPaused = ref(true)
 
 let rangeStart = NEVER
@@ -86,7 +70,6 @@ onMounted(() => {
 	})
 
 	unsubscribeResize = useViewportResize(() => {
-		// Changement purement vertical (barre d'URL mobile) : rien n'a bougé.
 		if (readResizeKey() === resizeKey) {
 			return
 		}
@@ -97,7 +80,6 @@ onMounted(() => {
 	})
 })
 
-// Le hero recalcule son point d'épinglage au resize : le CV suit.
 watch([pinTop, above], () => {
 	measure()
 

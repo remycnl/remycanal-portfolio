@@ -56,7 +56,6 @@
 			</aside>
 
 			<div class="@container min-w-0">
-				<!-- `role="list"` : Tailwind retire le style de liste, ce qui fait perdre la sémantique à Safari/VoiceOver -->
 				<ul
 					ref="grid"
 					role="list"
@@ -216,17 +215,11 @@ const {
 	onOpen: onBadgeOpen,
 } = useWork()
 
-/* -------------------------------------------------------------------------- */
-/* Grille                                                                      */
-/* -------------------------------------------------------------------------- */
-
 const EAGER_COUNT = 3
 const LAYER = "absolute inset-x-0 top-(--bleed-top,0px) bottom-(--bleed-bottom,0px)"
 
-/** Nombre de cartes par rangée, répété en boucle. */
 const RHYTHM: readonly RowSize[] = [1, 2, 1, 3, 2]
 
-// Classes écrites en toutes lettres pour que Tailwind les détecte.
 const SPAN = {
 	1: "@2xl:col-span-6",
 	2: "@2xl:col-span-3",
@@ -268,18 +261,9 @@ const items = computed<GridItem[]>(() => {
 	return list
 })
 
-/* -------------------------------------------------------------------------- */
-/* Formes                                                                      */
-/* -------------------------------------------------------------------------- */
-
 const gridRef = useTemplateRef<HTMLUListElement>("grid")
 const { shapes, ready } = useWorkShapes(gridRef, items)
 
-/* -------------------------------------------------------------------------- */
-/* Interactions                                                                */
-/* -------------------------------------------------------------------------- */
-
-/** Le badge curseur ne réagit qu'à la souris (pas au doigt ni au stylet). */
 const mouseOnly =
 	<E extends PointerEvent>(handler: (event: E) => void) =>
 	(event: E) => {
@@ -296,11 +280,6 @@ function onClick(event: MouseEvent) {
 	onBadgeOpen()
 }
 
-/**
- * `true` si l'appareil a un vrai hover. Initialisé au montage (évite un mismatch
- * d'hydratation) et tenu à jour si l'entrée principale change (souris branchée, etc.).
- * Doit rester aligné sur la media query du CSS des cartes.
- */
 const canHover = ref(false)
 let hoverQuery: MediaQueryList | undefined
 
@@ -318,7 +297,6 @@ onBeforeUnmount(() => hoverQuery?.removeEventListener("change", syncCanHover))
 </script>
 
 <style scoped>
-/* L'état (`--card-image-scale`, `--card-duration`…) est piloté par le CSS global des cartes. */
 .work-card-image {
 	scale: var(--card-image-scale, 0.94);
 	transition: scale var(--card-duration) var(--card-spring) var(--card-delay);

@@ -25,7 +25,6 @@ const date = new Date(item.value.date)
 const meta: MetaItem[] = [
 	{
 		label: "Date",
-		// UTC: the same text on the server and in the browser, whatever the time zone.
 		value: new Intl.DateTimeFormat("en", {
 			day: "numeric",
 			month: "long",

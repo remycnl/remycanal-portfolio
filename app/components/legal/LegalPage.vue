@@ -97,7 +97,6 @@ const activeLabel = computed(
 	() => sections.value.find((s) => s.id === active.value)?.label ?? "On this page"
 )
 
-/** Infos du hero, calculées côté client à partir du contenu réel. */
 const readMinutes = ref(0)
 const stats = computed(() => {
 	const count = sections.value.length
@@ -108,7 +107,6 @@ const stats = computed(() => {
 	return parts.join(" · ")
 })
 
-/** Micro-textes du hero (classes Tailwind : détectées par le scanner même dans le <script>). */
 const metaText = "font-vg5000 text-xs tracking-[0.02em] text-gray-dark"
 
 const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -121,7 +119,6 @@ const slugify = (value: string) =>
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/(^-|-$)/g, "")
 
-/** Cue « Scroll to read » : mène au premier titre, sans toucher à l'URL. */
 function scrollToContent() {
 	const first = sections.value[0]?.id
 	if (first && progress.value) {
@@ -139,7 +136,6 @@ function scrollToContent() {
 	}
 }
 
-/** Sommaire → section. On ferme d'abord le menu (mobile) : le scroll se calcule sur le layout final. */
 async function go(id: string) {
 	tocOpen.value = false
 	await nextTick()
@@ -147,15 +143,10 @@ async function go(id: string) {
 	else document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
 }
 
-/* ───────── Sommaire : l'indicateur glisse (effet liquide) ───────── */
 const edge = { top: 0, bottom: 0 }
 let placed = false
 let tocObserver: ResizeObserver | null = null
 
-/* ───────── Numéros de section ─────────
-   Ils vivent HORS des <h2> (frères, en position absolue) : le texte du titre,
-   le SEO, le sommaire et l'arbre d'accessibilité ne contiennent que le titre.
-   Ils restent du vrai texte, donc sélectionnables. */
 const indexNodes: { heading: HTMLElement; node: HTMLElement }[] = []
 let articleObserver: ResizeObserver | null = null
 
@@ -203,8 +194,6 @@ function moveIndicator(immediate = false) {
 		return
 	}
 
-	// Le bord d'attaque part vite (léger rebond), le bord de fuite le rattrape :
-	// l'indicateur s'étire puis se resserre sur la nouvelle entrée.
 	const down = top > edge.top
 	gsap.to(edge, {
 		top,
@@ -230,7 +219,6 @@ watch(tocOpen, async () => {
 	moveIndicator(true)
 })
 
-/* ───────── Hero : le contenu remonte et s'efface sous la feuille ───────── */
 useGsapContext(() => {
 	if (reduceMotion()) return
 
@@ -247,7 +235,6 @@ useGsapContext(() => {
 	})
 }, page)
 
-/* ───────── Mount ───────── */
 const revealedHeadings: HTMLElement[] = []
 type RevealDirective = {
 	beforeMount?: (el: HTMLElement, binding: { value: unknown }) => void
@@ -272,7 +259,6 @@ onMounted(async () => {
 	active.value = list[0]?.id ?? ""
 	sections.value = list
 
-	// Numéros de section (voir plus haut) : une seule fois, jamais dans les <h2>.
 	article.value?.querySelectorAll(".section-index").forEach((n) => n.remove())
 	headings.forEach((heading, i) => {
 		const node = document.createElement("span")
@@ -299,7 +285,6 @@ onMounted(async () => {
 		.filter(Boolean).length
 	readMinutes.value = words ? Math.max(1, Math.round(words / 200)) : 0
 
-	// Les <h2> viennent du slot : on leur applique la directive v-text-reveal à la main.
 	revealDirective = nuxtApp.vueApp.directive("text-reveal") as RevealDirective | undefined
 	if (revealDirective) {
 		const binding = { value: { theme: "violet-light", speed: 70 } }
@@ -339,7 +324,6 @@ onBeforeUnmount(() => {
 			:sections="sections"
 		/>
 
-		<!-- Hero : reste en place, la feuille passe par-dessus -->
 		<header
 			class="px-edge sticky top-0 z-0 h-svh min-h-136 bg-white pt-28 pb-[calc(var(--spacing-edge)*2+clamp(1.5rem,4vw,3rem))]"
 		>
@@ -354,7 +338,6 @@ onBeforeUnmount(() => {
 				</div>
 
 				<div>
-					<!-- Pas de v-text-reveal ici : le <h1> doit être visible dans le HTML serveur (LCP, SEO, sans JS). -->
 					<h1
 						class="hero-title font-lineal-bold max-w-[12ch] text-[clamp(3.25rem,12vw,10rem)] leading-[0.95] tracking-[-0.03em] text-balance wrap-break-word"
 					>
@@ -388,7 +371,6 @@ onBeforeUnmount(() => {
 			</div>
 		</header>
 
-		<!-- Feuille -->
 		<div
 			ref="sheet"
 			class="sheet bg-gray-light px-edge lg:pb-section relative z-10 mt-[calc(-2*var(--spacing-edge))] rounded-t-[clamp(1.25rem,3vw,2rem)] pt-[clamp(2.5rem,7vw,6rem)] pb-[calc(var(--spacing-section)+4.5rem)] lg:pr-[calc(var(--spacing-edge)+4.5rem)]"
@@ -470,12 +452,9 @@ onBeforeUnmount(() => {
 .legal-page {
 	--line: color-mix(in oklch, var(--color-black) 12%, transparent);
 	--num-w: clamp(3.25rem, 6vw, 4.5rem);
-	/* Échelle du numéro par rapport au titre (1 = même taille). Ajuste finement si VG5000 paraît plus grand/petit que Lineal. */
 	--index-scale: 1;
 }
 
-/* ───────── Animations ─────────
-   Gardées ici : Vue (scoped) réécrit les noms de @keyframes ET leurs références dans ce bloc. */
 .fade {
 	animation: fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0s) both;
 }
@@ -490,7 +469,6 @@ onBeforeUnmount(() => {
 	}
 }
 
-/* Entrée par translation seule : le texte reste visible dès le premier rendu (LCP, sans JS). */
 .hero-title {
 	animation: title-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -503,7 +481,6 @@ onBeforeUnmount(() => {
 	}
 }
 
-/* Cue de scroll : fine ligne qui se trace en boucle. */
 .cue-line::after {
 	content: "";
 	position: absolute;
@@ -532,7 +509,6 @@ onBeforeUnmount(() => {
 	}
 }
 
-/* ───────── Sommaire ───────── */
 .toc-toggle {
 	display: flex;
 	width: 100%;
@@ -566,9 +542,6 @@ onBeforeUnmount(() => {
 	transform: rotate(180deg);
 }
 
-/* Mobile : le menu est un dropdown en position absolue. Il recouvre le contenu au lieu de
-   le pousser : ouvrir/fermer le menu ne change JAMAIS la position des titres, donc les
-   ancres et la règle de droite/bas restent synchronisées. */
 .toc-nav {
 	display: none;
 	position: absolute;
@@ -686,10 +659,6 @@ onBeforeUnmount(() => {
 	opacity: 1;
 }
 
-/* ───────── Prose ───────── */
-
-/* Pas de flex ici : text-reveal découpe le texte en <span>, un conteneur flex les éclaterait.
-   Le titre est décalé de --num-w ; le numéro (.section-index, frère du h2) occupe cet espace. */
 .prose :deep(h2) {
 	margin: clamp(3rem, 7vw, 4.5rem) 0 1.25rem;
 	padding: clamp(1.5rem, 4vw, 2.5rem) 0 0 var(--num-w);
@@ -709,8 +678,6 @@ onBeforeUnmount(() => {
 	padding-top: 0;
 	border-top: 0;
 }
-/* Reprend exactement la typo / line-height du h2 : la ligne de base est identique,
-   puis le chiffre passe en VG5000 (inline, line-height: 0 → n'influence pas la ligne). */
 .prose :deep(.section-index) {
 	position: absolute;
 	left: 0;
@@ -834,7 +801,6 @@ onBeforeUnmount(() => {
 	white-space: nowrap;
 }
 
-/* ───────── Motion ───────── */
 @media (prefers-reduced-motion: reduce) {
 	.fade,
 	.hero-title,

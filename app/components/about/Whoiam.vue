@@ -21,7 +21,6 @@
 		</div>
 
 		<div class="mt-20 grid items-end gap-y-14 md:grid-cols-12 lg:gap-x-8">
-			<!-- Portrait : cadre vertical, révélé au scroll, N&B qui passe en couleur au hover -->
 			<figure class="who-figure w-3/4 md:col-span-5 md:col-start-2 md:w-full">
 				<div class="who-photo group relative aspect-3/4 overflow-hidden">
 					<NuxtImg
@@ -48,8 +47,6 @@
 			<div
 				class="max-w-[42ch] text-lg leading-snug md:col-span-4 md:col-start-9 md:text-xl"
 			>
-				<!-- Le reveal ne couvre que les paragraphes : le bouton est un frère
-				     (data-reveal-follow) qui apparaît quand le texte démarre. -->
 				<div v-text-reveal>
 					<p>
 						I'm Rémy. I design the interface, write the code behind it, then fix whatever
@@ -85,9 +82,7 @@
 <script lang="ts" setup>
 interface Line {
 	text: string
-	/** Décalage horizontal de la ligne, en vw */
 	indent: number
-	/** Écart de départ sur X, en vw : le signe donne le sens, la valeur donne la sensibilité. */
 	shift: number
 	muted: boolean
 }
@@ -111,7 +106,6 @@ const lines: Line[] = [
 	}
 }
 
-/* Chaque ligne glisse vers sa place en ralentissant, puis s'immobilise. */
 @media (prefers-reduced-motion: no-preference) {
 	@supports (animation-timeline: view()) {
 		.who-line {
@@ -120,7 +114,6 @@ const lines: Line[] = [
 			animation-range: cover 0% cover 70%;
 		}
 
-		/* Le cadre se dévoile de bas en haut, l'image dézoome en même temps. */
 		.who-photo {
 			animation: who-photo-reveal cubic-bezier(0.22, 1, 0.36, 1) both;
 			animation-timeline: view();

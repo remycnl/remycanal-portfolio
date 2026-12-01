@@ -10,11 +10,6 @@ export interface HorizontalLoopConfig {
 	snap?: number | boolean
 }
 
-/**
- * Helper officiel GreenSock — anime un groupe d'éléments en boucle infinie
- * et parfaitement fluide le long de l'axe x, sans saut visible, responsive.
- * https://gsap.com/docs/v3/HelperFunctions/helpers/seamlessLoop/
- */
 export function horizontalLoop(
 	gsap: GsapType,
 	items: HTMLElement[],

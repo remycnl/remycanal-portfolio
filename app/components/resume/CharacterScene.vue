@@ -22,22 +22,14 @@ const emit = defineEmits<{
 	ready: []
 }>()
 
-/**
- * Part de la hauteur du canvas occupée par le personnage. Doit rester alignée avec
- * AppLogoScene : modèle ajusté à 2.6 unités, caméra à z = 6 avec un fov de 35°.
- */
 const CHARACTER_FIT_RATIO = 2.6 / (2 * 6 * Math.tan((35 / 2) * (Math.PI / 180)))
 
-/** Largeur / hauteur du canvas (`--logo-scene-aspect` plus bas) et du slot (sticker 160×340). */
 const CANVAS_ASPECT = 1 / 1.7
 const SLOT_ASPECT = 340 / 160
 
-// Le slot délimite la boîte du personnage ; le canvas est plus grand (marge de cadrage),
-// centré dessus. Tout en pourcentages du slot : aucune mesure JS.
 const sceneHeight = 100 / CHARACTER_FIT_RATIO
 const sceneWidth = sceneHeight * SLOT_ASPECT * CANVAS_ASPECT
 
-// Déclencheur stable des couleurs d'AppLogoScene (la page entière : toujours actif).
 const triggerEl = import.meta.client ? document.documentElement : null
 </script>
 
@@ -69,7 +61,6 @@ const triggerEl = import.meta.client ? document.documentElement : null
 	translate: -50% -50%;
 }
 
-/* Décoratif : ne doit jamais capter le pointeur, y compris sur écran tactile. */
 .character-scene :deep(.logo-scene) {
 	pointer-events: none;
 }

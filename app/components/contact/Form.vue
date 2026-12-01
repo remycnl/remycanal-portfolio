@@ -11,17 +11,14 @@ interface TextField {
 	autocomplete: string
 	autocapitalize: "words" | "sentences" | "off"
 	maxlength: number
-	/** Spans the full row on ≥ sm. */
 	wide?: boolean
 }
 
 const MESSAGE_MIN = 10
 const MESSAGE_MAX = 5000
-/** The counter only shows up once the limit is getting close. */
 const COUNTER_THRESHOLD = MESSAGE_MAX * 0.8
 const SUCCESS_ACTION_DELAY = 0.6
 
-/** DOM order, so the first invalid one is also the first one on screen. */
 const FIELD_NAMES: readonly FieldName[] = [
 	"name",
 	"email",
@@ -65,16 +62,6 @@ const FIELDS: readonly TextField[] = [
 	},
 ]
 
-/**
- * White fields, violet accents (caret, selection). Strokes are 3px outer rings glued to the
- * field: none at rest, violet-light on focus, black when invalid. Errors are small black tags
- * (w-fit + box-fit, so the text is optically centered in the tag), flush with the left edge
- * of their field.
- * Placeholder = Lineal Light, typed text = Lineal Regular (the variable font does the hierarchy).
- * Labels are indented to line up with the text inside the field.
- * Fixed height + natural line-height on purpose: never use `box-fit` / `text-fit` on form
- * controls, `text-box: trim-both` makes them clip ascenders and descenders.
- */
 const LABEL_CLASS = [
 	"font-vg5000 text-sm text-white/70",
 	"transition-colors duration-200 group-focus-within:text-white motion-reduce:transition-none",
@@ -84,13 +71,10 @@ const FIELD_CLASS = [
 	"font-lineal-regular block w-full bg-white text-lg text-black caret-violet",
 	"selection:bg-violet selection:text-white",
 	"placeholder:font-lineal-light placeholder:text-gray-dark/70",
-	// No stroke at rest. Thick outer ring glued to the field (no gap): violet-light on focus,
-	// black when invalid. A white ring would melt into the white field. Focus wins while typing.
 	"outline-[3px] outline-offset-0 outline-transparent",
 	"transition-[outline-color] duration-200",
 	"focus-visible:outline-violet-light",
 	"aria-invalid:outline-black focus-visible:aria-invalid:outline-violet-light",
-	// Browser autofill: keep it white, black text
 	"[&:-webkit-autofill]:[transition:background-color_9999s_ease-out_0s]",
 	"[&:-webkit-autofill]:[-webkit-text-fill-color:var(--color-black)]",
 	"motion-reduce:transition-none",
@@ -104,12 +88,10 @@ const TEXTAREA_CLASS = [
 	"[scrollbar-color:var(--color-gray-dark)_transparent] [scrollbar-width:thin]",
 ].join(" ")
 
-/** Height-animated slot: 0fr → 1fr reveals the message without a layout jump. */
 const ERROR_SLOT_CLASS = [
 	"grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
 	"motion-reduce:transition-none",
 ].join(" ")
-/** box-fit owns the padding and the line-height: no px-* / py-* / leading-* here. */
 const ERROR_BASE_CLASS =
 	"font-vg5000 box-fit w-fit rounded-sm bg-black text-xs text-white"
 const ERROR_TEXT_CLASS = `${ERROR_BASE_CLASS} mt-3`
@@ -126,7 +108,6 @@ const createForm = () => ({ name: "", email: "", subject: "", message: "", websi
 
 const form = reactive(createForm())
 const consent = ref(false)
-/** Errors stay hidden until the first submit attempt, then follow the fields live. */
 const submitted = ref(false)
 const status = ref<Status>("idle")
 const sentName = ref("")
@@ -155,7 +136,6 @@ const errorOf = (name: FieldName) => (submitted.value ? errors.value[name] : "")
 const invalidOf = (name: FieldName) => (errorOf(name) ? "true" : undefined)
 const describedBy = (name: FieldName) => (errorOf(name) ? errorId(name) : undefined)
 
-/** Keeps the last message around so it doesn't vanish while its slot is collapsing. */
 const lastError = reactive<Record<FieldName, string>>({
 	name: "",
 	email: "",
@@ -172,7 +152,6 @@ watch(
 	{ immediate: true }
 )
 
-// A server error is stale as soon as the person edits anything.
 watch(
 	() => [form.name, form.email, form.subject, form.message, consent.value],
 	() => {

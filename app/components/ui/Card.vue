@@ -49,7 +49,6 @@ const {
 	teaserTint,
 	theme,
 	compact = false,
-	// Explicit default: without it, Vue casts an absent boolean prop to `false` instead of `undefined`.
 	reveal = undefined,
 	revealImage = true,
 } = defineProps<Props>()
@@ -84,9 +83,7 @@ const resolvedTint = computed(() => teaserTint ?? grid?.tint ?? "lime")
 const ui = computed(() => tones[resolvedTheme.value])
 const tagLine = computed(() => tags.join(" • "))
 
-/** Ratio used when neither `aspect` nor the size of the image is known. Keep in sync with `buildCardCells`. */
 const DEFAULT_RATIO = 16 / 9
-/** Width of the generated image. Its height follows the ratio of the card. */
 const IMAGE_BASE_WIDTH = 1280
 
 function parseRatio(value: string): number | null {
@@ -111,16 +108,13 @@ const imageFrameStyle = computed(() => ({
 const revealEnabled = computed(() => reveal ?? !compact)
 const hasImageReveal = computed(() => revealEnabled.value && revealImage)
 
-/** Options of `v-image-reveal`. The effect keeps the defaults of the directive. */
 const imageRevealOptions = computed(() => ({ disabled: !hasImageReveal.value }))
 
-/** The image is unveiled first, then the texts follow. */
 const IMAGE_LEAD = 0.2
 
 let stopStandalone: (() => void) | undefined
 onBeforeUnmount(() => stopStandalone?.())
 
-/** Outside a grid, the card opens on its own when it reaches the reveal point. */
 function openAlone(card: HTMLElement) {
 	return new Promise<void>((resolve) => {
 		const { ScrollTrigger } = useGsap()
@@ -128,11 +122,6 @@ function openAlone(card: HTMLElement) {
 	})
 }
 
-/**
- * The texts play when their row is open (or when the card is visible, outside a grid), their own
- * image is loaded and decoded, and it is their turn in the row (cards of a row start one after
- * the other). The image has its own reveal, handled by `v-image-reveal`.
- */
 function sequence(el: HTMLElement) {
 	const card = el.closest<HTMLElement>("[data-card]")
 	if (!card) return { opened: Promise.resolve() }
@@ -160,8 +149,6 @@ function onPointerDown(event: PointerEvent) {
 function onClick(event: MouseEvent) {
 	if (!isPlainClick(event)) return
 
-	// An overlay opens above the current page: the navigation that follows is marked as such, and
-	// there is no pending-navigation state to show.
 	if (overlay) {
 		arm(event)
 		return
@@ -209,9 +196,7 @@ function onClick(event: MouseEvent) {
 					]"
 				/>
 
-				<!-- Reveal window: it grows and rotates, and its first child receives the inverse transformation. -->
 				<div v-image-reveal="imageRevealOptions" class="size-full rounded-xs">
-					<!-- Neutral layer: it alone carries the inverse transformation, so the reveal never competes with the hover and press effects of `card-media`. -->
 					<div class="size-full">
 						<div
 							:class="[

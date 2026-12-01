@@ -47,7 +47,6 @@ export default defineNuxtPlugin({
 		}
 		gsap.ticker.add(update)
 
-		// Lenis must receive the real frame delta. Catch-up frames create visible jumps.
 		gsap.ticker.lagSmoothing(0)
 
 		function refreshScroll() {
