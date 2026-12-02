@@ -433,7 +433,7 @@ export default defineEventHandler(async (event) => {
 	const config = useRuntimeConfig(event)
 
 	const missing = [
-		!config.resendApiKey && "NUXT_RESEND_API_KEY",
+		!config.resendApiKey && "RESEND_API_KEY",
 		!config.contactTo && "NUXT_CONTACT_TO",
 	].filter(Boolean)
 
