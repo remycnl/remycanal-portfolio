@@ -1,0 +1,25 @@
+/*
+ * Apparition des images (directive v-image-reveal).
+ */
+
+[data-image-reveal] {
+	overflow: hidden;
+	overflow: clip;
+	opacity: 0;
+}
+
+[data-image-reveal][data-revealed] {
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-image-reveal] {
+		opacity: 1;
+	}
+}
+
+@media (scripting: none) {
+	[data-image-reveal] {
+		opacity: 1;
+	}
+}

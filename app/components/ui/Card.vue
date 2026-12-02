@@ -1,0 +1,313 @@
+<script setup lang="ts">
+import type { CardTheme, CardTint } from "@/composables/useCardGrid"
+import { decodeImage } from "@/utils/decodeImage"
+import { isPlainClick } from "@/utils/isPlainClick"
+import { createRevealTrigger } from "@/utils/revealTrigger"
+
+interface Props {
+	title: string
+	titleTag?: "h2" | "h3"
+	image: string
+	href?: string
+	date?: string
+	price?: string
+	tags?: string[]
+	teaser?: boolean
+	/** CSS ratio of the image ("16/9", "1/1", "4/5"). Without it, the card follows the original format of the image (`width` / `height`), then 16/9. */
+	aspect?: string
+	/** Intrinsic width of the image, in px. Used with `height` to keep the original format without layout shift. */
+	width?: number
+	/** Intrinsic height of the image, in px. */
+	height?: number
+	/** The link opens an overlay above the current page, which stays where it is behind. The navigation is instant, so there is no "opening" state. */
+	overlay?: boolean
+	/** Tint of the teaser overlay. Defaults to the tint of the surrounding card grid. */
+	teaserTint?: CardTint
+	/** Background the card sits on. `black` switches the texts to white. Defaults to the theme of the surrounding card grid. */
+	theme?: CardTheme
+	/** Shows only the title and the date, with smaller texts. Has no hover or press effect. */
+	compact?: boolean
+	/** Scroll-triggered reveal of the texts and the image. Disabled by default in `compact` mode, enabled otherwise. Force with `:reveal="true"` or `:reveal="false"`. */
+	reveal?: boolean
+	/** Plays the image reveal (`v-image-reveal`). Only applies while the reveal is enabled. */
+	revealImage?: boolean
+}
+
+const {
+	title,
+	titleTag = "h3",
+	image,
+	href = "#",
+	date,
+	price,
+	tags = [],
+	teaser = false,
+	aspect = undefined,
+	width = undefined,
+	height = undefined,
+	overlay = false,
+	teaserTint,
+	theme,
+	compact = false,
+	reveal = undefined,
+	revealImage = true,
+} = defineProps<Props>()
+
+const grid = useCardGridContext()
+const isOpening = useOpening()
+const { arm } = useOverlay()
+
+const tones: Record<CardTheme, { title: string; text: string; date: string }> = {
+	white: { title: "text-black", text: "text-black/60", date: "text-black/40" },
+	black: { title: "text-white", text: "text-white/60", date: "text-white/40" },
+}
+
+const frames: Record<CardTheme, string> = {
+	white: "bg-gray-light",
+	black: "bg-black-light",
+}
+
+const teaserOverlays: Record<CardTint, string> = {
+	lime: "bg-lime/45 mix-blend-color",
+	violet: "bg-violet/45 mix-blend-color",
+}
+
+const teaserBadges: Record<CardTheme, string> = {
+	white: "bg-gray-light text-black",
+	black: "text-white bg-black-light",
+}
+
+const resolvedTheme = computed(() => theme ?? grid?.theme ?? "white")
+const resolvedTint = computed(() => teaserTint ?? grid?.tint ?? "lime")
+
+const ui = computed(() => tones[resolvedTheme.value])
+const tagLine = computed(() => tags.join(" • "))
+
+const DEFAULT_RATIO = 16 / 9
+const IMAGE_BASE_WIDTH = 1280
+
+function parseRatio(value: string): number | null {
+	const [w, h = 1] = value.split("/").map((part) => Number.parseFloat(part))
+	const ratio = (w ?? Number.NaN) / h
+	return Number.isFinite(ratio) && ratio > 0 ? ratio : null
+}
+
+const ratio = computed(() => {
+	if (aspect) return parseRatio(aspect) ?? DEFAULT_RATIO
+	if (width && height) return width / height
+	return DEFAULT_RATIO
+})
+
+const imageHeight = computed(() => Math.round(IMAGE_BASE_WIDTH / ratio.value))
+
+const imageFrameStyle = computed(() => ({
+	aspectRatio: String(ratio.value),
+	"--card-ratio": String(ratio.value),
+}))
+
+const revealEnabled = computed(() => reveal ?? !compact)
+const hasImageReveal = computed(() => revealEnabled.value && revealImage)
+
+const imageRevealOptions = computed(() => ({ disabled: !hasImageReveal.value }))
+
+const IMAGE_LEAD = 0.2
+
+let stopStandalone: (() => void) | undefined
+onBeforeUnmount(() => stopStandalone?.())
+
+function openAlone(card: HTMLElement) {
+	return new Promise<void>((resolve) => {
+		const { ScrollTrigger } = useGsap()
+		stopStandalone = createRevealTrigger(ScrollTrigger, card, resolve)
+	})
+}
+
+function sequence(el: HTMLElement) {
+	const card = el.closest<HTMLElement>("[data-card]")
+	if (!card) return { opened: Promise.resolve() }
+
+	const img = card.querySelector("img")
+
+	if (!grid) return { opened: openAlone(card).then(() => decodeImage(img)) }
+
+	const slot = grid.slotFor(card)
+
+	return { opened: slot.opened.then(() => decodeImage(img)).then(slot.turn) }
+}
+
+const revealOptions = computed(() => ({
+	theme: resolvedTheme.value === "black" ? "lime" : "violet",
+	disabled: !revealEnabled.value,
+	delay: hasImageReveal.value ? IMAGE_LEAD : 0,
+	sequence,
+}))
+
+function onPointerDown(event: PointerEvent) {
+	if (event.button === 0) grid?.onPress()
+}
+
+function onClick(event: MouseEvent) {
+	if (!isPlainClick(event)) return
+
+	if (overlay) {
+		arm(event)
+		return
+	}
+
+	isOpening.value = true
+	grid?.onOpen()
+}
+</script>
+
+<template>
+	<NuxtLink :to="href" custom v-slot="{ href: linkHref, navigate }">
+		<a
+			:href="linkHref ?? undefined"
+			data-card
+			:class="[
+				'block self-start',
+				compact
+					? 'rounded-lg bg-black p-1.5 transition-transform duration-200 ease-out data-pressed:scale-[0.98] lg:p-2 [@media(hover:hover)_and_(pointer:fine)]:active:scale-[0.98]'
+					: 'card-link @container [-webkit-tap-highlight-color:transparent]',
+			]"
+			:aria-busy="isOpening"
+			@pointerenter="grid?.onEnter()"
+			@pointerleave="grid?.onLeave()"
+			@pointerdown="onPointerDown"
+			@pointerup="grid?.onRelease()"
+			@pointercancel="grid?.onRelease()"
+			@click="
+				(event) => {
+					onClick(event)
+					navigate(event)
+				}
+			"
+		>
+			<div
+				class="card-image relative overflow-hidden rounded-xs"
+				:style="imageFrameStyle"
+			>
+				<div
+					v-if="!compact"
+					aria-hidden="true"
+					:class="[
+						'card-frame pointer-events-none absolute inset-0 rounded-xs',
+						frames[resolvedTheme],
+					]"
+				/>
+
+				<div v-image-reveal="imageRevealOptions" class="size-full rounded-xs">
+					<div class="size-full">
+						<div
+							:class="[
+								'relative isolate size-full overflow-hidden rounded-xs',
+								compact ? '' : 'card-media',
+							]"
+						>
+							<NuxtImg
+								:src="image"
+								:alt="title"
+								:width="IMAGE_BASE_WIDTH"
+								:height="imageHeight"
+								format="webp"
+								:quality="70"
+								sizes="100vw md:60vw lg:50vw"
+								loading="lazy"
+								decoding="async"
+								:class="[
+									'size-full object-cover',
+									teaser ? 'scale-110 blur-xl grayscale' : '',
+								]"
+							/>
+
+							<div
+								v-if="teaser"
+								:class="[
+									'absolute inset-0 z-10 flex items-center justify-center text-center mix-blend-normal',
+									teaserOverlays[resolvedTint],
+								]"
+							>
+								<span
+									:class="[
+										'font-lineal-heavy rounded-xs px-4 py-2 text-sm tracking-[0.2em] uppercase sm:px-5 sm:py-2.5 sm:text-base',
+										teaserBadges[resolvedTheme],
+									]"
+								>
+									COMING SOON
+								</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div v-text-reveal="revealOptions">
+				<div
+					:class="
+						compact
+							? 'mt-2 flex items-start justify-between gap-2'
+							: 'mt-4 flex flex-col gap-3 @xs:mt-6 @sm:flex-row @sm:items-start @sm:justify-between @sm:gap-10'
+					"
+				>
+					<div :class="['max-w-md', compact ? 'min-w-0 p-1 sm:p-2' : '']">
+						<component
+							:is="titleTag"
+							data-text-reveal-block
+							:class="[
+								ui.title,
+								compact
+									? 'font-lineal truncate text-sm sm:text-base'
+									: 'font-lineal-medium text-base @xs:text-lg @md:text-xl',
+								'leading-tight',
+							]"
+						>
+							{{ title }}
+						</component>
+
+						<p
+							v-if="!compact && tagLine"
+							data-text-reveal-block
+							:class="[
+								ui.text,
+								'font-vg5000 mt-2 text-[0.6rem] leading-relaxed tracking-wider uppercase @sm:mt-3 @sm:text-xs',
+							]"
+						>
+							{{ tagLine }}
+						</p>
+					</div>
+
+					<div
+						:class="[
+							'flex shrink-0 flex-col gap-3',
+							compact ? 'items-end pt-1' : 'items-start @sm:items-end @sm:pt-1',
+						]"
+					>
+						<time
+							v-if="date"
+							data-text-reveal-block
+							:class="[
+								ui.date,
+								compact
+									? 'text-[0.6rem] tracking-wider'
+									: 'text-[0.6rem] tracking-wider @sm:text-xs @sm:tracking-widest',
+								'font-vg5000 uppercase',
+							]"
+						>
+							{{ date }}
+						</time>
+						<span
+							v-else-if="price"
+							data-text-reveal-block
+							:class="[
+								ui.title,
+								'font-vg5000 text-xs tracking-wider uppercase @sm:text-sm',
+							]"
+						>
+							{{ price }}
+						</span>
+					</div>
+				</div>
+			</div>
+		</a>
+	</NuxtLink>
+</template>

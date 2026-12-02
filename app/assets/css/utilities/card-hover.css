@@ -1,0 +1,150 @@
+.card-link {
+	/* Tokens */
+	--card-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--card-spring: var(--card-ease);
+	--card-frame-ease: ease-out;
+	--card-gap-hover: min(0.6rem, 3.2cqw);
+	--card-gap-press: min(1rem, 6cqw);
+	--card-press-duration: 220ms;
+
+	/* État au repos */
+	--card-gap: 0px;
+	--card-image-scale: 0.94;
+	--card-frame-opacity: 0;
+	--card-frame-duration: 600ms;
+	--card-duration: 900ms;
+	--card-delay: 0ms;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+	.card-link {
+		--card-spring: linear(
+			0,
+			0.046,
+			0.164,
+			0.323,
+			0.497,
+			0.668,
+			0.821,
+			0.947,
+			1.044,
+			1.11,
+			1.148,
+			1.162,
+			1.159,
+			1.142,
+			1.118,
+			1.089,
+			1.061,
+			1.035,
+			1.013,
+			0.996,
+			0.984,
+			0.977,
+			0.974,
+			0.974,
+			0.976,
+			0.98,
+			0.984,
+			0.989,
+			0.993,
+			0.997,
+			1,
+			1.002,
+			1.003,
+			1.004,
+			1.004,
+			1.004,
+			1
+		);
+	}
+}
+
+/* -------------------------------------------------------------------------- */
+/* Consommateurs                                                               */
+/* -------------------------------------------------------------------------- */
+
+.card-media {
+	scale: calc(1 - tan(atan2(var(--card-gap) * 2, 100cqw)))
+		calc(1 - tan(atan2(var(--card-gap) * 2, 100cqw / var(--card-ratio, 1.7778))));
+	transition: scale var(--card-duration) var(--card-spring) var(--card-delay);
+}
+
+.card-follow {
+	translate: calc(var(--card-gap) * var(--follow-x, 1))
+		calc(var(--card-gap) * var(--follow-y, -1));
+	transition: translate var(--card-duration) var(--card-spring) var(--card-delay);
+}
+
+.card-frame {
+	opacity: var(--card-frame-opacity);
+	transition: opacity var(--card-frame-duration) var(--card-frame-ease) var(--card-delay);
+}
+
+/* -------------------------------------------------------------------------- */
+/* États                                                                       */
+/* -------------------------------------------------------------------------- */
+
+@media (hover: hover) and (pointer: fine) {
+	.card-link:hover {
+		--card-gap: var(--card-gap-hover);
+		--card-image-scale: 1;
+		--card-frame-opacity: 1;
+		--card-frame-duration: 250ms;
+	}
+}
+
+.card-link:focus-visible {
+	--card-gap: var(--card-gap-hover);
+	--card-image-scale: 1;
+	--card-frame-opacity: 1;
+	--card-frame-duration: 250ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.card-link:active {
+		--card-gap: var(--card-gap-press);
+		--card-image-scale: 1;
+		--card-frame-opacity: 1;
+		--card-frame-duration: 250ms;
+		--card-duration: var(--card-press-duration);
+		--card-spring: var(--card-ease);
+	}
+}
+
+.card-link[data-pressed],
+.card-link[aria-busy="true"] {
+	--card-gap: var(--card-gap-press);
+	--card-image-scale: 1;
+	--card-frame-opacity: 1;
+	--card-frame-duration: 250ms;
+	--card-duration: var(--card-press-duration);
+	--card-spring: var(--card-ease);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tactile                                                                     */
+/* -------------------------------------------------------------------------- */
+
+@media (hover: none), (pointer: coarse) {
+	.card-link {
+		--card-ease: cubic-bezier(0.33, 0, 0.2, 1);
+		--card-spring: var(--card-ease);
+		--card-frame-ease: var(--card-ease);
+		--card-gap-press: var(--card-gap-hover);
+		--card-press-duration: 280ms;
+		--card-duration: 560ms;
+	}
+}
+
+/* -------------------------------------------------------------------------- */
+/* Accessibilité                                                               */
+/* -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+	.card-media,
+	.card-frame,
+	.card-follow {
+		transition: none;
+	}
+}

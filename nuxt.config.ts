@@ -1,138 +1,91 @@
-import tailwindcss from "@tailwindcss/vite";
+// https://nuxt.com/docs/api/configuration/nuxt-config
+import tailwindcss from "@tailwindcss/vite"
+import { fileURLToPath } from "node:url"
 
 export default defineNuxtConfig({
-	devtools: {
-		enabled: true,
+	compatibilityDate: "2025-07-15",
+	devtools: { enabled: true },
+	css: ["@/assets/css/main.css"],
 
-		timeline: {
-			enabled: true,
-		},
+	site: {
+		url: "https://www.remycanal.me",
+		name: "Rémy Canal",
+		description:
+			"Portfolio of Rémy Canal, a creative developer and designer in Lyon, France. Selected projects, design experiments and writing.",
+		defaultLocale: "en",
 	},
 
-	app: {
-		head: {
-			titleTemplate: "%s",
+	sitemap: {},
+
+	robots: {
+		sitemap: "/sitemap.xml",
+		robotsDisabledValue: "noindex, follow",
+		disallow: ["/clients/", "/logos/", "/models/", "/resume/", "/sprites/", "/stickers/"],
+	},
+
+	routeRules: {
+		"/credits": { robots: false, sitemap: false },
+		"/legal-notice": { robots: false, sitemap: false },
+		"/privacy-policy": { robots: false, sitemap: false },
+		"/terms": { robots: false, sitemap: false },
+	},
+
+	schemaOrg: {
+		identity: {
+			type: "Person",
+			name: "Rémy Canal",
+			jobTitle: ["Full-Stack Developer", "UI/UX Designer", "Creative Developer"],
+			url: "https://www.remycanal.me",
+			image: "https://www.remycanal.me/img/pdp-remy.png",
+			sameAs: [
+				"https://www.linkedin.com/in/remy-canal",
+				"https://github.com/remycnl",
+				"https://www.awwwards.com/remy.cnl",
+			],
+			award: "Awwwards Young Jury Member",
 		},
 	},
 
 	nitro: {
-		prerender: {
-			routes: ["/"],
-			failOnError: false,
-		},
-		preset: "vercel",
+		publicAssets: [
+			{
+				baseURL: "/models",
+				dir: fileURLToPath(new URL("./public/models", import.meta.url)),
+				maxAge: 60 * 60 * 24 * 365,
+			},
+		],
 	},
 
 	vite: {
-		build: {
-			sourcemap: false,
-			rollupOptions: {
-				output: {
-					sourcemap: false,
-				},
-			},
-		},
 		plugins: [tailwindcss()],
 		optimizeDeps: {
-			exclude: ["fsevents"],
+			include: [
+				"gsap",
+				"gsap/Draggable",
+				"gsap/InertiaPlugin",
+				"gsap/ScrollTrigger",
+				"gsap/SplitText",
+				"lenis",
+				"qrcode",
+				"three",
+				"three/examples/jsm/environments/RoomEnvironment.js",
+				"three/examples/jsm/libs/meshopt_decoder.module.js",
+				"three/examples/jsm/loaders/GLTFLoader.js",
+			],
 		},
 	},
 
-	ssr: true,
-
-	css: [
-		"@/assets/css/main.css",
-		"@/assets/css/button.css",
-		"@/assets/css/mouseEffect.css",
-		"@/assets/css/backToTopButton.css",
-		"@/assets/css/scrollBar.css",
-		"@/assets/css/cursor.css",
-		"@/assets/css/changeColorButton.css",
-		"@/assets/css/transition.css",
-		"@/assets/css/project.css",
-		"@/assets/css/bento.css",
-		"@/assets/css/checkbox.css",
-		"@/assets/css/loader.css",
-		"@/assets/css/clipboard.css",
-	],
+	runtimeConfig: {
+		resendApiKey: "", // rempli par NUXT_RESEND_API_KEY
+		contactTo: "", // rempli par NUXT_CONTACT_TO
+	},
 
 	modules: [
-		[
-			"@nuxtjs/google-fonts",
-			{
-				families: {
-					Orbitron: true,
-					"Share Tech Mono": true,
-					Schoolbell: true,
-				},
-			},
-		],
-		"@nuxt/image",
-		"@nuxt/icon",
+		"@nuxtjs/sitemap",
+		"@nuxt/content",
 		"@nuxtjs/seo",
-		"@nuxtjs/partytown",
-		"@vercel/speed-insights",
+		"@nuxt/image",
 		"@vercel/analytics",
+		"@vercel/speed-insights",
 	],
-
-	icon: {
-		provider: "server",
-		fallbackToApi: true,
-		collections: [
-			"fa6-brands",
-			"fluent-emoji-high-contrast",
-			"formkit",
-			"game-icons",
-			"ic",
-			"logos",
-			"material-symbols",
-			"gravity-ui",
-			"mingcute",
-			"skill-icons",
-			"teenyicons",
-			"uil",
-			"vscode-icons",
-			"material-icon-theme",
-		],
-	},
-
-	image: {
-		provider: "ipx",
-		domains: ["www.remycanal.me"],
-		format: ["webp"],
-		quality: 80,
-		presets: {
-			portfolioImage: {
-				modifiers: {
-					format: "webp",
-					quality: 80,
-				},
-			},
-		},
-		ipx: {
-			maxAge: 60 * 60 * 24 * 365, // 1 an
-		},
-	},
-
-	site: {
-		url: "https://www.remycanal.me",
-		name: "Rémy Canal | Web Developer • Portfolio",
-		description:
-			"Discover the portfolio of Rémy Canal, a French web developer from Lyon, specializing in front-end development.",
-	},
-
-	seo: {
-		canonicalQueryWhitelist: ["search"],
-	},
-
-	sitemap: {
-		zeroRuntime: true,
-	},
-
-	plugins: [
-		{ src: "@/plugins/gsap.js", mode: "client" },
-		{ src: "@/plugins/global.js", mode: "client" },
-	],
-
-	compatibilityDate: "2024-07-04",
-});
+})

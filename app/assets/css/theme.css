@@ -1,0 +1,64 @@
+@theme {
+	--color-black: oklch(0.2373 0.0031 17.37);
+	--color-black-light: oklch(0.3043 0.0043 17.39);
+	--color-white: oklch(0.9672 0 0);
+	--color-gray-light: oklch(0.925 0 0);
+	--color-gray-dark: oklch(0.5736 0.0012 17.19);
+	--color-lime: oklch(0.928 0.2202 125);
+	--color-lime-dark: oklch(0.7457 0.2614 125);
+	--color-violet: oklch(0.5457 0.2614 283.1);
+	--color-violet-dark: oklch(0.4045 0.1871 283.1);
+	--color-violet-light: oklch(0.7457 0.2614 283.1);
+	--font-lineal: "Lineal", sans-serif;
+	--font-vg5000: "VG5000", monospace;
+
+	--lineal-weight-thin: 0;
+	--lineal-weight-light: 300;
+	--lineal-weight-regular: 600;
+	--lineal-weight-medium: 900;
+	--lineal-weight-bold: 1000;
+	--lineal-weight-black: 1200;
+	--lineal-weight-heavy: 1500;
+
+	/* Espacements fluides — même valeur haut/bas/côtés, pas de saut de breakpoint */
+	--spacing-edge: clamp(1rem, 3vw, 2.5rem);
+	--spacing-section: clamp(3rem, 8vw, 7rem);
+
+	--shadow-frame:
+		0 1px 1px rgb(0 0 0 / 0.03), 0 2px 4px rgb(0 0 0 / 0.04),
+		0 8px 16px -4px rgb(0 0 0 / 0.08);
+
+	/* Échelle typographique fluide — interpolée entre 400px et 1536px de viewport */
+	--text-xs: clamp(0.75rem, 0.728rem + 0.088vw, 0.8125rem);
+	--text-xs--line-height: 1.5;
+
+	--text-sm: clamp(0.875rem, 0.853rem + 0.088vw, 0.9375rem);
+	--text-sm--line-height: 1.5;
+
+	--text-base: clamp(1rem, 0.956rem + 0.176vw, 1.125rem);
+	--text-base--line-height: 1.6;
+
+	--text-lg: clamp(1.125rem, 1.081rem + 0.176vw, 1.25rem);
+	--text-lg--line-height: 1.6;
+
+	--text-xl: clamp(1.25rem, 1.162rem + 0.352vw, 1.5rem);
+	--text-xl--line-height: 1.4;
+
+	--text-2xl: clamp(1.5rem, 1.368rem + 0.528vw, 1.875rem);
+	--text-2xl--line-height: 1.3;
+
+	--text-3xl: clamp(1.875rem, 1.743rem + 0.528vw, 2.25rem);
+	--text-3xl--line-height: 1.25;
+
+	--text-4xl: clamp(2.25rem, 1.986rem + 1.056vw, 3rem);
+	--text-4xl--line-height: 1.15;
+
+	--text-5xl: clamp(3rem, 2.736rem + 1.056vw, 3.75rem);
+	--text-5xl--line-height: 1.1;
+
+	--text-6xl: clamp(3.75rem, 3.398rem + 1.409vw, 4.75rem);
+	--text-6xl--line-height: 1.05;
+
+	--text-7xl: clamp(4.5rem, 3.972rem + 2.113vw, 6rem);
+	--text-7xl--line-height: 1;
+}
