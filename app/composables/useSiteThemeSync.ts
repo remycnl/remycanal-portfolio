@@ -19,14 +19,12 @@ export function useSiteThemeSync() {
 		() => visibleRoute.value.meta.footerTheme ?? DEFAULT_SITE_THEME
 	)
 
-	// `data-theme` on <html> drives the page background and every themed variable.
 	useHead({
 		htmlAttrs: { "data-theme": siteTheme },
 	})
 
 	let themeTimeout: ReturnType<typeof setTimeout> | undefined
 
-	// Watches the theme, not the path: opening or closing an overlay changes nothing.
 	watch(routeTheme, (theme) => {
 		clearTimeout(themeTimeout)
 		themeTimeout = setTimeout(() => {

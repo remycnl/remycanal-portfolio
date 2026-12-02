@@ -48,7 +48,6 @@ export function useWorkShapes(
 		const el = grid.value
 		if (!el) return
 
-		// La première notification arrive avant le premier paint : mesure initiale incluse.
 		observer = new ResizeObserver(([entry]) => {
 			const width = entry?.contentRect.width ?? 0
 			if (Math.abs(width - lastWidth) < 1) return

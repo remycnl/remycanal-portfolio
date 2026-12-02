@@ -39,10 +39,6 @@ export function useElementPop(
 			"(prefers-reduced-motion: reduce)"
 		).matches
 
-		/*
-		 * Reduced motion :
-		 * on affiche directement l'élément.
-		 */
 		if (prefersReducedMotion) {
 			gsap.set(el, {
 				opacity: 1,

@@ -8,7 +8,6 @@ type ElementRef = Readonly<ShallowRef<HTMLElement | null>>
 type SpringKey = "focus" | "press" | "skew" | "shift" | "pointerX" | "pointerY"
 type SpringRecord = Record<SpringKey, number>
 type Smooth = (rate: number) => number
-/** `scroll` : desktop, piloté par le scroll. `drag` / `spring` : responsive, piloté au doigt ou aux flèches. */
 type Phase = "scroll" | "drag" | "spring"
 
 export interface CarouselPointer {
@@ -282,7 +281,6 @@ function createEngine(config: EngineConfig): Engine | undefined {
 		snapProgress =
 			distance > 0 ? centers.map((center) => clamp(center / distance, 0, 1)) : [0]
 
-		// Seul le desktop a besoin d'une piste de scroll ; en responsive la section garde sa hauteur.
 		if (!isMobile) section.style.height = `${viewport.clientHeight + distance}px`
 	}
 
@@ -538,7 +536,6 @@ function createEngine(config: EngineConfig): Engine | undefined {
 				const dy = event.clientY - drag.startY
 				if (Math.hypot(dx, dy) < DRAG_SLOP) return
 
-				// Geste vertical : on rend la main au scroll de la page.
 				if (Math.abs(dy) > Math.abs(dx)) {
 					drag.pointerId = -1
 					if (drag.catching) release(event.timeStamp, false)

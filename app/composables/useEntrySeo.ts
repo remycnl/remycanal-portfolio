@@ -9,7 +9,6 @@ interface EntrySeo {
 	tags?: string[]
 }
 
-/** SEO and social sharing tags of a content page. */
 export function useEntrySeo({
 	title,
 	description,

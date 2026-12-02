@@ -1,7 +1,6 @@
 export interface NextEntry {
 	path: string
 	title: string
-	/** Position de la suivante, à partir de 1. */
 	index: number
 	total: number
 }
@@ -9,7 +8,6 @@ export interface NextEntry {
 type Collection = "blog" | "playground" | "work"
 type Entry = { path: string; title: string }
 
-/** `/work/foo/` et `/work/foo` désignent la même page. */
 const clean = (path: string) => (path.length > 1 ? path.replace(/\/+$/, "") : path)
 
 /**
@@ -32,7 +30,6 @@ export async function useNextEntry(collection: Collection) {
 		{ default: () => [] as Entry[] }
 	)
 
-	// Créé avant l'`await` : il reste rattaché au composant qui appelle.
 	const next = computed<NextEntry | null>(() => {
 		const entries = request.data.value
 		const current = entries.findIndex((entry) => clean(entry.path) === clean(route.path))

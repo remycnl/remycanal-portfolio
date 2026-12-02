@@ -20,7 +20,6 @@ interface CardGridOptions {
 interface CardGridContext {
 	theme: CardTheme
 	tint: CardTint
-	/** Position of a card in the row-by-row reveal. Call it once the layout is stable. */
 	slotFor: (card: HTMLElement) => RevealSlot
 	onEnter: () => void
 	onLeave: () => void

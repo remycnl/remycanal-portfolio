@@ -58,16 +58,6 @@ export function useDraggableSticker(
 
 		if (prefersReducedMotion) return
 
-		/*
-		 * Le parent [data-drag-bounds] devient la zone
-		 * dans laquelle le sticker peut être déplacé.
-		 *
-		 * Dans le header :
-		 *
-		 * fixed inset-0
-		 *
-		 * donc toute la fenêtre.
-		 */
 		const boundsEl =
 			el.closest<HTMLElement>("[data-drag-bounds]") ?? document.documentElement
 
@@ -85,15 +75,8 @@ export function useDraggableSticker(
 
 		let elevated = false
 
-		/*
-		 * Tilt lissé.
-		 */
 		let smoothedTilt = 0
 
-		/*
-		 * Une seule source de vérité pour la rotation
-		 * pendant le drag.
-		 */
 		const rotateTo = gsap.quickTo(el, "rotation", {
 			duration: 0.25,
 			ease: "power2.out",
@@ -114,13 +97,6 @@ export function useDraggableSticker(
 			},
 
 			onPress() {
-				/*
-				 * Le z-index élevé reste dans le stacking context
-				 * de l'overlay.
-				 *
-				 * La box noire étant dans un stacking context z-10
-				 * supérieur à l'overlay z-0, elle reste toujours devant.
-				 */
 				if (!elevated) {
 					gsap.set(el, {
 						zIndex: 999,

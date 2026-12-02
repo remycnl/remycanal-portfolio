@@ -13,6 +13,10 @@ useStackSection(heroRef, {
 		ref="heroRef"
 		class="section-p-x pb-section bg-grid-white relative flex h-svh w-full flex-col items-center justify-center overflow-hidden bg-white text-black shadow-xl"
 	>
+		<HomeHeroMessage
+			message="Hey, I'm looking for an internship"
+			icon="/logos/R-lime.svg"
+		/>
 		<UiGridBeams theme="white" />
 		<div
 			class="pointer-events-none absolute bottom-0 left-0 z-10 select-none"

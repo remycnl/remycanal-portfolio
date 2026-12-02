@@ -9,7 +9,6 @@ const REVEAL_OVERLAP_MS = 1000
 export async function waitForAppReady(): Promise<void> {
 	const { isRevealing } = useLoadingState()
 
-	// Navigation interne ou loader déjà passé : aucune attente
 	if (isRevealing.value) return
 
 	await new Promise<void>((resolve) => {

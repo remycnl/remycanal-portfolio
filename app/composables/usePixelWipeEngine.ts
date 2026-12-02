@@ -81,7 +81,6 @@ export function createPixelWipeEngine(options: PixelWipeEngineOptions) {
 
 	let ctx: CanvasRenderingContext2D | null = null
 	let cells: PixelCell[] = []
-	// Bords des colonnes / lignes en pixels PHYSIQUES entiers, partagés entre voisines.
 	let xEdges: number[] = []
 	let yEdges: number[] = []
 	let tickerCb: ((time: number, deltaMs: number) => void) | null = null
@@ -93,7 +92,6 @@ export function createPixelWipeEngine(options: PixelWipeEngineOptions) {
 	let pendingResize = false
 	let lastBase = "#000000"
 
-	// Rectangle de travail réutilisé (aucune allocation par frame).
 	const box = { x: 0, y: 0, w: 0, h: 0 }
 
 	function resolveCellSize() {
@@ -109,8 +107,6 @@ export function createPixelWipeEngine(options: PixelWipeEngineOptions) {
 	}
 
 	function resize() {
-		// Réallouer le canvas en pleine animation l'efface et coûte cher :
-		// on diffère jusqu'à la fin du run.
 		if (running) {
 			pendingResize = true
 			return
@@ -122,8 +118,6 @@ export function createPixelWipeEngine(options: PixelWipeEngineOptions) {
 		const { width, height } = getSize()
 		if (width <= 0 || height <= 0) return
 
-		// Pas de plafond de DPR par défaut : un buffer plus petit que l'écran serait ré-étiré
-		// (bords flous). `maxPixels` permet de plafonner si le GPU est le goulot.
 		let nextDpr = window.devicePixelRatio || 1
 		const cssArea = width * height
 		if (cssArea * nextDpr * nextDpr > maxPixels) nextDpr = Math.sqrt(maxPixels / cssArea)
@@ -135,7 +129,6 @@ export function createPixelWipeEngine(options: PixelWipeEngineOptions) {
 		dpr = nextDpr
 		bufW = w
 		bufH = h
-		// La taille CSS est gérée par le CSS (100 % du conteneur), pas ici.
 		canvas.width = w
 		canvas.height = h
 		ctx = canvas.getContext("2d")
@@ -168,8 +161,6 @@ export function createPixelWipeEngine(options: PixelWipeEngineOptions) {
 				const norm = directionNorm(direction, col, row, cols, rows)
 				const based = invert ? 1 - norm : norm
 				const t = Math.min(based * (1 - spread) + Math.random() * spread, 1)
-				// Même cadence de vague qu'avant (via l'inverse de l'ease), mais exprimée
-				// en temps réel pour que chaque cellule ait la même durée de vie.
 				list.push({ col, row, start: inverseEase(t) * (1 - sparkLife) })
 			}
 		}
@@ -321,7 +312,6 @@ export function createPixelWipeEngine(options: PixelWipeEngineOptions) {
 
 			const borderPx = Math.max(1, Math.round(strokeWidth * dpr))
 
-			// État de départ explicite : transparent pour "in", plein pour "out".
 			paintFull(mode === "in" ? "out" : "in", colors.base)
 
 			running = true
@@ -332,8 +322,6 @@ export function createPixelWipeEngine(options: PixelWipeEngineOptions) {
 			let settlePointer = 0
 
 			tickerCb = (_time: number, deltaMs: number) => {
-				// L'horloge démarre à la PREMIÈRE frame : une tâche longue entre l'appel de run()
-				// et le premier rendu ne mange plus le début de l'animation.
 				if (started) elapsed += Math.min(deltaMs, MAX_FRAME_MS)
 				else started = true
 
@@ -355,8 +343,6 @@ export function createPixelWipeEngine(options: PixelWipeEngineOptions) {
 					settlePointer++
 				}
 
-				// Incrémental : on ne dessine QUE ce qui change cette frame.
-				// Une cellule qui s'allume et se pose dans la même frame (grosse frame) saute le voile.
 				paintSpark(
 					c2d,
 					Math.max(prevSpark, settlePointer),

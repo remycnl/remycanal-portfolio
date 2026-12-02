@@ -52,7 +52,6 @@ async function waitForQuietFrames(quietFrames: number, budgetMs: number): Promis
 
 		if (delta > 4) baseline = Math.min(baseline, delta)
 
-		// Les deux premières frames servent seulement à calibrer le seuil.
 		if (seen <= 2) continue
 
 		quiet = delta <= Math.max(24, baseline * 1.5) ? quiet + 1 : 0

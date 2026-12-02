@@ -193,7 +193,6 @@ export function useCursorStickers(
 		for (const item of [...live]) release(item)
 	}
 
-	// Réactivité dans le setup (et non dans un contexte GSAP) : le watcher suit le cycle de vie du composant.
 	let mounted = false
 
 	watch(enabled, (on) => {

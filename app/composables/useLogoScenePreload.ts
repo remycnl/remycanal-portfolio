@@ -90,8 +90,6 @@ export function useLogoScenePreload(
 				isReady.value = true
 			})
 			.catch((error) => {
-				// L'entrée du cache est supprimée par acquireLogoSceneAssets en cas d'échec :
-				// il n'y a donc plus de référence à relâcher.
 				acquired = false
 
 				console.error("[useLogoScenePreload] Échec du préchargement.", modelUrl, error)

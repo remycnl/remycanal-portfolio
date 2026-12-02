@@ -13,7 +13,7 @@ minimumReleaseAgeExclude:
   - nuxt@4.5.2 || 4.7.1
   - "@vue/language-core@3.3.12"
   - vue-tsc@3.3.12
-  - vue-router@5.4.0 || 5.6.0
+  - vue-router@5.4.0 || 5.6.0 || 5.6.1
   - "@takumi-rs/core-darwin-arm64@2.16.2 || 2.18.1 || 2.20.0"
   - "@takumi-rs/core-darwin-x64@2.16.2 || 2.18.1 || 2.20.0"
   - "@takumi-rs/core-linux-arm64-gnu@2.16.2 || 2.18.1 || 2.20.0"

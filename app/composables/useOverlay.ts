@@ -20,7 +20,6 @@ export function useOverlay() {
 		const behind = overlay.background
 		if (!behind) return
 
-		// Opened from that page: closing is going back, so the history stays clean.
 		if (window.history.state?.back === behind.fullPath) router.back()
 		else router.push(behind.fullPath)
 	}

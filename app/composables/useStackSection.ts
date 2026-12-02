@@ -50,7 +50,6 @@ export function useStackSection(
 
 			mm.add(QUERIES, (context) => {
 				const parent = el.parentElement
-				// L'élément a été démonté ou détaché entre-temps : on ne fait rien
 				if (!parent || !el.isConnected) return
 
 				const bp = (["mobile", "tablet", "desktop"] as Breakpoint[]).find(
@@ -175,8 +174,6 @@ export function useStackSection(
 						nextSection.style.isolation = ""
 					}
 
-					// Ne réinsère `el` que s'il est encore dans le wrapper :
-					// si Vue l'a déjà retiré au démontage, on évite un nœud orphelin.
 					if (el!.parentElement === wrapper) {
 						wrapper.parentElement?.insertBefore(el!, wrapper)
 					}

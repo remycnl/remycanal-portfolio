@@ -9,15 +9,10 @@ export function useScrollRefresh() {
 		;(nuxtApp as any).$ScrollTrigger?.refresh()
 	}
 
-	/**
-	 * Un refresh force des layouts (30 à 50 ms avec des pins) : pendant que la vague couvre ou
-	 * découvre l'écran, il se verrait. Écran couvert ou aucune transition : il part tout de suite.
-	 */
 	function isUncovering() {
 		return usePageTransitionActive().value && !usePageCovered().value
 	}
 
-	/** Une seule exécution, juste après la fin de la transition, quand le thread est au repos. */
 	function flushAfterTransition() {
 		if (deferredFlushPending) return
 		deferredFlushPending = true

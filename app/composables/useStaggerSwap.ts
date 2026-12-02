@@ -1,7 +1,6 @@
 type Variant = "pop" | "soft"
 
 interface Phase {
-	/** Scale at the "hidden" end: start value on enter, end value on leave. */
 	scale: number
 	duration: number
 	fadeDuration: number
@@ -29,12 +28,9 @@ const PRESETS: Record<Variant, { enter: Phase; leave: Phase }> = {
 		enter: {
 			scale: 0.6,
 			duration: 0.7,
-			// Fast fade: the element is fully visible while the spring is still moving.
 			fadeDuration: 0.28,
 			fadeDelay: 0,
 			stagger: 0.055,
-			// Soft bounce: reaches full size at ~40 % of the duration (same speed as before),
-			// then a single ~3 % overshoot. Raise the 1.5 for more bounce, lower it for less.
 			ease: "back.out(1.5)",
 			fadeEase: "power2.out",
 		},
@@ -44,7 +40,6 @@ const PRESETS: Record<Variant, { enter: Phase; leave: Phase }> = {
 			fadeDuration: 0.22,
 			fadeDelay: 0.1,
 			stagger: 0.03,
-			// back.in = small anticipation swell before collapsing.
 			ease: "back.in(2)",
 			fadeEase: "power2.in",
 		},
@@ -123,7 +118,6 @@ export function useStaggerSwap() {
 			const { scale, duration, fadeDuration, fadeDelay, stagger, ease, fadeEase } =
 				PRESETS[variant].leave
 
-			// The form leaves bottom → top (reverse of how it appeared).
 			const rank = variant === "pop" ? items.length - 1 - index : index
 			const at = rank * stagger
 

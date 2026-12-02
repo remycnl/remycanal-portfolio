@@ -1,6 +1,5 @@
 export type CreditItem = { name: string; url?: string; note?: string }
 
-// Tout est modifiable ici. Une entrée sans `url` s'affiche sans lien.
 export const CREDITS = {
 	year: `2024-${new Date().getFullYear()}`,
 
@@ -9,7 +8,7 @@ export const CREDITS = {
 			name: "Lineal",
 			url: "https://velvetyne.fr/fonts/lineal/",
 			note: "by Velvetyne Type Foundry",
-		}, // ajoute auteur / fonderie / lien
+		},
 		{
 			name: "VG5000",
 			url: "https://velvetyne.fr/fonts/vg5000/",
@@ -33,7 +32,6 @@ export const CREDITS = {
 		{ name: "Vercel", url: "https://vercel.com" },
 	] as CreditItem[],
 
-	// Si tu es dans cette liste : une grande source d'inspiration. Ex. { name: "Nom", url: "https://..." }
 	inspirations: [
 		{ name: "Eduard Bodak", url: "https://www.eduardbodak.com/" },
 		{ name: "Elaine Yu", url: "https://www.elaineyu.design/" },
@@ -41,7 +39,6 @@ export const CREDITS = {
 		{ name: "Alvin Leung", url: "https://alvinn.design/" },
 	] as CreditItem[],
 
-	// Projets clients cités (avec leur accord). Ex. { name: "Client", url: "https://...", note: "Design & dev, 2026" }
 	clients: [
 		{ name: "Client", url: "https://...", note: "Design & dev, 2026" },
 		{ name: "Client", url: "https://...", note: "Design & dev, 2026" },

@@ -34,9 +34,6 @@ export function useWiggle(
 					.to(el, { rotation: -6, duration: 0.11, ease: "power1.inOut" })
 					.to(el, { rotation: 4, duration: 0.1, ease: "power1.inOut" })
 					.to(el, { rotation: 0, duration: 0.16, ease: "power2.out" })
-				// Timeline retournée : GSAP 3 la rend "thenable", ce qui permet
-				// à l'appelant de faire `await wiggle()` pour attendre sa fin
-				// réelle plutôt que de deviner sa durée avec un setTimeout.
 				return wiggleTl
 			}
 

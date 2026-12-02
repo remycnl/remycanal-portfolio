@@ -1,9 +1,3 @@
-/**
- * Versions des GLB : à incrémenter quand un fichier de /public/models change.
- * Elles sont ajoutées en query string pour pouvoir servir /models/** avec un
- * cache immutable d'un an (cf. routeRules dans nuxt.config.ts) sans jamais
- * rester bloqué sur une ancienne version.
- */
 const LOGO_MODEL_VERSION = "1"
 const CHARACTER_MODEL_VERSION = "1"
 
