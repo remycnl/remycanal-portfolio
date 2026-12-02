@@ -343,8 +343,7 @@ async function collapse() {
 				easing: EASE_CLOSE,
 				fill: "forwards",
 			}).finished
-		} catch {
-		}
+		} catch {}
 	}
 
 	covered.value = false

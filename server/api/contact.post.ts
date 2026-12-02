@@ -370,7 +370,6 @@ function isTrustedOrigin(event: H3Event, origin: string): boolean {
 	}
 }
 
-
 export default defineEventHandler(async (event) => {
 	assertMethod(event, "POST")
 

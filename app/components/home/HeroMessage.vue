@@ -100,17 +100,17 @@ onBeforeUnmount(() => {
 <template>
 	<div
 		ref="root"
-		class="pointer-events-none invisible absolute right-5 bottom-5 z-50 origin-bottom-right opacity-0"
+		class="pointer-events-none invisible absolute right-3 bottom-3 z-50 origin-bottom-right opacity-0 sm:right-5 sm:bottom-5"
 	>
 		<NuxtLink
 			:to="to"
-			class="group border-black-light font-vg5000 pointer-events-auto inline-flex max-w-[calc(100vw-2.5rem)] cursor-pointer touch-manipulation items-center gap-2.5 rounded-lg border bg-black text-[0.9375rem] text-white no-underline transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] outline-none select-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-white/60 active:scale-[0.95] active:duration-100 active:ease-out motion-reduce:transition-none motion-reduce:active:scale-100"
-			:class="icon ? 'p-1.5 pr-4' : 'px-4 py-3'"
+			class="group border-black-light font-vg5000 pointer-events-auto inline-flex max-w-[calc(100vw-1.5rem)] cursor-pointer touch-manipulation items-center gap-[0.65em] rounded-[0.5em] border bg-black text-[0.5625rem] text-white no-underline transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] outline-none select-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-white/60 active:scale-[0.95] active:duration-100 active:ease-out motion-reduce:transition-none motion-reduce:active:scale-100 sm:max-w-[calc(100vw-2.5rem)] sm:text-[0.75rem] lg:text-[0.9375rem]"
+			:class="icon ? 'p-[0.4em] pr-[1em]' : 'px-[1em] py-[0.8em]'"
 		>
 			<span
 				v-if="icon"
 				ref="iconEl"
-				class="bg-black-light grid size-9 shrink-0 place-items-center rounded-md p-2"
+				class="bg-black-light grid size-[2.4em] shrink-0 place-items-center rounded-[0.4em] p-[0.55em]"
 				aria-hidden="true"
 			>
 				<img
@@ -130,7 +130,7 @@ onBeforeUnmount(() => {
 					{{ message }}
 				</span>
 				<span
-					class="col-start-1 row-start-1 flex translate-y-full items-center justify-between gap-4 py-[0.35em] whitespace-nowrap transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:translate-y-0 group-focus-visible:translate-y-0 motion-reduce:transition-none"
+					class="col-start-1 row-start-1 flex translate-y-full items-center justify-between gap-[1em] py-[0.35em] whitespace-nowrap transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:translate-y-0 group-focus-visible:translate-y-0 motion-reduce:transition-none"
 					aria-hidden="true"
 				>
 					<span class="text-fit">{{ hoverMessage }}</span>
