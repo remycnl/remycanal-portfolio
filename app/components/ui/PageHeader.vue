@@ -14,8 +14,12 @@ interface Props {
 	shape?: HeaderShape
 }
 
-const { tint = "lime", titleTag = "h2", stickers = [], shape = "triangles" } =
-	defineProps<Props>()
+const {
+	tint = "lime",
+	titleTag = "h2",
+	stickers = [],
+	shape = "triangles",
+} = defineProps<Props>()
 
 const tones: Record<
 	CardTint,
