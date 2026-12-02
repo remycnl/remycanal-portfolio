@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import Media from "./Media.vue"
-
 defineProps<{
 	src: string
 	alt?: string
@@ -11,7 +9,7 @@ defineProps<{
 </script>
 
 <template>
-	<Media
+	<LazyMedia
 		as="span"
 		:src="src"
 		:alt="alt"

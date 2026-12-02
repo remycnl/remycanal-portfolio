@@ -1,50 +1,40 @@
 <script setup lang="ts">
-/**
- * HeroMessage : pastille d'annonce qui "pop" sur le hero, puis s'efface au scroll.
- *
- * Attend dans l'ordre : polices prêtes + loader (rideau) → fin de la transition de page → `delay`.
- * Une temporisation de sécurité garantit que le message apparaît même si un signal ne vient jamais.
- *
- * À placer dans le hero (le parent direct doit être en `position: relative`).
- *
- * Deux couches d'animation séparées pour ne jamais se marcher dessus :
- *  - `root`  → disparition au scroll (scrub, réversible)
- *  - `pill`  → intro (pop + mots masqués + icône)
- */
 const props = withDefaults(
 	defineProps<{
 		message: string
-		/** Pause supplémentaire (s) une fois la page prête, avant l'apparition. */
-		delay?: number
-		/** Distance de scroll (px) au bout de laquelle le message a totalement disparu. */
-		hideDistance?: number
-		/** Chemin de l'image affichée à gauche du message (ex : /logo/R-lime.svg). Optionnel. */
+		hoverMessage: string
+		to: string
 		icon?: string
+		delay?: number
 	}>(),
-	{ delay: 0.2, hideDistance: 100 }
+	{ delay: 0.2 }
 )
 
-/** Filet de sécurité : le message s'affiche quoi qu'il arrive passé ce délai. */
 const SAFETY_TIMEOUT_MS = 6000
 
-const { gsap, SplitText } = useGsap()
+const { gsap } = useGsap()
 const fontsReady = useFontsReady()
 
 const root = ref<HTMLElement | null>(null)
-const pill = ref<HTMLElement | null>(null)
 const iconEl = ref<HTMLElement | null>(null)
-const label = ref<HTMLElement | null>(null)
+const textEl = ref<HTMLElement | null>(null)
 
-let ctx: ReturnType<typeof gsap.context> | undefined
-let idle: ReturnType<typeof gsap.to> | undefined
+let tl: ReturnType<typeof gsap.timeline> | undefined
 let disposed = false
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
+async function preloadIcon() {
+	if (!props.icon) return
+	const img = new Image()
+	img.src = props.icon
+	await img.decode().catch(() => {})
+}
+
 async function whenPageIsReady() {
 	await Promise.race([
 		(async () => {
-			await Promise.all([waitForFontsReady(fontsReady), waitForAppReady()])
+			await Promise.all([waitForFontsReady(fontsReady), waitForAppReady(), preloadIcon()])
 			await waitForPageTransition()
 		})(),
 		sleep(SAFETY_TIMEOUT_MS),
@@ -52,164 +42,101 @@ async function whenPageIsReady() {
 	await sleep(props.delay * 1000)
 }
 
-function playIntro(reduced: boolean) {
-	if (!pill.value || !label.value) return
+function pop() {
+	const el = root.value
+	if (!el) return
 
-	// Mouvement réduit : simple fondu, pas de split ni d'animation continue
-	if (reduced) {
-		gsap.to(pill.value, { autoAlpha: 1, duration: 0.4, ease: "power1.out" })
+	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		tl = gsap.timeline().to(el, { autoAlpha: 1, duration: 0.4, ease: "power1.out" })
 		return
 	}
 
-	const split = SplitText.create(label.value, {
-		type: "words",
-		mask: "words", // GSAP ≥ 3.13
-	})
+	const parts = [el, iconEl.value, textEl.value].filter(Boolean) as HTMLElement[]
+	gsap.set(parts, { willChange: "transform, opacity" })
 
-	const tl = gsap.timeline({
-		paused: true,
+	tl = gsap.timeline({
 		defaults: { ease: "expo.out" },
 		onComplete: () => {
-			// DOM propre une fois l'intro terminée + respiration discrète de l'icône
-			split.revert()
-			if (!iconEl.value) return
-			idle = gsap.to(iconEl.value, {
-				scale: 1.08,
-				duration: 1.6,
-				ease: "sine.inOut",
-				yoyo: true,
-				repeat: -1,
-			})
+			gsap.set(parts, { clearProps: "transform,willChange" })
 		},
 	})
 
 	tl.fromTo(
-		pill.value,
-		{ autoAlpha: 0, y: 24, scale: 0.9 },
-		{ autoAlpha: 1, y: 0, scale: 1, duration: 1 }
+		el,
+		{ autoAlpha: 0, y: 40, scale: 0.8 },
+		{ autoAlpha: 1, y: 0, scale: 1, duration: 1.3 }
 	)
-	if (iconEl.value) {
-		tl.from(iconEl.value, { scale: 0, rotation: -30, duration: 0.9, ease: "back.out(2.4)" }, 0.1)
-	}
-	tl.from(split.words, { yPercent: 110, duration: 0.8, stagger: 0.05 }, 0.2)
 
-	// Page rechargée déjà scrollée : on saute l'intro, le message reviendra proprement en haut de page
-	if (window.scrollY > props.hideDistance) tl.progress(1)
-	else tl.play()
+	if (iconEl.value) {
+		tl.fromTo(
+			iconEl.value,
+			{ scale: 0.4, rotation: -24 },
+			{ scale: 1, rotation: 0, duration: 1.1, ease: "back.out(2.6)" },
+			0.12
+		)
+	}
+
+	if (textEl.value) {
+		tl.fromTo(
+			textEl.value,
+			{ autoAlpha: 0, x: -12 },
+			{ autoAlpha: 1, x: 0, duration: 1 },
+			0.18
+		)
+	}
 }
 
-onMounted(() => {
-	const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
-	ctx = gsap.context(() => {
-		// Disparition au scroll : fluide (scrub lissé) et réversible
-		gsap.to(root.value, {
-			autoAlpha: 0,
-			y: reduced ? 0 : -14,
-			scale: reduced ? 1 : 0.97,
-			ease: "none",
-			scrollTrigger: {
-				start: 0,
-				end: props.hideDistance,
-				scrub: 0.35,
-				// Inutile de faire respirer l'icône quand tout est invisible
-				onUpdate: (self) => idle?.paused(self.progress > 0.98),
-			},
-		})
-	}, root.value ?? undefined)
-
-	// Le travail asynchrone passe par ctx.add pour que tout soit nettoyé au démontage
-	whenPageIsReady().then(() => {
-		if (disposed) return
-		ctx?.add(() => playIntro(reduced))
-	})
+onMounted(async () => {
+	await whenPageIsReady()
+	if (!disposed) pop()
 })
 
 onBeforeUnmount(() => {
 	disposed = true
-	idle?.kill()
-	ctx?.revert()
+	tl?.kill()
 })
 </script>
 
 <template>
-	<div ref="root" class="hero-message">
-		<p ref="pill" class="hero-message__pill" :class="{ 'hero-message__pill--icon': icon }" role="status">
-			<span v-if="icon" ref="iconEl" class="hero-message__icon" aria-hidden="true">
-				<img :src="icon" alt="" width="20" height="20" decoding="async" />
+	<div
+		ref="root"
+		class="pointer-events-none invisible absolute right-5 bottom-5 z-50 origin-bottom-right opacity-0"
+	>
+		<NuxtLink
+			:to="to"
+			class="group border-black-light font-vg5000 pointer-events-auto inline-flex max-w-[calc(100vw-2.5rem)] cursor-pointer touch-manipulation items-center gap-2.5 rounded-lg border bg-black text-[0.9375rem] text-white no-underline transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] outline-none select-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-white/60 active:scale-[0.95] active:duration-100 active:ease-out motion-reduce:transition-none motion-reduce:active:scale-100"
+			:class="icon ? 'p-1.5 pr-4' : 'px-4 py-3'"
+		>
+			<span
+				v-if="icon"
+				ref="iconEl"
+				class="bg-black-light grid size-9 shrink-0 place-items-center rounded-md p-2"
+				aria-hidden="true"
+			>
+				<img
+					:src="icon"
+					alt=""
+					width="20"
+					height="20"
+					decoding="async"
+					class="block size-full object-contain"
+				/>
 			</span>
-			<span ref="label" class="hero-message__label">{{ message }}</span>
-		</p>
+
+			<span ref="textEl" class="my-[-0.35em] grid overflow-clip">
+				<span
+					class="text-fit col-start-1 row-start-1 block py-[0.35em] whitespace-nowrap transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:-translate-y-full group-focus-visible:-translate-y-full motion-reduce:transition-none"
+				>
+					{{ message }}
+				</span>
+				<span
+					class="col-start-1 row-start-1 flex translate-y-full items-center justify-between gap-4 py-[0.35em] whitespace-nowrap transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:translate-y-0 group-focus-visible:translate-y-0 motion-reduce:transition-none"
+					aria-hidden="true"
+				>
+					<span class="text-fit">{{ hoverMessage }}</span>
+					<span class="text-fit">→</span>
+				</span>
+			</span>
+		</NuxtLink>
 	</div>
 </template>
-
-<style scoped>
-.hero-message {
-	--_fg: var(--hero-message-fg, #12131a);
-	--_bg: var(--hero-message-bg, rgb(255 255 255 / 0.78));
-
-	position: absolute;
-	inset-inline: 0;
-	bottom: var(--hero-message-bottom, clamp(1.25rem, 4vh, 2.5rem));
-	z-index: 5;
-	display: flex;
-	justify-content: center;
-	padding-inline: 1rem;
-	/* ne bloque jamais les CTA du hero */
-	pointer-events: none;
-}
-
-.hero-message__pill {
-	/* masqué dès le SSR : pas de flash avant l'intro (GSAP prend le relais via autoAlpha) */
-	visibility: hidden;
-	opacity: 0;
-
-	display: inline-flex;
-	align-items: center;
-	gap: 0.7rem;
-	max-width: min(100%, 34rem);
-	margin: 0;
-	padding: 0.7rem 1.15rem;
-	border-radius: 999px;
-	color: var(--_fg);
-	background: var(--_bg);
-	-webkit-backdrop-filter: blur(14px) saturate(1.4);
-	backdrop-filter: blur(14px) saturate(1.4);
-	box-shadow:
-		0 0 0 1px rgb(18 19 26 / 0.06),
-		0 10px 30px -10px rgb(18 19 26 / 0.22);
-	font-size: 0.9375rem;
-	font-weight: 500;
-	letter-spacing: -0.01em;
-	line-height: 1.3;
-}
-
-.hero-message__pill--icon {
-	padding: 0.4rem 1.15rem 0.4rem 0.4rem;
-}
-
-.hero-message__icon {
-	flex: none;
-	display: grid;
-	place-items: center;
-	width: 2.25rem;
-	height: 2.25rem;
-	/* l'image occupe tout son espace : le padding crée l'air autour du logo */
-	padding: 0.55rem;
-	border-radius: 50%;
-	background: var(--hero-message-icon-bg, #12131a);
-	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
-}
-
-.hero-message__icon img {
-	display: block;
-	width: 100%;
-	height: 100%;
-	object-fit: contain;
-}
-
-.hero-message__label {
-	/* évite que les descendantes soient coupées par le masque des mots */
-	padding-block: 0.1em;
-}
-</style>
