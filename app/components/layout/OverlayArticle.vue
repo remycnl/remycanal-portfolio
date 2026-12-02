@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import Media from "@/components/content/Media.vue"
 import type { MetaItem } from "@/components/layout/OverlayMeta.vue"
 import type { NextEntry } from "@/composables/useNextEntry"
 import { OVERLAY_REVEAL_THEME } from "@/composables/useOverlayReveal"
@@ -90,7 +89,7 @@ onMounted(() => overlay.scroller?.scrollTo({ top: 0, behavior: "instant" }))
 			</header>
 
 			<div v-if="heroSrc" class="mt-12 lg:mt-16">
-				<Media
+				<LazyMedia
 					:src="heroSrc"
 					:poster="video ? image : undefined"
 					:width="imageWidth"
