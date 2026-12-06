@@ -1,6 +1,8 @@
 declare module "#app" {
 	interface PageMeta {
 		footerTheme?: import("@/types/theme").SiteTheme
+		/** Colour theme for the pointer click effect, independent from the footer. */
+		clickEffectTheme?: import("@/types/theme").ClickEffectTheme
 		transitionBase?: string
 		transitionAccent?: string
 		transitionDirection?: import("@/types/pixel-wipe").ResponsivePixelWipeDirection

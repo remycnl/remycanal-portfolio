@@ -23,7 +23,7 @@
 		<div
 			class="p-edge pointer-events-none absolute top-25 left-0 flex items-center lg:inset-0"
 		>
-			<h1 class="pointer-events-auto">
+			<h1 v-text-reveal="{ immediate: true, theme: 'lime' }" class="pointer-events-auto">
 				Bonjour!
 				<br />
 				I'm a French creative developer and designer.

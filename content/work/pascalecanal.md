@@ -10,11 +10,11 @@ client: Pascale Canal
 role: Brand identity, UI/UX design, development
 url: https://www.pascalecanal.fr/
 tags:
-  - Identité
-  - Site web
+  - Identity
+  - Website
   - E-commerce
   - UI/UX
-  - Développement
+  - Development
 ---
 
 Pascale Canal is a French painter. She wanted a place online where people can see her paintings properly, buy the originals, and read the story behind each one. I designed and built the whole site.

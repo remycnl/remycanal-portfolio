@@ -10,9 +10,9 @@ client: Sharewood
 role: Brand identity, UI/UX design
 url: https://sharewood.team/
 tags:
-  - Identité
+  - Identity
   - Branding
-  - Site web
+  - Website
   - UI/UX
 ---
 

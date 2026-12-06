@@ -4,7 +4,7 @@ description: "Brand identity and website for a Lyon notary office that was chang
 date: "2023-10"
 tone: "#FFEA8D"
 featured: false
-tags: ["Identité", "Site web", "UI/UX", "Développement"]
+tags: ["Identity", "Website", "UI/UX", "Development"]
 image: "/works/officedeslumieres/og_image.png"
 # video: /works/officedeslumieres/demo.mp4
 client: Office des lumières

@@ -55,7 +55,6 @@ const {
 
 const grid = useCardGridContext()
 const isOpening = useOpening()
-const { arm } = useOverlay()
 
 const tones: Record<CardTheme, { title: string; text: string; date: string }> = {
 	white: { title: "text-black", text: "text-black/60", date: "text-black/40" },
@@ -150,7 +149,6 @@ function onClick(event: MouseEvent) {
 	if (!isPlainClick(event)) return
 
 	if (overlay) {
-		arm(event)
 		return
 	}
 

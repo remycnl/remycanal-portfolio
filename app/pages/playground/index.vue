@@ -10,6 +10,7 @@ interface PlaygroundCard {
 
 definePageMeta({
 	footerTheme: "lime",
+	clickEffectTheme: "lime",
 	transitionBase: "var(--color-black)",
 	transitionAccent: "var(--color-lime)",
 	transitionDirection: { desktop: "corners", mobile: "top" },

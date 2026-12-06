@@ -47,6 +47,12 @@
 			<div
 				class="max-w-[42ch] text-lg leading-snug md:col-span-4 md:col-start-9 md:text-xl"
 			>
+				<span
+					class="font-vg5000 box-fit mb-6 inline-flex w-fit items-center justify-center rounded-sm bg-black-light text-xs text-lime sm:text-sm [--fit-x:1em] [--fit-y:0.6em]"
+					v-text-reveal="{ theme: 'white' }"
+				>
+					About me
+				</span>
 				<div v-text-reveal>
 					<p>
 						I'm Rémy. I design the interface, write the code behind it, then fix whatever

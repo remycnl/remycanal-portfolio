@@ -114,7 +114,7 @@ const {
 
 useStackRoll({ scope: stageRef, index: activeIndex })
 
-const { arm, overlay } = useOverlay()
+const { overlay } = useOverlay()
 
 const isBadgeVisible = computed(() => isBadgeActive.value && !overlay.locked)
 const badge = useBadgePresentation({
@@ -262,7 +262,6 @@ const pad = (n: number) => String(n).padStart(2, "0")
 								@pointerdown="onCardPress(i)"
 								@pointerup="onCardRelease(i)"
 								@pointercancel="onCardRelease(i)"
-								@click="arm"
 							>
 								<div
 									class="bg-black-light isolate aspect-16/10 w-(--card-w) overflow-hidden rounded-xs"

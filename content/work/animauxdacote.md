@@ -4,7 +4,7 @@ description: "Web app for pet well-being: book a vet, find a lost animal and hel
 date: "2025-10"
 tone: "#D9565D"
 featured: true
-tags: ["Identité", "Application web", "UI/UX", "Développement"]
+tags: ["Identity", "Web Application", "UI/UX", "Development"]
 image: "/works/animauxdacote/og_image.png"
 # video: /works/animauxdacote/demo.mp4
 role: Art direction, UI/UX design, development

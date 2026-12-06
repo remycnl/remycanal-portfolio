@@ -8,13 +8,13 @@ const hexColorSchema = z
 	.regex(/^#(?:[0-9a-fA-F]{3}){1,2}$/, "Expected a hexadecimal color")
 
 const workTags = [
-	"Identité",
+	"Identity",
 	"Branding",
-	"Site web",
-	"Application web",
+	"Website",
+	"Web Application",
 	"E-commerce",
 	"UI/UX",
-	"Développement",
+	"Development",
 	"3D",
 ] as const
 

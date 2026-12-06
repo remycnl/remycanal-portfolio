@@ -433,7 +433,7 @@ export default defineEventHandler(async (event) => {
 	const config = useRuntimeConfig(event)
 
 	const missing = [
-		!config.resendApiKey && "RESEND_API_KEY",
+		!config.resendApiKey && "NUXT_RESEND_API_KEY",
 		!config.contactTo && "NUXT_CONTACT_TO",
 	].filter(Boolean)
 
@@ -465,7 +465,7 @@ export default defineEventHandler(async (event) => {
 		const resend = new Resend(config.resendApiKey)
 
 		const { data, error } = await resend.emails.send({
-			from: `Portfolio <${CONTACT_FROM_EMAIL}>`,
+			from: config.resendFrom || `Portfolio <${CONTACT_FROM_EMAIL}>`,
 			to: [config.contactTo],
 			replyTo: email,
 			subject: emailSubject,
