@@ -19,8 +19,6 @@ tags:
 
 Éco-fidélité is a solution from letmotiv that lets brands, companies and local authorities reward eco-friendly purchases and actions inside their loyalty program. I created the brand and built the website, which was carried out at Sharewood. The site had to explain an abstract mechanism clearly. It also had to be light, because a site that promotes eco-friendly behavior shouldn't weigh a ton.
 
-![The Éco-fidélité homepage](/works/ecofidelite/overview.webp "Homepage")
-
 ## The brief
 
 The idea is simple once you see it. Eco-friendly purchases and verified eco-gestures are converted into points, based on a scale of ecological benefit, and those points feed an existing loyalty program. Customers get rewarded, and the brand measures a real impact.
@@ -33,12 +31,6 @@ The name already says what the product does: eco and loyalty in one word. So the
 
 The mechanism is explained with four pictograms, drawn as SVG: eco-friendly purchases, eco-gestures, eco-points, loyalty. The same four icons come back through the site, so after the first visit the logic is already familiar.
 
-::media-grid{cols="2"}
-![Logo, white and green](/works/ecofidelite/logo.webp "Logo")
-
-![The four pictograms](/works/ecofidelite/pictograms.webp "Four steps, four pictograms")
-::
-
 ## The pages
 
 **Home.** The promise, the four-step principle, the objective (a measurable solution), the eco-gestures grouped by theme, the value proposition and the latest articles. Two actions only: ask for a demo or contact the team.
@@ -46,8 +38,6 @@ The mechanism is explained with four pictograms, drawn as SVG: eco-friendly purc
 **Why éco-fidélité®.** The longer argument for decision-makers.
 
 **Solution and eco-gestures, by audience.** Each audience (consumers, businesses, employees, local authorities) gets two pages: one that explains the solution for them, and one that lists the eco-gestures that apply. Same structure, different content, so a visitor from a city hall isn't read the pitch meant for a retailer.
-
-![An eco-gestures page](/works/ecofidelite/eco-gestures.webp "Eco-gestures: mobility, waste, IT, health and more")
 
 **letmotiv, blog and contact.** A page about the company behind the solution, a blog with case studies and tips, and a contact form.
 
@@ -101,19 +91,6 @@ export default defineNuxtConfig({
 	},
 })
 ```
-
-## Results
-
-[Replace with your real measurements.]
-
-| Indicator         | Typical site | Éco-fidélité |
-| ----------------- | ------------ | ------------ |
-| Page weight       | —            | —            |
-| Requests per page | —            | —            |
-| EcoIndex grade    | —            | —            |
-| CO₂ per page view | —            | —            |
-
-![Browsing the site](/works/ecofidelite/demo.mp4 "From the homepage to a solution page")
 
 ## What I took from it
 

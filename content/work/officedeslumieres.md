@@ -12,23 +12,11 @@ role: Brand identity, UI/UX design, development
 url: https://www.officedeslumieres.com/
 ---
 
-In June 2023, a notary office in Lyon moved from the Brotteaux district to the quai Joseph Gillet. It took the opportunity to start over: new address, new name (it was called Brotteaux Lafayette Notaires), and a new image. I worked on the identity and the website.
-
-![The homepage](/works/officedeslumieres/overview.webp "Homepage")
+In June 2023, a notary office in Lyon moved from the Brotteaux district to the quai Joseph Gillet. It took the opportunity to start over: new address, new name, and a new image. I worked on their new website.
 
 ## The brief
 
 A notary office has to look serious and sound reassuring. It also has to look like a place you can walk into without feeling lost. The identity and the site had to say "expert" and "approachable" together, and to feel contemporary for an office whose history goes back to 1780.
-
-## Approach
-
-The name is a play on light, and so is the tagline: _Notaires éclairants pour clients éclairés_ ("enlightening notaries for enlightened clients"). The visual identity follows the idea. A warm yellow stands for light, and arches and soft shapes, drawn as SVG, bring in an architectural feeling without being heavy.
-
-::media-grid{cols="2"}
-![Logo and tagline](/works/officedeslumieres/identity.webp "Logo and tagline")
-
-![Arches and shapes](/works/officedeslumieres/shapes.webp "Arches and shapes")
-::
 
 ## The pages
 
@@ -42,10 +30,8 @@ The name is a play on light, and so is the tagline: _Notaires éclairants pour c
 
 **News, fees and contact.** A news section for legal updates, a page with the fees, and a contact page. A link to the client space leads to a secure external platform.
 
-![Browsing the site](/works/officedeslumieres/demo.mp4 "Homepage, expertises, useful documents")
-
 ## Development
 
-The front end is built with Nuxt, and the content (news, documents, expertise pages) is managed in a headless CMS, so the office can publish without calling a developer.
+The front end is built with Nuxt, and the content (news, documents, expertise pages) is managed in a headless CMS (Strapi), so the office can publish without calling a developer.
 
 See it at [officedeslumieres.com](https://www.officedeslumieres.com/).
