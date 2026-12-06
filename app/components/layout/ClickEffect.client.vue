@@ -1,6 +1,9 @@
 <script lang="ts" setup>
+import type { ClickEffectTheme } from "@/types/theme"
+
 /** Pool size: more clicks than this within the animation time recycle the oldest effect. */
 const POOL_SIZE = 6
+const DEFAULT_CLICK_EFFECT_THEME: ClickEffectTheme = "violet"
 
 /**
  * The bars sit in the upper-left corner of the click, where the cursor does not hide them: left,
@@ -21,7 +24,9 @@ interface Slot {
 	animations: Animation[]
 }
 
-const siteTheme = useSiteTheme()
+const visibleRoute = useVisibleRoute()
+const router = useRouter()
+const { overlay } = useOverlay()
 const { isRevealed } = useLoadingState()
 const transitionActive = usePageTransitionActive()
 const isDesktopPointer = useDesktopPointer()
@@ -32,7 +37,23 @@ let slots: Slot[] = []
 let cursor = 0
 let reducedMotion: MediaQueryList | undefined
 
-function burst(x: number, y: number) {
+function clickTheme(event: PointerEvent): ClickEffectTheme {
+	const anchor =
+		event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null
+	const href = anchor?.getAttribute("href")
+	if (href?.startsWith("/") && !href.startsWith("//")) {
+		const destinationTheme = router.resolve(href).meta.clickEffectTheme
+		if (destinationTheme) return destinationTheme
+	}
+
+	return (
+		overlay.sheet?.meta.clickEffectTheme ??
+		visibleRoute.value.meta.clickEffectTheme ??
+		DEFAULT_CLICK_EFFECT_THEME
+	)
+}
+
+function burst(x: number, y: number, theme: ClickEffectTheme) {
 	const slot = slots[cursor]
 	cursor = (cursor + 1) % POOL_SIZE
 	if (!slot) return
@@ -40,7 +61,7 @@ function burst(x: number, y: number) {
 	for (const animation of slot.animations) animation.cancel()
 	slot.animations.length = 0
 
-	slot.root.dataset.theme = siteTheme.value
+	slot.root.style.setProperty("--click-fx-color", `var(--color-${theme})`)
 	slot.root.style.transform = `translate3d(${x}px, ${y}px, 0)`
 
 	BAR_ANGLES_DEG.forEach((angle, index) => {
@@ -75,7 +96,7 @@ function onPointerDown(event: PointerEvent) {
 	if (event.target instanceof Element && event.target.closest("[data-no-click-fx]"))
 		return
 
-	burst(event.clientX, event.clientY)
+	burst(event.clientX, event.clientY, clickTheme(event))
 }
 
 const listenerOptions: AddEventListenerOptions = { capture: true, passive: true }
@@ -144,7 +165,7 @@ onBeforeUnmount(disable)
 	margin: -8px 0 0 -1px;
 	border-radius: 1px;
 	opacity: 0;
-	background: var(--scrollbar-thumb);
+	background: var(--click-fx-color);
 	transform-origin: 50% 100%;
 }
 </style>

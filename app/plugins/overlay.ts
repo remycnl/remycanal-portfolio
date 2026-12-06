@@ -16,7 +16,6 @@ export default defineNuxtPlugin(async () => {
 		scroller: null,
 		locked: false,
 		slides: true,
-		armed: false,
 		scrollY: 0,
 	})
 
@@ -33,13 +32,7 @@ export default defineNuxtPlugin(async () => {
 	}
 
 	router.beforeEach((to, from) => {
-		if (!overlay.armed && !overlay.background) {
-			overlay.navigation = null
-			return
-		}
-
 		const opening =
-			overlay.armed &&
 			Boolean(to.meta.overlay) &&
 			!from.meta.overlay &&
 			from.matched.length > 0
@@ -59,18 +52,17 @@ export default defineNuxtPlugin(async () => {
 
 		if (opening || closing) overlay.navigation = opening ? "opening" : "closing"
 		else if (leavingOverlay) overlay.navigation = "page"
+		else overlay.navigation = null
 	})
 
 	router.afterEach((to, from, failure) => {
-		const armed = overlay.armed
-		overlay.armed = false
 		if (failure) {
 			overlay.navigation = null
 			return
 		}
 
 		if (to.meta.overlay) {
-			if (armed && !overlay.background && from.matched.length > 0 && !from.meta.overlay) {
+			if (!overlay.background && from.matched.length > 0 && !from.meta.overlay) {
 				overlay.background = from
 				overlay.scrollY = window.scrollY
 			}

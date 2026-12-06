@@ -10,9 +10,9 @@ client: Vikl
 role: UI/UX design, development
 url: https://www.vikl.ai/
 tags:
-  - Site web
+  - Website
   - UI/UX
-  - Développement
+  - Development
 ---
 
 Vikl is an app that supports managers in the moments that are hard to face alone: a delicate piece of feedback, a disagreement to settle, a change to announce. The website has two jobs. It has to explain a new kind of product quickly, and it has to earn the trust of people who are about to type something sensitive into it.

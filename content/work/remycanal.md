@@ -10,10 +10,10 @@ client: Personal project
 role: Art direction, UI/UX design, development
 # url: https://
 tags:
-  - Identité
-  - Site web
+  - Identity
+  - Website
   - UI/UX
-  - Développement
+  - Development
 ---
 
 This is the new version of my portfolio. I wanted something that behaves like a small product: fast, easy to update, and with room for both finished case studies and unfinished experiments.

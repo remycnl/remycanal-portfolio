@@ -46,6 +46,26 @@ const ROLL_STAGGER_MS = 28
 const { gsap } = useGsap()
 const uid = useId()
 
+const faqJsonLd = {
+	"@context": "https://schema.org",
+	"@type": "FAQPage",
+	mainEntity: ITEMS.map(({ question, answer }) => ({
+		"@type": "Question",
+		name: question,
+		acceptedAnswer: { "@type": "Answer", text: answer },
+	})),
+}
+
+useHead({
+	script: [
+		{
+			key: "faq-jsonld",
+			type: "application/ld+json",
+			innerHTML: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
+		},
+	],
+})
+
 const openIndex = ref<number | null>(null)
 
 let ticking = false
@@ -130,7 +150,6 @@ function tick(_time: number, deltaMs: number) {
 			top.v = bottom.v = 0
 			placed = true
 		} else {
-			// Le bord qui va dans le sens du déplacement est le plus raide.
 			const goingDown = (targetTop + targetBottom) / 2 > (top.x + bottom.x) / 2
 			step(top, targetTop, goingDown ? TRAIL : LEAD, dt)
 			step(bottom, targetBottom, goingDown ? LEAD : TRAIL, dt)
@@ -203,109 +222,121 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-	<section :aria-labelledby="`${uid}-title`">
+	<section id="faq" :aria-labelledby="`${uid}-title`">
 		<h2
 			v-text-reveal="{ immediate: true, theme: 'black-light' }"
 			:id="`${uid}-title`"
 			class="font-vg5000 text-base text-white/70"
 		>
-			A few answers to questions you might have&nbsp;:
+			A few answers to questions you might have:
 		</h2>
-
-		<ul ref="listEl" class="relative isolate mt-5 flex flex-col" @pointerleave="leave">
+		<div ref="listEl" class="relative isolate mt-5" @pointerleave="leave">
 			<span
 				v-if="canHover"
 				ref="indicatorEl"
 				aria-hidden="true"
+				data-nosnippet
 				class="pointer-events-none absolute top-0 left-0 -z-10 h-0 w-0 rounded-sm bg-white transition-[opacity,scale] duration-300 ease-out motion-reduce:transition-none"
 				:class="hoverIndex !== null ? 'scale-100 opacity-100' : 'scale-95 opacity-0'"
 			/>
 
-			<li
-				v-for="(item, index) in ITEMS"
-				:key="item.question"
-				@pointerenter="onPointerEnter($event, index)"
-				@focusin="onFocusIn($event, index)"
-				@focusout="onFocusOut"
-			>
-				<h3>
-					<button
-						v-text-reveal="{ immediate: true, theme: 'black-light', singlePhrase: true }"
-						:id="`${uid}-trigger-${index}`"
-						type="button"
-						:aria-expanded="openIndex === index"
-						:aria-controls="`${uid}-panel-${index}`"
-						class="font-vg5000 flex w-full cursor-pointer items-start gap-4 rounded-sm py-3 text-left text-base transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
-						:class="questionClass(index)"
-						@click="toggle(index)"
-					>
-						<span class="w-6 shrink-0 text-white/70 tabular-nums" aria-hidden="true">
-							{{ String(index + 1).padStart(2, "0") }}
-						</span>
-
-						<span class="flex-1">{{ item.question }}</span>
-
-						<span class="flex h-lh shrink-0 items-center" aria-hidden="true">
+			<ul class="flex flex-col">
+				<li
+					v-for="(item, index) in ITEMS"
+					:key="item.question"
+					@pointerenter="onPointerEnter($event, index)"
+					@focusin="onFocusIn($event, index)"
+					@focusout="onFocusOut"
+				>
+					<h3>
+						<button
+							v-text-reveal="{
+								immediate: true,
+								theme: 'black-light',
+								singlePhrase: true,
+							}"
+							:id="`${uid}-trigger-${index}`"
+							type="button"
+							:aria-expanded="openIndex === index"
+							:aria-controls="`${uid}-panel-${index}`"
+							class="font-vg5000 flex w-full cursor-pointer items-start gap-4 rounded-sm py-3 text-left text-base transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
+							:class="questionClass(index)"
+							@click="toggle(index)"
+						>
 							<span
-								:ref="(el) => setBadge(el, index)"
-								class="faq-badge box-fit grid overflow-hidden rounded-sm text-xs transition-colors duration-300 motion-reduce:transition-none"
-								:data-hover="hoverIndex === index"
+								class="w-6 shrink-0 text-white/70 tabular-nums"
+								aria-hidden="true"
+								data-nosnippet
 							>
-								<span class="col-start-1 row-start-1 flex justify-center">
-									<span
-										v-for="(char, i) in OPEN_CHARS"
-										:key="i"
-										class="text-fit inline-block transition-transform duration-650 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-										:class="
-											openIndex === index ? '-translate-y-(--roll)' : 'translate-y-0'
-										"
-										:style="{ transitionDelay: `${i * ROLL_STAGGER_MS}ms` }"
-									>
-										{{ char }}
-									</span>
-								</span>
+								{{ String(index + 1).padStart(2, "0") }}
+							</span>
 
-								<span class="col-start-1 row-start-1 flex justify-center">
-									<span
-										v-for="(char, i) in CLOSE_CHARS"
-										:key="i"
-										class="text-fit inline-block transition-transform duration-650 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-										:class="
-											openIndex === index ? 'translate-y-0' : 'translate-y-(--roll)'
-										"
-										:style="{ transitionDelay: `${i * ROLL_STAGGER_MS}ms` }"
-									>
-										{{ char }}
+							<span class="flex-1">{{ item.question }}</span>
+
+							<span
+								class="flex h-lh shrink-0 items-center"
+								aria-hidden="true"
+								data-nosnippet
+							>
+								<span
+									:ref="(el) => setBadge(el, index)"
+									class="faq-badge box-fit grid overflow-hidden rounded-sm text-xs transition-colors duration-300 motion-reduce:transition-none"
+									:data-hover="hoverIndex === index"
+								>
+									<span class="col-start-1 row-start-1 flex justify-center">
+										<span
+											v-for="(char, i) in OPEN_CHARS"
+											:key="i"
+											class="text-fit inline-block transition-transform duration-650 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+											:class="
+												openIndex === index ? '-translate-y-(--roll)' : 'translate-y-0'
+											"
+											:style="{ transitionDelay: `${i * ROLL_STAGGER_MS}ms` }"
+										>
+											{{ char }}
+										</span>
+									</span>
+
+									<span class="col-start-1 row-start-1 flex justify-center">
+										<span
+											v-for="(char, i) in CLOSE_CHARS"
+											:key="i"
+											class="text-fit inline-block transition-transform duration-650 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+											:class="
+												openIndex === index ? 'translate-y-0' : 'translate-y-(--roll)'
+											"
+											:style="{ transitionDelay: `${i * ROLL_STAGGER_MS}ms` }"
+										>
+											{{ char }}
+										</span>
 									</span>
 								</span>
 							</span>
-						</span>
-					</button>
-				</h3>
+						</button>
+					</h3>
 
-				<div
-					:id="`${uid}-panel-${index}`"
-					role="region"
-					:aria-labelledby="`${uid}-trigger-${index}`"
-					:inert="openIndex !== index || undefined"
-					:class="openIndex === index ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
-					class="grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none"
-				>
-					<div class="overflow-hidden">
-						<p
-							class="font-vg5000 pt-1 pb-4 pl-10 text-sm text-white/80 transition-[opacity,translate] duration-300 motion-reduce:transition-none"
-							:class="
-								openIndex === index
-									? 'translate-y-0 opacity-100 delay-100'
-									: '-translate-y-1 opacity-0'
-							"
-						>
-							{{ item.answer }}
-						</p>
+					<div
+						:id="`${uid}-panel-${index}`"
+						:inert="openIndex !== index || undefined"
+						:class="openIndex === index ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
+						class="grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none"
+					>
+						<div class="overflow-hidden">
+							<p
+								class="font-vg5000 pt-1 pb-4 pl-10 text-sm text-white/80 transition-[opacity,translate] duration-300 motion-reduce:transition-none"
+								:class="
+									openIndex === index
+										? 'translate-y-0 opacity-100 delay-100'
+										: '-translate-y-1 opacity-0'
+								"
+							>
+								{{ item.answer }}
+							</p>
+						</div>
 					</div>
-				</div>
-			</li>
-		</ul>
+				</li>
+			</ul>
+		</div>
 	</section>
 </template>
 

@@ -132,7 +132,7 @@
 										item.toneText === 'white' ? 'text-white' : 'text-black',
 									]"
 								>
-									<h2 class="m-0 min-w-0 truncate font-medium">{{ item.title }}</h2>
+									<h2 class="m-0 min-w-0 truncate font-lineal-medium">{{ item.title }}</h2>
 									<time :datetime="item.date" class="shrink-0 tabular-nums opacity-55">{{
 										item.year
 									}}</time>
@@ -151,6 +151,7 @@
 <script lang="ts" setup>
 import type { WorkCollectionItem } from "@nuxt/content"
 import { workToneText } from "@/utils/work.ts"
+import { isPlainClick } from "@/utils/isPlainClick"
 
 type Project = Pick<
 	WorkCollectionItem,
@@ -169,6 +170,7 @@ interface GridItem extends Project {
 
 definePageMeta({
 	footerTheme: "lime",
+	clickEffectTheme: "lime",
 	transitionBase: "var(--color-black)",
 	transitionAccent: "var(--color-lime)",
 	transitionDirection: { desktop: "right", mobile: "bottom" },
@@ -203,8 +205,6 @@ const router = useRouter()
 const titleTag = computed(() =>
 	router.currentRoute.value.path.replace(/\/+$/, "") === "/work" ? "h1" : "h2"
 )
-
-const { arm } = useOverlay()
 
 const {
 	badge: workBadge,
@@ -276,7 +276,7 @@ const onPress = mouseOnly(onBadgePress)
 const onRelease = mouseOnly(onBadgeRelease)
 
 function onClick(event: MouseEvent) {
-	if (!arm(event)) return
+	if (!isPlainClick(event)) return
 	onBadgeOpen()
 }
 

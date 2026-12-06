@@ -1,7 +1,7 @@
 <template>
 	<div
 		ref="containerEl"
-		class="grid-beams pointer-events-none absolute inset-0 overflow-hidden"
+		class="grid-beams pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
 		:data-theme="theme"
 		:style="cssVars"
 		aria-hidden="true"

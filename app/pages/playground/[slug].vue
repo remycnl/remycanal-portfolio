@@ -3,6 +3,7 @@ import type { MetaItem } from "@/components/layout/OverlayMeta.vue"
 
 definePageMeta({
 	footerTheme: "lime",
+	clickEffectTheme: "lime",
 	overlay: { theme: "black", parent: "/playground" },
 	transitionBase: "var(--color-black)",
 	transitionAccent: "var(--color-lime)",

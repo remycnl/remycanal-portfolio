@@ -20,10 +20,20 @@ export default defineNuxtConfig({
 	robots: {
 		sitemap: "/sitemap.xml",
 		robotsDisabledValue: "noindex, follow",
-		disallow: ["/clients/", "/logos/", "/models/", "/resume/", "/sprites/", "/stickers/"],
+		disallow: [
+			"/admin",
+			"/clients/",
+			"/logos/",
+			"/models/",
+			"/resume/",
+			"/sprites/",
+			"/stickers/",
+		],
 	},
 
 	routeRules: {
+		"/admin": { robots: false, sitemap: false },
+		"/admin/**": { robots: false, sitemap: false },
 		"/credits": { robots: false, sitemap: false },
 		"/legal-notice": { robots: false, sitemap: false },
 		"/privacy-policy": { robots: false, sitemap: false },
@@ -76,8 +86,18 @@ export default defineNuxtConfig({
 	},
 
 	runtimeConfig: {
-		resendApiKey: "", // rempli par RESEND_API_KEY
-		contactTo: "", // rempli par NUXT_CONTACT_TO
+		appSecret: process.env.NUXT_APP_SECRET,
+		supabaseSecretKey: process.env.NUXT_SUPABASE_SECRET_KEY,
+		adminEmail: process.env.NUXT_ADMIN_EMAIL,
+		resendApiKey: process.env.NUXT_RESEND_API_KEY,
+		resendFrom: process.env.NUXT_RESEND_FROM,
+		contactTo: process.env.NUXT_CONTACT_TO,
+
+		public: {
+			siteUrl: process.env.NUXT_PUBLIC_SITE_URL || "https://www.remycanal.me",
+			supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL,
+			supabasePublishableKey: process.env.NUXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+		},
 	},
 
 	modules: [

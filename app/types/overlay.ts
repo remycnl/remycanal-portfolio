@@ -13,8 +13,6 @@ export interface OverlayState {
 	locked: boolean
 	/** The sheet slides down when it closes; it disappears at once when another page takes over. */
 	slides: boolean
-	/** A card was just clicked: the next navigation opens an overlay. */
-	armed: boolean
 	/** Scroll of the page behind when the overlay opened: it must be the same when it closes. */
 	scrollY: number
 }

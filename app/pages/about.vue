@@ -14,6 +14,7 @@
 				bg="var(--color-black-light)"
 			/>
 		</div>
+		<TestimonialsSection />
 		<!-- <AboutAwards
 			:awards="[
 				{
@@ -30,6 +31,8 @@
 </template>
 
 <script lang="ts" setup>
+import TestimonialsSection from "~/components/about/testimonials/TestimonialsSection.vue"
+
 usePageSeo({
 	title: "About | Creative Developer & Designer",
 	description:
@@ -51,6 +54,7 @@ const clients = [
 
 definePageMeta({
 	footerTheme: "lime",
+	clickEffectTheme: "lime",
 	transitionBase: "var(--color-black)",
 	transitionAccent: "var(--color-lime)",
 	transitionDirection: { desktop: "right", mobile: "bottom" },

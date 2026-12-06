@@ -72,7 +72,7 @@ const legalLinks: FooterLink[] = [
 const socialLinks: SocialLink[] = [
 	{ href: "https://www.awwwards.com/remy.cnl", label: "Awwwards" },
 	{ href: "https://dribbble.com/remycanal", label: "Dribbble" },
-	{ href: "https://www.behance.net/remycanal", label: "Behance" },
+	// { href: "https://www.behance.net/remycanal", label: "Behance" },
 	{ href: "https://www.instagram.com/madebyremycanal", label: "Instagram" },
 	{ href: "https://github.com/remycnl", label: "GitHub" },
 	{ href: "https://www.linkedin.com/in/remy-canal", label: "LinkedIn" },

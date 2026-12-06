@@ -402,6 +402,8 @@ function splitTextNodes(textNodes: Text[], byWords: boolean): SplitResult {
 			const word = document.createElement("span")
 			words.push(word)
 			produced.push(word)
+			// Preserve tracking utilities, including responsive letter-spacing values.
+			word.style.letterSpacing = "inherit"
 
 			if (byWords) {
 				word.className = UNIT_CLASS
@@ -443,11 +445,13 @@ function compensate(units: HTMLElement[], before: Point[]) {
 		const from = before[i]
 		const to = rects[i]
 		if (!from || !to) return
-		if (Math.abs(from.y - to.top) > 2) return
 		const dx = from.x - to.left
-		if (Math.abs(dx) < 0.01) return
+		// Tracking can change wrapping, so compensate the original line position too.
+		const dy = from.y - to.top
+		if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) return
 		u.style.position = "relative"
 		u.style.left = `${dx.toFixed(3)}px`
+		u.style.top = `${dy.toFixed(3)}px`
 	})
 }
 

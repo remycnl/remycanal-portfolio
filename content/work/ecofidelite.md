@@ -10,11 +10,11 @@ client: letmotiv
 role: Brand identity, UI/UX design, eco-design, development
 url: https://eco-fidelite.com/
 tags:
-  - Identité
+  - Identity
   - Branding
-  - Site web
+  - Website
   - UI/UX
-  - Développement
+  - Development
 ---
 
 Éco-fidélité is a solution from letmotiv that lets brands, companies and local authorities reward eco-friendly purchases and actions inside their loyalty program. I created the brand and built the website, which was carried out at Sharewood. The site had to explain an abstract mechanism clearly. It also had to be light, because a site that promotes eco-friendly behavior shouldn't weigh a ton.
