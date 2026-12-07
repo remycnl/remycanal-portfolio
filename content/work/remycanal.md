@@ -16,17 +16,6 @@ tags:
   - Development
 ---
 
-This is the new version of my portfolio. I wanted something that behaves like a small product: fast, easy to update, and with room for both finished case studies and unfinished experiments.
+This is the V2 of my portfolio. I wanted something that behaves like a small product: fast, easy to update, and of course, I wanted to represent what I am int the most accurate way.
 
-## The brief
-
-Three needs. Show my client work properly. Keep a place for quick pieces that don't deserve a full case study. Make adding anything new as easy as writing a text file.
-
-## Structure
-
-The content is split into four types, each with its own role:
-
-- **Work**: full case studies, with a cover, a color, tags and a long-form page.
-- **Playground**: smaller pieces like logos, posters and a business card, shown in a grid that keeps each image's real proportions.
-- **Blog**: short writing.
-- **Resume**: education, experience, toolbox and awards, all from a single data file.
+## The full case study is coming soon!

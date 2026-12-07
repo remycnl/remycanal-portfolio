@@ -1,0 +1,65 @@
+@media print {
+	@page {
+		margin: 15mm;
+	}
+
+	:root,
+	[data-theme] {
+		--page-bg: #fff;
+	}
+
+	html,
+	body {
+		height: auto !important;
+		overflow: visible !important;
+		background: #fff !important;
+		color: #000 !important;
+	}
+
+	header,
+	footer,
+	nav,
+	[role="dialog"],
+	[data-print-hide],
+	video,
+	iframe,
+	canvas {
+		display: none !important;
+	}
+
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+	}
+
+	[style*="opacity: 0"] {
+		opacity: 1 !important;
+	}
+	[style*="transform"] {
+		transform: none !important;
+	}
+
+	.fixed,
+	.sticky {
+		position: static !important;
+	}
+
+	img,
+	svg {
+		max-width: 100% !important;
+		break-inside: avoid;
+	}
+
+	h1,
+	h2,
+	h3 {
+		break-after: avoid;
+	}
+
+	main p a[href^="http"]::after {
+		content: " (" attr(href) ")";
+		font-size: 0.85em;
+	}
+}
