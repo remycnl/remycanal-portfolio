@@ -48,7 +48,7 @@
 				class="max-w-[42ch] text-lg leading-snug md:col-span-4 md:col-start-9 md:text-xl"
 			>
 				<span
-					class="font-vg5000 box-fit mb-6 inline-flex w-fit items-center justify-center rounded-sm bg-black-light text-xs text-lime sm:text-sm [--fit-x:1em] [--fit-y:0.6em]"
+					class="font-vg5000 box-fit bg-black-light text-lime mb-6 inline-block w-fit rounded-sm text-xs [--fit-x:1em] [--fit-y:0.6em] sm:text-sm"
 					v-text-reveal="{ theme: 'white' }"
 				>
 					About me

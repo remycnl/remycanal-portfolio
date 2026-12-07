@@ -27,8 +27,17 @@ const viewport = ref<HTMLElement | null>(null)
 const track = ref<HTMLElement | null>(null)
 const bar = ref<HTMLElement | null>(null)
 
-const { dragging, canBack, canForward, ready, go, onPointerDown, onPointerMove, onPointerUp, onWheel } =
-	useStaggerCarousel(viewport, track, bar, () => testimonials.value.length)
+const {
+	dragging,
+	canBack,
+	canForward,
+	ready,
+	go,
+	onPointerDown,
+	onPointerMove,
+	onPointerUp,
+	onWheel,
+} = useStaggerCarousel(viewport, track, bar, () => testimonials.value.length)
 
 /** Boutons de navigation, dans l'ordre d'apparition. */
 const controls = [
@@ -96,7 +105,7 @@ onBeforeUnmount(unlockScroll)
 		<header class="mb-10 flex flex-wrap items-end justify-between gap-6">
 			<div class="flex flex-col items-start">
 				<span
-					class="font-vg5000 box-fit mb-6 inline-flex w-fit items-center justify-center rounded-sm bg-black-light text-xs text-lime sm:text-sm [--fit-x:1em] [--fit-y:0.6em]"
+					class="font-vg5000 box-fit bg-black-light text-lime mb-6 inline-block w-fit rounded-sm text-xs [--fit-x:1em] [--fit-y:0.6em] sm:text-sm"
 					v-text-reveal="{ theme: 'white' }"
 				>
 					Testimonials
@@ -120,7 +129,11 @@ onBeforeUnmount(unlockScroll)
 			/>
 		</header>
 
-		<p v-if="status === 'pending'" class="font-vg5000 text-sm text-white/60" aria-live="polite">
+		<p
+			v-if="status === 'pending'"
+			class="font-vg5000 text-sm text-white/60"
+			aria-live="polite"
+		>
 			Loading testimonials…
 		</p>
 		<p v-else-if="error" class="font-vg5000 text-sm text-white/60" role="status">
@@ -139,7 +152,7 @@ onBeforeUnmount(unlockScroll)
 		<div v-else class="@container">
 			<div
 				ref="viewport"
-				class="mx-[calc(50cqw-50vw)] -mt-6 -mb-20 touch-pan-y overflow-hidden pt-6 pb-20 select-none focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-lime"
+				class="focus-visible:outline-lime mx-[calc(50cqw-50vw)] -mt-6 -mb-20 touch-pan-y overflow-hidden pt-6 pb-20 select-none focus-visible:outline-2 focus-visible:-outline-offset-2"
 				:class="dragging ? 'cursor-grabbing' : 'pointer-fine:cursor-grab'"
 				role="region"
 				aria-roledescription="carousel"
@@ -154,7 +167,10 @@ onBeforeUnmount(unlockScroll)
 				@keydown.right.prevent="go(1)"
 				@dragstart.prevent
 			>
-				<ul ref="track" class="flex w-max gap-(--gap) px-[calc(50vw-50cqw)] will-change-transform">
+				<ul
+					ref="track"
+					class="flex w-max gap-(--gap) px-[calc(50vw-50cqw)] will-change-transform"
+				>
 					<li
 						v-for="(testimonial, index) in testimonials"
 						:key="testimonial.id"
@@ -163,7 +179,10 @@ onBeforeUnmount(unlockScroll)
 						aria-roledescription="slide"
 						:aria-label="`${index + 1} of ${testimonials.length}`"
 					>
-						<TestimonialCard :testimonial="testimonial" :theme="themes[index % themes.length]!" />
+						<TestimonialCard
+							:testimonial="testimonial"
+							:theme="themes[index % themes.length]!"
+						/>
 					</li>
 				</ul>
 			</div>
@@ -179,24 +198,37 @@ onBeforeUnmount(unlockScroll)
 					:class="ready ? 'scale-x-100' : 'scale-x-0'"
 					aria-hidden="true"
 				>
-					<span ref="bar" class="block h-full origin-left scale-x-0 bg-lime" />
+					<span ref="bar" class="bg-lime block h-full origin-left scale-x-0" />
 				</div>
 				<div class="flex gap-2">
 					<div
 						v-for="(control, i) in controls"
 						:key="control.label"
 						class="transition-[opacity,translate,scale] duration-700 ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none"
-						:class="ready ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-3 scale-50 opacity-0'"
+						:class="
+							ready
+								? 'translate-y-0 scale-100 opacity-100'
+								: 'translate-y-3 scale-50 opacity-0'
+						"
 						:style="{ transitionDelay: ready ? `${500 + i * 160}ms` : '0ms' }"
 					>
 						<button
-							class="grid size-11 place-items-center rounded-full border border-white/25 text-white transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime enabled:hover:border-lime enabled:hover:text-lime disabled:opacity-30 motion-reduce:transition-none"
+							class="focus-visible:outline-lime enabled:hover:border-lime enabled:hover:text-lime grid size-11 place-items-center rounded-full border border-white/25 text-white transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30 motion-reduce:transition-none"
 							type="button"
 							:aria-label="control.label"
 							:disabled="control.direction < 0 ? !canBack : !canForward"
 							@click="go(control.direction)"
 						>
-							<svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<svg
+								class="size-5"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="1.5"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
 								<path :d="control.path" />
 							</svg>
 						</button>
@@ -209,13 +241,17 @@ onBeforeUnmount(unlockScroll)
 		<dialog
 			ref="dialog"
 			data-lenis-prevent
-			class="m-auto max-h-[min(92svh,52rem)] w-[min(94vw,40rem)] flex-col overflow-hidden overscroll-contain rounded-[1.75rem] border border-white/10 bg-black-light p-0 text-white shadow-[0_2rem_6rem_-1rem_rgb(0_0_0/0.6)] backdrop:bg-black/80 backdrop:backdrop-blur-md open:flex open:animate-[testimonial-dialog-in_240ms_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:open:animate-none"
+			class="bg-black-light m-auto max-h-[min(92svh,52rem)] w-[min(94vw,40rem)] flex-col overflow-hidden overscroll-contain rounded-[1.75rem] border border-white/10 p-0 text-white shadow-[0_2rem_6rem_-1rem_rgb(0_0_0/0.6)] backdrop:bg-black/80 backdrop:backdrop-blur-md open:flex open:animate-[testimonial-dialog-in_240ms_cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:open:animate-none"
 			aria-labelledby="testimonial-dialog-title"
 			@close="onDialogClose"
 			@click.self="closeForm"
 			@wheel.stop.passive
 		>
-			<TestimonialForm v-if="formOpen" title-id="testimonial-dialog-title" @close="closeForm" />
+			<TestimonialForm
+				v-if="formOpen"
+				title-id="testimonial-dialog-title"
+				@close="closeForm"
+			/>
 		</dialog>
 	</section>
 </template>

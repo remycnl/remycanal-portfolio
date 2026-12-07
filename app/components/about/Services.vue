@@ -5,7 +5,7 @@
 		aria-labelledby="services-title"
 	>
 		<span
-			class="font-vg5000 box-fit bg-black-light text-lime mb-6 inline-flex w-fit items-center justify-center rounded-sm text-xs [--fit-x:1em] [--fit-y:0.6em] sm:text-sm"
+			class="font-vg5000 box-fit bg-black-light text-lime mb-6 inline-block w-fit rounded-sm text-xs [--fit-x:1em] [--fit-y:0.6em] sm:text-sm"
 			v-text-reveal="{ theme: 'white' }"
 		>
 			Services
