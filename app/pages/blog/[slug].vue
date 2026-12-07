@@ -3,7 +3,6 @@ import type { MetaItem } from "@/components/layout/OverlayMeta.vue"
 import { formatPostDate } from "@/utils/content"
 
 definePageMeta({
-	clickEffectTheme: "white",
 	overlay: { theme: "white", parent: "/blog" },
 	transitionBase: "var(--color-white)",
 	transitionAccent: "var(--color-violet)",
