@@ -15,7 +15,10 @@ export interface Testimonial {
 import DrawingView from "./DrawingView.vue"
 import TestimonialScroll from "./TestimonialScroll.vue"
 
-const props = defineProps<{ testimonial: Testimonial; theme: { card: string; avatar: string } }>()
+const props = defineProps<{
+	testimonial: Testimonial
+	theme: { card: string; avatar: string }
+}>()
 
 const hasDrawing = computed(() => !!props.testimonial.drawing?.length)
 
@@ -52,8 +55,10 @@ const initials = computed(() =>
 				{{ testimonial.message }}
 			</p>
 
-			<!-- Le dessin occupe tout l'espace restant (carré), avec une taille minimale -->
-			<div v-if="hasDrawing" class="grid min-h-40 flex-1 place-items-center @container-size">
+			<div
+				v-if="hasDrawing"
+				class="@container-size grid min-h-40 flex-1 place-items-center"
+			>
 				<div class="size-[min(100cqw,100cqh)]">
 					<DrawingView
 						:strokes="testimonial.drawing!"
@@ -63,11 +68,10 @@ const initials = computed(() =>
 			</div>
 		</TestimonialScroll>
 
-		<!-- Infos : toujours visibles, hors du scroll -->
 		<footer class="flex shrink-0 items-center gap-3">
 			<img
 				v-if="testimonial.avatar_url"
-				class="size-11 shrink-0 rounded-full object-cover select-none pointer-events-none"
+				class="pointer-events-none size-11 shrink-0 rounded-full object-cover select-none"
 				:src="testimonial.avatar_url"
 				alt=""
 				width="44"
@@ -81,11 +85,13 @@ const initials = computed(() =>
 				:class="theme.avatar"
 				aria-hidden="true"
 			>
-				{{ initials }}
+				<span class="text-fit">{{ initials }}</span>
 			</span>
-			<div class="min-w-0">
-				<strong class="block truncate text-base font-lineal-medium">{{ testimonial.name }}</strong>
-				<span v-if="testimonial.role" class="block truncate text-sm opacity-60">
+			<div
+				class="*:text-fit flex min-w-0 flex-col gap-2 whitespace-nowrap *:overflow-x-clip *:text-ellipsis"
+			>
+				<strong class="font-lineal-medium text-base">{{ testimonial.name }}</strong>
+				<span v-if="testimonial.role" class="text-sm opacity-60">
 					{{ testimonial.role }}
 				</span>
 			</div>
