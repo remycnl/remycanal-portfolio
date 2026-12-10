@@ -132,7 +132,9 @@
 										item.toneText === 'white' ? 'text-white' : 'text-black',
 									]"
 								>
-									<h2 class="m-0 min-w-0 truncate font-lineal-medium">{{ item.title }}</h2>
+									<h2 class="font-lineal-medium m-0 min-w-0 truncate">
+										{{ item.title }}
+									</h2>
 									<time :datetime="item.date" class="shrink-0 tabular-nums opacity-55">{{
 										item.year
 									}}</time>

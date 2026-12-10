@@ -27,8 +27,6 @@ const {
 	ready,
 	go,
 	onPointerDown,
-	onPointerMove,
-	onPointerUp,
 	onClickCapture,
 } = useStaggerCarousel(viewport, track, () => testimonials.value.length)
 
@@ -99,17 +97,14 @@ const formOpen = ref(false)
 		<div v-else class="@container">
 			<div
 				ref="viewport"
-				class="focus-visible:outline-lime mx-[calc(50cqw-50vw)] -mt-6 -mb-20 touch-pan-y overflow-hidden pt-6 pb-20 select-none focus-visible:outline-2 focus-visible:-outline-offset-2"
+				class="focus-visible:outline-lime mx-[calc(50cqw-50vw)] -mt-6 -mb-20 touch-pan-y touch-pinch-zoom overflow-hidden pt-6 pb-20 select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:-outline-offset-2"
 				:class="dragging ? 'cursor-grabbing' : 'pointer-fine:cursor-grab'"
 				role="region"
 				aria-roledescription="carousel"
 				aria-label="Testimonials"
 				tabindex="0"
+				data-lenis-prevent-touch
 				@pointerdown="onPointerDown"
-				@pointermove="onPointerMove"
-				@pointerup="onPointerUp"
-				@pointercancel="onPointerUp"
-				@lostpointercapture="onPointerUp"
 				@pointerenter="hovering = true"
 				@pointerleave="hovering = false"
 				@click.capture="onClickCapture"

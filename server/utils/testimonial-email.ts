@@ -1,96 +1,102 @@
 interface TestimonialEmailInput {
-  adminUrl: string
-  siteUrl: string
-  name: string
-  role?: string | null
-  message?: string | null
-  hasDrawing: boolean
-  hasAvatar: boolean
+	adminUrl: string
+	siteUrl: string
+	name: string
+	role?: string | null
+	message?: string | null
+	hasDrawing: boolean
+	hasAvatar: boolean
 }
 
 const COLORS = {
-  page: '#6840ff',
-  pageText: '#f4f4f4',
-  card: '#f4f4f4',
-  border: '#e6e6e6',
-  title: '#201e1e',
-  body: '#312e2e',
-  muted: '#646363',
-  brand: '#6840ff',
-  onBrand: '#f4f4f4',
-  panel: '#e6e6e6',
-  divider: '#e6e6e6',
+	page: "#6840ff",
+	pageText: "#f4f4f4",
+	card: "#f4f4f4",
+	border: "#e6e6e6",
+	title: "#201e1e",
+	body: "#312e2e",
+	muted: "#646363",
+	brand: "#6840ff",
+	onBrand: "#f4f4f4",
+	panel: "#e6e6e6",
+	divider: "#e6e6e6",
 }
 
 const DARK_COLORS = {
-  page: '#201e1e',
-  card: '#312e2e',
-  border: '#312e2e',
-  title: '#f4f4f4',
-  body: '#e6e6e6',
-  muted: '#b2b1b1',
-  brand: '#c6ff33',
-  onBrand: '#201e1e',
-  panel: '#201e1e',
-  divider: '#201e1e',
+	page: "#201e1e",
+	card: "#312e2e",
+	border: "#312e2e",
+	title: "#f4f4f4",
+	body: "#e6e6e6",
+	muted: "#b2b1b1",
+	brand: "#c6ff33",
+	onBrand: "#201e1e",
+	panel: "#201e1e",
+	divider: "#201e1e",
 }
 
 const FONT =
-  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+	"-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
 const TABLE = 'role="presentation" cellpadding="0" cellspacing="0" border="0"'
 
 function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (char) => {
-    const entities: Record<string, string> = {
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;',
-    }
-    return entities[char] ?? char
-  })
+	return value.replace(/[&<>"']/g, (char) => {
+		const entities: Record<string, string> = {
+			"&": "&amp;",
+			"<": "&lt;",
+			">": "&gt;",
+			'"': "&quot;",
+			"'": "&#39;",
+		}
+		return entities[char] ?? char
+	})
 }
 
 function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  const picked = parts.length > 1 ? [parts[0]!, parts[parts.length - 1]!] : parts
-  return picked.map((part) => Array.from(part)[0] ?? '').join('').toLocaleUpperCase('fr-FR') || '?'
+	const parts = name.trim().split(/\s+/).filter(Boolean)
+	const picked = parts.length > 1 ? [parts[0]!, parts[parts.length - 1]!] : parts
+	return (
+		picked
+			.map((part) => Array.from(part)[0] ?? "")
+			.join("")
+			.toLocaleUpperCase("fr-FR") || "?"
+	)
 }
 
 function formatReceivedAt(date = new Date()): string {
-  return new Intl.DateTimeFormat('fr-FR', {
-    dateStyle: 'full',
-    timeStyle: 'short',
-    timeZone: 'Europe/Paris',
-  }).format(date)
+	return new Intl.DateTimeFormat("fr-FR", {
+		dateStyle: "full",
+		timeStyle: "short",
+		timeZone: "Europe/Paris",
+	}).format(date)
 }
 
 export function renderTestimonialEmail(input: TestimonialEmailInput) {
-  const receivedAt = formatReceivedAt()
-  const name = escapeHtml(input.name)
-  const role = input.role?.trim() ? escapeHtml(input.role) : ''
-  const initials = escapeHtml(getInitials(input.name))
-  const message = input.message?.trim() ?? ''
-  const messageHtml = message
-    ? escapeHtml(message).replace(/\r\n|\r|\n/g, '<br>')
-    : 'Aucun texte : le témoignage contient un dessin.'
-  const excerpt = message.replace(/\s+/g, ' ').slice(0, 110)
-  const preheader = `${escapeHtml(`${input.name} a laissé un témoignage. ${excerpt || 'Une note attend ta modération.'}`)}&zwnj;&nbsp;`.repeat(
-    2,
-  )
-  const adminUrl = escapeHtml(input.adminUrl)
-  const siteUrl = escapeHtml(input.siteUrl)
-  const logoLight = escapeHtml(new URL('/img/logo-violet.png', input.siteUrl).toString())
-  const logoDark = escapeHtml(new URL('/img/logo-lime.png', input.siteUrl).toString())
-  const attachmentSummary = [
-    input.hasDrawing ? 'Dessin joint' : '',
-    input.hasAvatar ? 'Photo de profil jointe' : '',
-  ]
-    .filter(Boolean)
-    .join(' · ')
+	const receivedAt = formatReceivedAt()
+	const name = escapeHtml(input.name)
+	const role = input.role?.trim() ? escapeHtml(input.role) : ""
+	const initials = escapeHtml(getInitials(input.name))
+	const message = input.message?.trim() ?? ""
+	const messageHtml = message
+		? escapeHtml(message).replace(/\r\n|\r|\n/g, "<br>")
+		: "Aucun texte : le témoignage contient un dessin."
+	const excerpt = message.replace(/\s+/g, " ").slice(0, 110)
+	const preheader =
+		`${escapeHtml(`${input.name} a laissé un témoignage. ${excerpt || "Une note attend ta modération."}`)}&zwnj;&nbsp;`.repeat(
+			2
+		)
+	const adminUrl = escapeHtml(input.adminUrl)
+	const siteUrl = escapeHtml(input.siteUrl)
+	const logoLight = escapeHtml(new URL("/img/logo-violet.png", input.siteUrl).toString())
+	const logoDark = escapeHtml(new URL("/img/logo-lime.png", input.siteUrl).toString())
+	const attachmentSummary = [
+		input.hasDrawing ? "Dessin joint" : "",
+		input.hasAvatar ? "Photo de profil jointe" : "",
+	]
+		.filter(Boolean)
+		.join(" · ")
 
-  const html = `<!DOCTYPE html>
+	const html = `<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -174,7 +180,7 @@ export function renderTestimonialEmail(input: TestimonialEmailInput) {
                           <p class="c-title" style="margin: 0; color: ${COLORS.title}; font-family: ${FONT}; font-size: 16px; font-weight: 600; line-height: 1.3;">
                             ${name}
                           </p>
-                          ${role ? `<p class="c-muted" style="margin: 4px 0 0; color: ${COLORS.muted}; font-family: ${FONT}; font-size: 13px; line-height: 1.4;">${role}</p>` : ''}
+                          ${role ? `<p class="c-muted" style="margin: 4px 0 0; color: ${COLORS.muted}; font-family: ${FONT}; font-size: 13px; line-height: 1.4;">${role}</p>` : ""}
                           <p class="c-muted" style="margin: 4px 0 0; color: ${COLORS.muted}; font-family: ${FONT}; font-size: 13px; line-height: 1.4;">
                             Reçu le ${receivedAt}
                           </p>
@@ -191,7 +197,7 @@ export function renderTestimonialEmail(input: TestimonialEmailInput) {
                     </table>
 
                     <p class="c-muted" style="margin: 16px 0 0; color: ${COLORS.muted}; font-family: ${FONT}; font-size: 12px; line-height: 1.5;">
-                      ${attachmentSummary || 'Aucune pièce jointe'}
+                      ${attachmentSummary || "Aucune pièce jointe"}
                     </p>
 
                     <table ${TABLE} style="margin-top: 28px;">
@@ -223,23 +229,23 @@ export function renderTestimonialEmail(input: TestimonialEmailInput) {
 </body>
 </html>`
 
-  const text = [
-    'NOUVEAU TÉMOIGNAGE À MODÉRER',
-    '',
-    `De : ${input.name}`,
-    ...(input.role?.trim() ? [`Poste : ${input.role}`] : []),
-    `Reçu le ${receivedAt}`,
-    '',
-    message || 'Aucun texte : le témoignage contient un dessin.',
-    '',
-    `Pièces jointes : ${attachmentSummary || 'aucune'}`,
-    '',
-    `Ouvrir la modération : ${input.adminUrl}`,
-  ].join('\n')
+	const text = [
+		"NOUVEAU TÉMOIGNAGE À MODÉRER",
+		"",
+		`De : ${input.name}`,
+		...(input.role?.trim() ? [`Poste : ${input.role}`] : []),
+		`Reçu le ${receivedAt}`,
+		"",
+		message || "Aucun texte : le témoignage contient un dessin.",
+		"",
+		`Pièces jointes : ${attachmentSummary || "aucune"}`,
+		"",
+		`Ouvrir la modération : ${input.adminUrl}`,
+	].join("\n")
 
-  return {
-    subject: 'Nouveau témoignage à modérer — Rémy Canal',
-    html,
-    text,
-  }
+	return {
+		subject: "Nouveau témoignage à modérer — Rémy Canal",
+		html,
+		text,
+	}
 }

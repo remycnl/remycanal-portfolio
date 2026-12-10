@@ -39,7 +39,9 @@ let reducedMotion: MediaQueryList | undefined
 
 function clickTheme(event: PointerEvent): ClickEffectTheme {
 	const anchor =
-		event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null
+		event.target instanceof Element
+			? event.target.closest<HTMLAnchorElement>("a[href]")
+			: null
 	const href = anchor?.getAttribute("href")
 	if (href?.startsWith("/") && !href.startsWith("//")) {
 		const destinationTheme = router.resolve(href).meta.clickEffectTheme

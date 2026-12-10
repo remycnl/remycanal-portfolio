@@ -23,7 +23,11 @@
 				@closed="onRevealClosed"
 			/>
 
-			<UiStickerPattern ref="stickerPatternRef" :srcs="stickerSrcs" :scale="stickerScale" />
+			<UiStickerPattern
+				ref="stickerPatternRef"
+				:srcs="stickerSrcs"
+				:scale="stickerScale"
+			/>
 
 			<button
 				ref="closeBtnRef"
@@ -77,7 +81,7 @@
 					<div class="p-edge flex min-h-0 flex-1 flex-col gap-6 max-md:pb-0! md:gap-8">
 						<h2
 							:id="titleId"
-							class="font-lineal-black shrink-0 text-[min(20vw,11rem)] leading-[0.82] font-normal tracking-[-0.035em] text-black uppercase selection:bg-black selection:text-lime lg:text-[min(12vw,17vh)]"
+							class="font-lineal-black selection:text-lime shrink-0 text-[min(20vw,11rem)] leading-[0.82] font-normal tracking-[-0.035em] text-black uppercase selection:bg-black lg:text-[min(12vw,17vh)]"
 						>
 							<template v-for="(word, index) in words" :key="word">
 								<span :class="WORD_MASK_CLASS"
@@ -368,7 +372,14 @@ function depopContent(): Promise<void> {
 
 		tl.to(
 			scroll,
-			{ opacity: 0, y: 12, duration: 0.25, ease: "power2.in", force3D: true, overwrite: "auto" },
+			{
+				opacity: 0,
+				y: 12,
+				duration: 0.25,
+				ease: "power2.in",
+				force3D: true,
+				overwrite: "auto",
+			},
 			0
 		)
 
@@ -386,14 +397,14 @@ async function openOverlay() {
 	if (phase !== "closed") return
 	phase = "opening"
 
-	previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+	previousFocus =
+		document.activeElement instanceof HTMLElement ? document.activeElement : null
 	done.value = false
 
 	lockScroll()
 	syncViewport()
 	listenViewport()
 	window.addEventListener("keydown", onWindowKeydown)
-
 
 	stickerScale.value = computeStickerScale()
 

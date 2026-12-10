@@ -62,7 +62,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
 	observer?.disconnect()
-	if (--wheelUsers === 0) window.removeEventListener("wheel", trackWheel, { capture: true })
+	if (--wheelUsers === 0)
+		window.removeEventListener("wheel", trackWheel, { capture: true })
 })
 </script>
 
@@ -73,7 +74,10 @@ onBeforeUnmount(() => {
 			data-scroll
 			class="testimonial-scroll flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
 			:class="overflow && FADE"
-			:style="{ '--fade-top': canUp ? '2.5rem' : '0px', '--fade-bottom': canDown ? '3.5rem' : '0px' }"
+			:style="{
+				'--fade-top': canUp ? '2.5rem' : '0px',
+				'--fade-bottom': canDown ? '3.5rem' : '0px',
+			}"
 			:tabindex="overflow ? 0 : undefined"
 			:aria-label="overflow ? label : undefined"
 			@scroll.passive="sync"

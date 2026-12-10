@@ -119,6 +119,20 @@ const createState = (): CardState => ({
 	ls: 1,
 })
 
+type DragSession = {
+	/** pointerId suivi : tout autre pointeur (second doigt) est ignoré. */
+	id: number
+	/** Position X de référence du drag (recalée au franchissement du seuil : pas de saut). */
+	x: number
+	/** Scroll au moment de l'appui. */
+	from: number
+	moved: boolean
+	/** Le viewport a capturé le pointeur (souris / stylet uniquement). */
+	captured: boolean
+	/** Destination d'un glisse interrompu par l'appui : si c'est un simple tap, on la reprend. */
+	resume: number | null
+}
+
 export function useStaggerCarousel(
 	viewport: Ref<HTMLElement | null>,
 	track: Ref<HTMLElement | null>,
@@ -156,7 +170,7 @@ export function useStaggerCarousel(
 	let lefts: number[] = []
 	let snaps: number[] = []
 	let states: CardState[] = []
-	let drag: { id: number; x: number; from: number; moved: boolean } | null = null
+	let drag: DragSession | null = null
 	const transforms = new WeakMap<HTMLElement, string>()
 
 	function resetCards() {
@@ -392,8 +406,7 @@ export function useStaggerCarousel(
 
 		const moving = ease(clamp((Math.abs(vel) - MOVE_MIN) / (MOVE_FULL - MOVE_MIN), 0, 1))
 		gate +=
-			(moving - gate) *
-			(1 - Math.pow(1 - (moving > gate ? tune.gateRise : tune.gateFall), dt))
+			(moving - gate) * (1 - Math.pow(1 - (moving > gate ? tune.gateRise : tune.gateFall), dt))
 		if (gate < 0.001) gate = 0
 
 		const busy = reduce || intro !== "done" ? false : stagger(dt)
@@ -404,7 +417,7 @@ export function useStaggerCarousel(
 		if (canBack.value !== hasBack) canBack.value = hasBack
 		if (canForward.value !== hasForward) canForward.value = hasForward
 
-		if (busy || vel !== 0 || goal !== null || gate !== 0)
+		if (busy || vel !== 0 || goal !== null || gate !== 0 || drag)
 			raf = requestAnimationFrame(frame)
 	}
 
@@ -437,51 +450,124 @@ export function useStaggerCarousel(
 		return value
 	}
 
+	/* ---------------------------------------------------------------------- */
+	/*  Drag                                                                  */
+	/*                                                                        */
+	/*  Fiabilité : on n'utilise PAS la capture de pointeur comme mécanisme   */
+	/*  de suivi. Au pointerdown on pose des listeners sur `window`, qui      */
+	/*  reçoivent les événements quel que soit l'élément touché (le tactile   */
+	/*  capture implicitement sur l'élément sous le doigt), et on les retire  */
+	/*  à la fin du geste. Plus de lostpointercapture, plus d'événement perdu */
+	/*  ou doublé selon l'appareil.                                           */
+	/* ---------------------------------------------------------------------- */
+
+	function listen() {
+		window.addEventListener("pointermove", onDragMove, { passive: true })
+		window.addEventListener("pointerup", onDragEnd)
+		window.addEventListener("pointercancel", onDragEnd)
+		window.addEventListener("blur", onDragAbort)
+		document.addEventListener("visibilitychange", onDragAbort)
+	}
+
+	function unlisten() {
+		window.removeEventListener("pointermove", onDragMove)
+		window.removeEventListener("pointerup", onDragEnd)
+		window.removeEventListener("pointercancel", onDragEnd)
+		window.removeEventListener("blur", onDragAbort)
+		document.removeEventListener("visibilitychange", onDragAbort)
+	}
+
+	/** Termine toujours le geste de la même façon : retire les listeners, libère la capture, cale la position. */
+	function stopDrag(settle = true) {
+		const session = drag
+		if (!session) return
+
+		drag = null
+		unlisten()
+		dragging.value = false
+
+		if (session.captured) {
+			try {
+				viewport.value?.releasePointerCapture(session.id)
+			} catch {
+				/* le pointeur n'est plus actif : rien à libérer */
+			}
+		}
+
+		if (!settle) return
+
+		if (session.moved) {
+			/* Le relâchement d'un drag ne doit pas déclencher un clic sur la carte survolée. */
+			clickGuard = true
+			window.clearTimeout(clickGuardTimer)
+			clickGuardTimer = window.setTimeout(() => (clickGuard = false), CLICK_GUARD_MS)
+
+			glideTo(nearest(clamp(scroll + vel * THROW, 0, max)))
+		} else if (session.resume !== null) {
+			/* Simple tap pendant un glisse : on le reprend, le carousel ne reste jamais entre deux cartes. */
+			glideTo(session.resume)
+		}
+	}
+
 	function onPointerDown(e: PointerEvent) {
 		if (!e.isPrimary) return
 		if (e.pointerType === "mouse" && e.button !== 0) return
 
+		/* Un geste précédent resté ouvert (pointerup perdu) ne doit jamais bloquer le suivant. */
+		stopDrag(false)
+
 		if (intro !== "done") finishIntro()
 		clickGuard = false
+
+		const resume = goal
 		goal = null
 		glideVelocity = 0
-		drag = { id: e.pointerId, x: e.clientX, from: scroll, moved: false }
+
+		drag = { id: e.pointerId, x: e.clientX, from: scroll, moved: false, captured: false, resume }
+		listen()
 		wake()
 	}
 
-	function onPointerMove(e: PointerEvent) {
-		if (!drag || e.pointerId !== drag.id) return
+	function onDragMove(e: PointerEvent) {
+		const session = drag
+		if (!session || e.pointerId !== session.id) return
 
-		if (!drag.moved) {
-			if (Math.abs(e.clientX - drag.x) < DRAG_THRESHOLD) return
-			drag.moved = true
-			dragging.value = true
-			/* Le drag démarre à partir d'ici : pas de saut de DRAG_THRESHOLD px au franchissement du seuil. */
-			drag.x = e.clientX
-			viewport.value?.setPointerCapture(e.pointerId)
+		/* Souris relâchée hors de la fenêtre : aucun pointerup n'arrive, on le détecte ici. */
+		if (e.pointerType === "mouse" && e.buttons === 0) {
+			stopDrag()
+			return
 		}
 
-		scroll = rubber(drag.from - (e.clientX - drag.x))
+		if (!session.moved) {
+			if (Math.abs(e.clientX - session.x) < DRAG_THRESHOLD) return
+
+			session.moved = true
+			dragging.value = true
+			/* Le drag démarre à partir d'ici : pas de saut de DRAG_THRESHOLD px au franchissement du seuil. */
+			session.x = e.clientX
+
+			/* Souris / stylet : on garde le geste même hors de la fenêtre. Le tactile capture déjà implicitement. */
+			if (e.pointerType !== "touch") {
+				try {
+					viewport.value?.setPointerCapture(e.pointerId)
+					session.captured = true
+				} catch {
+					/* pointeur déjà inactif : les listeners window suffisent */
+				}
+			}
+		}
+
+		scroll = rubber(session.from - (e.clientX - session.x))
 		wake()
 	}
 
-	/** Relâchement, annulation (pointercancel) et perte de capture : tous finissent le drag de la même façon. */
-	function onPointerUp(e: PointerEvent) {
-
-		if (e.type === "lostpointercapture" && e.target !== viewport.value) return
-
+	function onDragEnd(e: PointerEvent) {
 		if (!drag || e.pointerId !== drag.id) return
-		const moved = drag.moved
-		drag = null
-		dragging.value = false
-		if (!moved) return
+		stopDrag()
+	}
 
-		/* Le relâchement d'un drag ne doit pas déclencher un clic sur la carte survolée. */
-		clickGuard = true
-		window.clearTimeout(clickGuardTimer)
-		clickGuardTimer = window.setTimeout(() => (clickGuard = false), CLICK_GUARD_MS)
-
-		glideTo(nearest(clamp(scroll + vel * THROW, 0, max)))
+	function onDragAbort() {
+		stopDrag()
 	}
 
 	function onClickCapture(e: MouseEvent) {
@@ -503,6 +589,11 @@ export function useStaggerCarousel(
 			wake()
 
 			const unsubscribe = useViewportResize(() => {
+				/*
+				 * Sur mobile, la barre d'URL qui se replie déclenche des resize (hauteur seule) en plein geste :
+				 * remesurer réinitialiserait les cartes pendant le drag. On ne remesure que si la largeur change.
+				 */
+				if (view.clientWidth === width) return
 				measure()
 				if (intro === "wait") prepareIntro()
 				wake()
@@ -530,6 +621,7 @@ export function useStaggerCarousel(
 	)
 
 	onBeforeUnmount(() => {
+		stopDrag(false)
 		cancelAnimationFrame(raf)
 		cancelAnimationFrame(introRaf)
 		raf = 0
@@ -544,8 +636,6 @@ export function useStaggerCarousel(
 		ready,
 		go,
 		onPointerDown,
-		onPointerMove,
-		onPointerUp,
 		onClickCapture,
 	}
 }

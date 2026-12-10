@@ -33,9 +33,7 @@ export default defineNuxtPlugin(async () => {
 
 	router.beforeEach((to, from) => {
 		const opening =
-			Boolean(to.meta.overlay) &&
-			!from.meta.overlay &&
-			from.matched.length > 0
+			Boolean(to.meta.overlay) && !from.meta.overlay && from.matched.length > 0
 		const closing =
 			Boolean(from.meta.overlay) && overlay.background?.fullPath === to.fullPath
 		const leavingOverlay = Boolean(overlay.background) && !to.meta.overlay && !closing
