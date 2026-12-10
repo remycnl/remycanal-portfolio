@@ -2,7 +2,7 @@
 title: Designing with motion
 description: Motion isn't decoration. How I use it to create hierarchy, guide attention and make an interface feel alive, and when I choose to stay still.
 author: Rémy Canal
-date: 2026-07-14
+date: 2026-04-22
 image: /blog/designing-with-motion/cover.jpeg
 width: 2528
 height: 1696
@@ -12,82 +12,42 @@ tags:
   - UX
 ---
 
-Motion is how an interface explains what just happened. Used well, it creates hierarchy, shows where to look next and makes a page feel alive. Used badly, it's noise with a good frame rate.
+I like things that move. I should say that first, because a lot of what follows is about holding back, and I don't want you to think I'm against it.
 
-## Motion gives time a shape
+When you put a cup down, it doesn't jump from your hand to the table. You see it travel. Most of life works like this: things come from somewhere and go somewhere. A screen doesn't have to. A menu can simply be there, a message can simply be gone, and you're left wondering what happened and whether you did it.
 
-A page is not only a collection of positions. It's also a sequence, and motion is what makes that sequence readable. When I'm deciding whether something should move, I check it against four jobs:
+So for me, motion is mostly a way of telling you what just happened.
 
-- **Orient**: show where something came from and where it went, like a panel that opens from the card it belongs to.
-- **Order**: set hierarchy through sequence. What arrives first gets read first.
-- **Connect**: keep context across a change of state, so the visitor doesn't have to rebuild the scene.
-- **Confirm**: acknowledge an action. A response much slower than a tenth of a second starts to feel disconnected from the gesture that caused it.
+## What does this movement explain?
 
-If a movement does none of the four, it's decoration. That doesn't mean everything should move. When every element asks for attention, none of them gets it, so I prefer a short vocabulary: an entrance that sets the hierarchy, a transition that preserves context, a response that confirms an action.
+When something moves, people look. They can't really help it. If you animate something, you're asking for their attention, and it seems only fair to have something to tell them once you've got it.
 
-## Three questions I ask
+Maybe it's where a panel came from. Maybe it's what to read first, because whatever arrives first usually gets read first. Maybe it's only “yes, I felt that click”.
 
-### What does this movement explain?
+You could answer that it just looks nice. It does, and I don't think that's a silly answer. It's a very good reason to try something. But picture someone coming back for the tenth time, looking for one particular thing. What charmed them the first day is now in their way. And if everything on the page is waving at them, they don't know where to look, which is the very problem motion was supposed to solve.
 
-If the answer is nothing, it probably doesn't need to exist. “It looks cool” is a fine reason to start an experiment and a poor reason to ship one.
+## Could it be slower?
 
-### Could it be slower?
+Often, yes. A slower movement feels meant. It gives an image time to arrive.
 
-Slower motion often feels more deliberate and gives the content time to arrive. But speed depends on distance and frequency. Something small and constant, like a hover, should be almost instant. Something large and rare, like an image revealing itself, can take a breath.
+Then again, slowness is only pleasant now and then. Imagine a door that opens beautifully, taking its time, every single time you walk through it. You'd admire it for about a day. The small things you do constantly should answer right away, and the big, rare ones can take a breath. In between, I don't have a formula. I try it on a real device and see when I start getting impatient.
 
-### What if it can't move?
+On this site, an image appears in a frame that starts small and a little tilted, then grows into place. The picture inside never moves. That matters to me. If the picture grew too, you'd be watching an effect. Because it stays still, it feels as if it was there all along and you're only now being shown it.
 
-A good interaction should stay understandable without its animation. Reduced motion isn't a degraded version of the experience, it's another valid presentation of it.
+## What if it can't move?
 
-## Speed and curves, my starting points
+Some people ask their device for less motion. For some of them, large movements on a screen are worse than annoying: they can make them feel unwell. Others just want some quiet.
 
-Things that arrive should decelerate, like an object coming to rest. Things that leave can accelerate, because the visitor has already moved on. These are starting points, not rules, and I always tune them by eye on a real device:
-
-| Intent                                      | Duration                           | Easing          |
-| ------------------------------------------- | ---------------------------------- | --------------- |
-| Feedback (hover, press)                     | 100 to 200 ms                      | ease-out        |
-| Small state change (toggle, menu)           | 200 to 300 ms                      | ease-out        |
-| Entrance of an image or a section           | 700 to 1,400 ms                    | strong ease-out |
-| Exit                                        | Shorter than the matching entrance | ease-in         |
-| Continuous change (progress, scroll-linked) | Follows the input                  | linear          |
-
-When several elements arrive together, I stagger them by a few tens of milliseconds so the eye is led through the group instead of being hit by it. On this site, images that appear at the same time reveal one after another, line by line and left to right.
-
-The image reveal is the clearest example. The frame starts small and slightly tilted, at about 0.6 scale and −6°, and grows into place over roughly a second and a half, while the image inside never moves or scales. The picture stays sharp and the motion belongs to the container, which makes it feel like an unveiling rather than a zoom. It waits until the image is loaded and decoded, and it only plays once.
-
-## Reduced motion is a layout, not an error state
-
-I design the reduced version as its own thing. With the setting on, the page should be complete, readable and calm, not broken:
-
-```css
-.reveal {
-	opacity: 0;
-	transform: translateY(24px);
-	transition:
-		opacity 900ms var(--ease-out),
-		transform 900ms var(--ease-out);
-}
-
-.reveal.is-visible {
-	opacity: 1;
-	transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.reveal {
-		opacity: 1;
-		transform: none;
-		transition: none;
-	}
-}
-```
-
-Reduced motion doesn't have to mean that nothing changes. A short fade is usually fine. What causes real discomfort for some people is large spatial movement: parallax, spinning, elements flying across the screen. So when the system asks for less motion, I remove travel first and keep whatever still communicates something.
+It's tempting to think they're getting the lesser version. I don't believe they have to. They can get a page that is whole and calm, where a short fade is fine and nothing flies around. It's also a good test for me. If the page stops making sense once the animation is gone, the animation was covering for something.
 
 ## Friction can be a gesture
 
-Motion can carry meanings that no label could: effort, commitment, the chance to back out. At the end of each page on this site, the scroll resists more and more as you push toward the next piece. Stop, and it drains back. The resistance tells you the gesture is deliberate and reversible, and nobody had to read an instruction.
+At the end of each page here, scrolling gets harder as you push toward the next piece. Stop, and it drains back. Nothing explains this, and I don't think anything needs to. You've pulled on a rubber band before. You understand that you're about to do something, and that you can still change your mind.
 
-> The best transitions are almost invisible.
+I like leaving people that moment. So much of the web is in a hurry to take you somewhere else.
 
-They don't show off the implementation, they make the next state feel like a natural continuation of the previous one. That's the standard I aim for: movement with a reason, a comfortable pace and enough restraint to let the content stay in charge.
+## And when to stay still?
+
+More often than you'd expect from someone writing about motion. When you're reading, for a start. A paragraph doesn't need to wiggle to be understood.
+
+The transitions I like best are the ones you wouldn't think to mention. You tapped, something opened, and you were already thinking about what was inside.

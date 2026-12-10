@@ -35,9 +35,13 @@ minimumReleaseAgeExclude:
   - "@vue/server-renderer@3.5.45"
   - "@vue/shared@3.5.45"
   - vue@3.5.45
-  - resend@6.40.0
+  - resend@6.40.0 || 6.43.1
   - "@nuxt/nitro-v3-server@4.7.1"
   - "@nuxt/vite-server@4.7.1"
+  - "@nuxtjs/mdc@0.23.5"
+  - nuxtseo-devtools-host@1.0.4
+  - nuxtseo-layer-devtools@6.0.3
+  - nuxtseo-shared@6.0.7
 permissions:
   "@nuxtjs/seo":
     skills: false

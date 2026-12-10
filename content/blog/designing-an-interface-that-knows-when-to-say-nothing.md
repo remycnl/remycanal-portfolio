@@ -1,8 +1,8 @@
 ---
 title: Designing an Interface That Knows When to Say Nothing
-description: Every toast, tooltip and confirmation dialog spends a little of the visitor's attention. Notes on restraint, and on telling the silence that helps from the silence that hurts.
+description: Every message an interface sends is taken out of somebody's attention. A reflection on restraint, and on telling the silence that respects a person from the silence that abandons them.
 author: Rémy Canal
-date: 2026-11-26
+date: 2026-05-08
 image: /blog/designing-an-interface-that-knows-when-to-say-nothing/cover.jpg
 width: 8000
 height: 4500
@@ -12,81 +12,44 @@ tags:
   - Typography
 ---
 
-Most interfaces talk too much. Every toast, tooltip and confirmation dialog spends a little of the visitor's attention, and most of them spend it on things the visitor already knows. This is about learning when to stay quiet, and about the moments when silence is a bug.
+Most of us have known a smoke alarm that went off every time somebody made toast. It doesn't last long. Someone climbs on a chair, takes out the battery, and the alarm stays on the ceiling in perfect working order, saying nothing. Then one day it isn't toast.
 
-## Every message has a price
+I think about that alarm whenever I'm about to add a message to an interface. Nobody who built it meant any harm, and every beep was accurate. The trouble was that it spoke so often, and about so little, that people lost the ability to hear it when it counted. A voice can be spent.
 
-Think about the last hour you spent on the web. A “Saved!” appeared after you clicked Save. A cookie banner covered the page. A tooltip explained a button called “Download.” A dialog asked whether you were sure you wanted to do the thing you had just clicked on purpose. None of it was wrong. All of it was a small tax, and the tax adds up.
+## What a message takes
 
-The deeper cost is learned dismissal. If every action asks “Are you sure?”, people learn to click OK without reading, and the one time the question really matters, it gets the same click as all the others.
+Every message an interface sends is taken out of somebody's attention, and attention is the one thing a visitor gives you that they can't get back. We rarely see it that way because each cost is so small. A "Saved" that appears after you press Save. A banner across the page. A tooltip explaining that the button called Download downloads. A dialog asking whether you're sure you meant to do the thing you just did, on purpose, with your own hand. None of it is wrong. Each one is a very small tax, nobody sends the bill, and so nobody sees the total.
 
-::split{variant="aside"}
-#first
+The total turns up later, somewhere else. A person who is asked "Are you sure?" forty times a week learns to answer without reading, and the forty-first time, the one that was real, gets the same click as the others. We taught them that. We did it politely, one dialog at a time.
 
-#### Note
+> Every word an interface says makes the next one a little easier to ignore.
 
-#second
-Aza Raskin made this argument in 2007 with a line that stuck: never use a warning when you mean undo. Doing the action and offering a way back is cheaper than asking permission first.
-::
+## Two silences
 
-## The silence test
+That's the easy half of the argument, and it's dangerous on its own, because it invites you to go too far. Silence isn't a virtue. There are two kinds of it, and from the outside they look exactly alike.
 
-Before I add a message to an interface, I try to take it out and see what happens:
+One is the silence of a good waiter. He fills your glass while you're mid-sentence and doesn't announce it. You'd notice if he stopped. The room is quiet because things are going well and everyone can see that they are, and the quiet says: I trust you to see what's in front of you.
 
-1. Remove the message.
-2. Use the interface the way a first-time visitor would.
-3. Look for the moment where someone would get lost, or lose something.
-4. If that moment doesn't exist, leave the message out.
+The other is the silence of someone who has left the room. A form that doesn't send and tells you nothing. A save that never happened. A payment that went through twice. No sound, no sign, nobody there, and the quiet says nothing at all, because there's no one left to say it.
 
-Most of the time, the moment doesn't exist. The change on screen was already the message: the item moved to the cart, the text appeared, the panel closed. Announcing it again is just repeating yourself politely.
+What separates them isn't whether to speak. It's what the person already knows. If the result is on the screen, the screen has spoken: the item is in the basket, the panel has closed, the words are where they typed them. Saying it again is a kind of nervousness. But when something has happened that they can't see, or that they didn't cause, or that can't be taken back, then the interface owes them a sentence. A plain one, said once.
 
-## When an interface should speak
+## Asking, and undoing
 
-Restraint isn't a rule against messages. It's a rule against messages that carry no information, so the question is always what the visitor can't already see or infer:
+There's a quieter way to treat people than asking permission, which is to let them act and keep the way back open. The two are different attitudes. Asking first says I don't quite trust you, and I'm not sure I trust myself. Undoing says go ahead, we can walk this back. Aza Raskin put it in a line years ago: never use a warning when you mean undo.
 
-| Situation                                               | What I do                            | Why                                         |
-| ------------------------------------------------------- | ------------------------------------ | ------------------------------------------- |
-| The result is visible on screen                         | Say nothing                          | The change is the message                   |
-| The action can be reversed                              | Do it, then offer Undo               | Cheaper than asking first                   |
-| The action is destructive and permanent                 | Ask, and name the consequence        | The one place where friction earns its keep |
-| Something failed and the visitor can't see it           | Say so immediately, with a next step | Silence here is a bug                       |
-| The system changed something the visitor didn't trigger | Say so, briefly                      | People can't infer what they didn't cause   |
+I keep the question for the one case that has no way back, and there I say what will be lost, in words, once, with a straight face. If I ask only when it matters, the question still means something.
 
-## Structure does the talking
+## A page can speak without saying anything
 
-When an interface doesn't need to explain itself, it's usually because the layout already did. On this site, section titles sit in the left rail on the same line as the text they introduce, so nothing needs a label saying “start here.” Every kind of text has its own measure, so nothing needs a divider to announce that a quote is a quote. Headings aren't clickable and carry no anchor icon, because nobody asked them to be.
+A lot of what an interface says never goes through words. On my site, section titles sit in the left rail, level with the text they introduce, so nothing needs a label saying start here. Headings aren't clickable and carry no little anchor icon, because nobody asked them to be. Size, weight and space can do most of what captions, arrows and badges do on louder pages. When I catch myself wanting to add an explanatory line to a screen, I look at the hierarchy first. Usually the line is covering for a layout that didn't do its job.
 
-Size, weight and space do the job that captions, arrows and badges do on louder pages. If I catch myself adding an explanatory line to a screen, I look at the hierarchy first. The fix is usually there.
+## Who the quiet is for
 
-The Close button is the smallest example. It shows the most useful thing for the device in your hand. With a mouse and keyboard, it reads “Close” and hints at `Esc`. On a tablet, it's just the word. On a phone, where there's no keyboard to hint at, it's a cross. A shortcut is never advertised to people who can't use it.
+Silence is never quite the same for everyone. The Close button on this site is the smallest example I have. With a mouse and a keyboard it says Close and mentions Esc. On a tablet it's the word alone. On a phone, where there's no keyboard to point at, it's a cross. A shortcut isn't advertised to someone who can't use it. It's the same idea as everything above at the size of one button: speak to the person who is actually there.
 
-## Quiet words
+The same goes for people who aren't looking. A message that fades from the screen because the eyes don't need it may still have to reach someone who isn't using their eyes at all. Quiet to the eye isn't quiet to everyone, and if something changed that nobody can see, somebody still needs to be told.
 
-Microcopy is where restraint is most visible, and where it's easiest to practise. A good message says what happened and what to do next, then gets out of the way:
+## Back to the alarm
 
-| Chatty                                          | Quieter                                                 |
-| ----------------------------------------------- | ------------------------------------------------------- |
-| “Your changes have been successfully saved.”    | Autosave with no message, or a plain “Saved” that fades |
-| “Are you sure you want to delete this?”         | “Deleted.” and an Undo button                           |
-| “Oops! Something went wrong.”                   | “Couldn't send. Check your connection and try again.”   |
-| “No results found.”                             | “Nothing matches “fjord.” Try fewer words.”             |
-| “Welcome back! We're so glad to see you again.” | Nothing. Show what they came for                        |
-
-Anything that's only there to sound friendly is the interface talking to itself.
-
-## Silence has to be earned
-
-There's a failure mode on the other side, and it's worse. An interface that fails silently isn't restrained, it's broken: a form that doesn't submit and says nothing, a save that never happened, a payment that went through twice. Quiet is only a virtue when everything it leaves out is already obvious.
-
-It also shouldn't be quiet for everyone. If a message disappears visually, a person using a screen reader still needs to learn that something changed, and WCAG asks that status messages can be announced without moving focus. The region has to exist in the page from the start, with only its text changing, because many screen readers only announce changes to a live region that was already there.
-
-```html
-<!-- Nothing new appears on screen, but assistive technology announces it -->
-<p role="status" class="sr-only">Saved</p>
-```
-
-So the real skill isn't saying less. It's knowing who needs to hear what, and when.
-
-> Restraint isn't the absence of ideas. It's the choice to keep only the one that counts.
-
-That's what I try to design: an interface that's quiet when things are going well, loud when they aren't, and clear about the difference.
+The fix was never to make the alarm louder, and it was never to take the battery out. It was to teach it the difference between toast and a fire. That's what I'd like from an interface: not many words, and not none. Only the ones that count, at the moment they count, and otherwise a quiet that people have good reason to trust.

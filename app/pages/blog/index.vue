@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { formatPostDate } from "@/utils/content"
+import { formatPostLabel } from "@/utils/content"
 
 definePageMeta({
 	transitionBase: "var(--color-white)",
@@ -12,8 +12,10 @@ const { data: posts, error } = await useAsyncData(
 	"blog-posts",
 	() =>
 		queryCollection("blog")
+			.order("comingSoon", "DESC")
 			.order("date", "DESC")
-			.select("path", "title", "date", "image")
+			.order("title", "ASC")
+			.select("path", "title", "date", "comingSoon", "image")
 			.all(),
 	{ default: () => [] }
 )
@@ -80,7 +82,7 @@ usePageSeo({
 					:title="item.title"
 					title-tag="h2"
 					:image="item.image"
-					:date="formatPostDate(item.date)"
+					:date="formatPostLabel(item)"
 					:href="item.path"
 					overlay
 					:class="cellClass"

@@ -3,11 +3,13 @@ import type { ComponentPublicInstance } from "vue"
 import type { BadgeState } from "@/components/ui/Badge.vue"
 
 const { data: posts } = await useAsyncData(
-	"blog-posts",
+	"blog-wheel-posts",
 	() =>
 		queryCollection("blog")
+			.where("comingSoon", "=", false)
 			.order("date", "DESC")
-			.select("path", "title", "description", "date", "image")
+			.order("title", "ASC")
+			.select("path", "title", "image")
 			.all(),
 	{ default: () => [] }
 )

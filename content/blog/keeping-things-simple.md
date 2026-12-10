@@ -1,6 +1,6 @@
 ---
 title: Keeping things simple
-description: Often the best interface is the one where everything that doesn't need to be there is gone. Notes on subtraction, complexity and what to keep.
+description: Building the complicated thing is a skill. Making a simple one that fits its purpose exactly is a harder one. Notes on why simplicity is something you arrive at, and on where the complexity goes.
 author: Rémy Canal
 date: 2026-04-03
 image: /blog/keeping-things-simple/cover.jpg
@@ -12,52 +12,38 @@ tags:
   - Notes
 ---
 
-Adding is easy: another section, another control, another animation. Simplicity is harder because it means taking things away, and an absence is the one edit everybody can see.
+If you've scrolled through the home page of this site, you've already met a sentence I'm fond of: "Simplicity is the ultimate sophistication". I put it there because I try to apply it to every project, and because it's easy to hear it as a remark about taste. I hear it as a remark about difficulty.
 
-## Simplicity is an active choice
+Most people take it as advice to do less. I take it as a claim that the simple thing, when it's done properly, is harder to make than the complicated one, and that this is the reason it deserves admiring. This whole post is me trying to say why I believe that.
 
-Each addition looks like progress when you make it, and each one sends a bill later: attention, bytes, maintenance, one more state to test, one more string to translate. Removing something takes more confidence, because the absence is visible and you'd better be able to defend it.
+## The effort that shows
 
-For me, simplicity starts with a single question: what is the visitor trying to do here? Once that's clear, everything else has to earn its place. A quieter interface is often more generous, because it leaves room for the important things to be noticed.
+Complexity is visible. When a screen has twelve controls, three animations and a clever hover state, you can see that somebody worked, and the work is its own kind of proof. It says: look what was possible. There's nothing wrong with wanting to say that. I've built plenty of things whose main purpose, if I'm honest, was to show that I could, and being able to build them matters. It's where the craft starts.
 
-## Complexity doesn't disappear, it moves
+But a complicated thing can hide its mistakes. If one idea in twelve is wrong, the other eleven distract you from it. A simple thing has nowhere to hide. With three elements on the page, each one carries a third of the whole, and if one is slightly off, everybody sees it. That's why a good simple design makes me a little nervous, the way a plain sentence does. There's no ornament to blame.
 
-Larry Tesler, who spent years at Xerox PARC and Apple, argued that every system has an irreducible amount of complexity. You can't delete it, only decide who deals with it: the visitor, the person maintaining the content, or the code.
+A well-cut jacket is the example I keep coming back to. When it fits, it looks like nothing at all. You see the person, not the jacket. It took years of skill to make, and the better it is, the less trace of that skill remains. We're bad at rewarding work like that, because there's nothing to point at.
 
-That's the real design question behind “keep it simple.” Writing a page on my site is just Markdown with a few well-named fields. The complexity didn't vanish. It lives in the components and the content schema, where I deal with it once, instead of every time I publish.
+## The same letter, shorter
 
-Rich Hickey has a useful way to put it: simple means few things intertwined, easy means close at hand. Plenty of things are easy and deeply un-simple, like a one-click feature with five systems tangled underneath. I'd rather build the opposite.
+Pascal once apologised at the end of a letter for its length, explaining that he hadn't had the time to make it shorter. It's the sentence I think of whenever somebody says a design looks easy.
 
-## Reduce the decisions
+Shorter takes longer because shortening needs understanding. You can't separate what matters from what doesn't until you know what the thing is for, and you only know that at the end of a lot of work, never at the beginning. So there are two kinds of simple, and from the outside they're identical. One comes before you've understood the problem. It's the first draft, built by someone who hasn't yet seen what's hard. The other comes after. It's what remains once you've understood everything the complicated version was trying to do, and found the smaller shape that does it. The first is simplistic. The second is the one the sentence on my home page is about.
 
-Good interfaces don't make people decode the layout before they can use it. Clear headings, predictable actions and consistent spacing reduce the number of decisions someone has to make. There's even a name for the underlying effect, Hick's law: the more options you offer, the longer people take to choose.
+> The simple version is what's left after you've understood everything the complicated one was trying to do.
 
-This matters most on small screens. A design that only works when there's plenty of space isn't simple, it's unfinished. I use the narrowest screen as an editor: whatever still fits at 320 px is what the page is really about. It's also the width WCAG measures reflow at, so the constraint comes with a standard attached.
+## Where the complexity goes
 
-## Before I add anything
+Larry Tesler, who spent years at Xerox PARC and Apple, argued that every system carries an amount of complexity that can't be removed. You can only choose who deals with it: the visitor, the person maintaining the thing, or the code. It's the most honest account of "simple" I know. A simple interface is one where somebody else has already done the hard part, and that somebody is usually me.
 
-Before something gets added, it has to answer five questions:
+Writing a page on my site is just Markdown and a few well-named fields. The complexity didn't vanish. It sits in the components and in the content schema, where I deal with it once, so I don't have to again every time I publish and the reader never learns it exists. That's the exchange I'm after. Rich Hickey draws a distinction that helps here: simple means few things tangled together, easy means close at hand. Plenty of things are easy and nowhere near simple, like a single button with five systems knotted together underneath. I'd rather build the other way round, something that takes real work to make and almost none to use.
 
-- Who is this for, and what are they trying to do right now?
-- What does it replace? If nothing, why isn't what's already there enough?
-- What does it cost in bytes, maintenance, translations and states to test?
-- How does it behave on a phone, with a keyboard, with reduced motion?
-- What would be lost without it?
+## Not the same as less
 
-If I can't answer the last one, it doesn't ship.
+None of this is an argument for emptiness. Taking things away is easy too, and just as capable of being wrong. An interface stripped bare can be as thoughtless as one stuffed full. What I'm after isn't the smallest number of things. It's the right ones, in the right amount, for this person and this moment, which is sometimes quite a lot.
 
-## Leave the useful parts
+That's where it gets difficult, because the superfluous and the essential often look alike. An underline on a link can pass for clutter until you meet someone who can't tell colours apart. The ring that shows where the keyboard focus is looks heavy to anyone who uses a mouse, and it's the only map somebody else has. A label above a field, some white space between two groups: each does a quiet job, and each is first in line when someone wants things to look cleaner. No rule can tell decoration from structure. It takes knowing what the page is for, and who is on the other end of it.
 
-Simplicity is not minimalism for its own sake. Plenty of things that look like clutter are doing quiet, important work, and stripping them out makes a page emptier without making it any easier to use:
+## A sentence on the home page
 
-| Looks like clutter      | What it's actually doing                                           |
-| ----------------------- | ------------------------------------------------------------------ |
-| Underlined links        | Tell people what's clickable, even without colour                  |
-| A visible focus ring    | The only way keyboard users know where they are                    |
-| A label above the input | Still there after the placeholder disappears                       |
-| Generous whitespace     | Groups related things and separates unrelated ones                 |
-| A loading skeleton      | Shows that structure is coming, which can make a wait feel shorter |
-
-> Remove the friction. Keep the character.
-
-That's the whole job: protect the purpose of the page, keep the useful details and clear away everything that gets in their way.
+That's why the line sits where it does. It's there as a reminder to me, more than to anyone, and visitors happen to be able to read it. Being able to build the complicated thing is where the craft begins, and I'm glad I can. The harder part comes afterwards: knowing when the complicated thing isn't wanted, and then making the simple one so well fitted to its purpose that nobody suspects it was ever hard.

@@ -1,8 +1,8 @@
 ---
 title: Things I learned this year
-description: Four small lessons from recent projects, from prototyping the risky part early to writing down decisions.
+description: What I keep coming back to, from the weight of small decisions to the people who never behave like our mockups.
 author: Rémy Canal
-date: 2026-05-21
+date: 2026-06-21
 image: /blog/things-i-learned-this-year/cover.jpg
 width: 6048
 height: 4032
@@ -12,56 +12,46 @@ tags:
   - Craft
 ---
 
-This year hasn't been about one big breakthrough. It's been a pile of small adjustments that made the work better, the kind that don't make a good headline but change how a project feels on an ordinary Tuesday afternoon. Here are the four I'd most like to keep.
+I didn't have a big revelation this year. I wish I had, it would make a much better opening. What I have is a few ideas that kept coming back, usually on an ordinary afternoon when something small was giving me more trouble than it should.
 
-## Prototype the risky part first
+## The cost of a small decision
 
-If an interaction depends on performance, touch input or an unfamiliar API, I want to know whether it works before the rest of the page is built around it. The risky part is rarely the part I'm looking forward to, which is exactly why it gets postponed.
+You pick a font. You add a library to save yourself an hour. You split a component one way and not another. None of it feels like much at the time, and months later you find that half the project is leaning on it.
 
-| If it depends on                                       | I ask                                                  | Cheapest test                                |
-| ------------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------- |
-| Performance (heavy animation, big canvas, many images) | Does it hold up on a mid-range phone?                  | A throwaway page and DevTools CPU throttling |
-| Touch input (drag, swipe, custom scroll)               | Does it fight with native scrolling?                   | A real phone, not the emulator               |
-| An unfamiliar API                                      | Does it behave the same in Safari?                     | The support table, then one real test        |
-| A third-party embed                                    | What does it load, and what happens when it's blocked? | The network tab, then block the domain       |
+So which decisions deserve a long think? Surely not all of them, or nothing would ever get made. What helps me is asking how hard it would be to change my mind. A colour takes a minute to undo. The way the components fit together can take weeks. I'd rather settle the first kind quickly, even badly, and slow down for the second.
 
-I time-box it to an afternoon. If the risky part fails, I've lost an afternoon. If I find out in week three, I've lost the design.
+The catch is that you can't always tell them apart in the moment. That's why I write down a few lines about why I did something, and what would make me do it differently. It turns a rule into a bet. And when one part looks really risky, I try that part first, before everything else gets built on top of it.
 
-## Write down the decisions, not just the code
+## Designing for the things that go wrong
 
-A short note about why a component behaves a certain way saves a surprising amount of time when the project changes a few weeks later. Code tells me what happens. Only a note tells me why.
+We spend an enormous amount of time on the version where everything works. The image loads, the connection holds, the form is filled in correctly on the first try.
 
-Mine are four lines long. A typical entry looks like this:
+But think about when you really read what's on a screen. Often it's when something has failed. You've typed a long message, you press send and nothing happens. Did it go? Is your text still there? If you try again, will it be sent twice? Right then, you couldn't care less how nice the home page was.
 
-```md
-### Image reveal waits for decode
+An empty page, a broken image, a lost connection are part of the experience too, even if they never make it into the mockup. Say what happened, keep what the person typed, show them what they can do now. It's mostly good manners.
 
-Decision: start the animation only once the image is loaded and decoded.
-Why: otherwise it plays on an empty frame or a half-painted image.
-Revisit if: the reveal ever needs to run before images are ready.
-```
+## The difference between working and feeling right
 
-The “revisit if” line is the one that pays off most. It turns a decision from a rule into a bet, with a condition for changing my mind.
+Something can pass every check and still be wrong. The animation runs smoothly and drags. The site loads quickly and somehow feels heavy. You can't really file a bug for that, so it's easy to talk yourself out of it.
 
-## Plan a second pass
+I've come to trust that small irritation, even before I can explain it. The trouble is that after a day on the same page, I stop feeling anything at all. So when I can, I leave a night. The page I open the next morning belongs to a stranger, and strangers notice things.
 
-The first implementation answers whether something works. The second answers whether it feels right. Those are different questions, and both deserve time.
+## Every shortcut has a destination
 
-If I can, I leave a night between them. The page I open the next morning belongs to a stranger, and strangers notice things. This is what I check on that pass:
+I have nothing against shortcuts. A quick fix on the right day is a perfectly good decision, as long as you know what you're giving up for it.
 
-- Loading, empty and error states, the ones nobody puts in a mockup.
-- The keyboard path and visible focus, from top to bottom.
-- Reduced motion: the page should still be complete and calm.
-- The in-between widths, around tablet size, where layouts usually break.
-- Text that's longer than the design assumed. French headlines are good at finding this out.
+Often it's time, borrowed from later. The library you added will want updating. The temporary solution will still be there next spring, and by then nobody will dare touch it. Even the clever, tidy option can be a shortcut: you build an abstraction for all the cases you're sure are coming, and it ends up serving exactly one.
+
+So I try to ask where this one leads. If I can answer, and I can live with the answer, I take it.
+
+## The problem with the perfect user
+
+The person in our mockups is wonderful. They read everything, they understand every icon, they have a recent phone and a good connection, and they go politely from step one to step two.
+
+I've never met them. Real people are on a train, holding the phone in one hand, reading one word in three. They've made the text bigger. They navigate with a keyboard. They leave in the middle of a payment to check something. Their name doesn't fit in the field.
+
+They aren't doing it wrong. They just have other things going on. Designing for them means putting real content in early (French headlines are very good at breaking things) and being a little less proud of a layout that only works in ideal conditions.
 
 ## Progress is often quiet
 
-Better naming, fewer dependencies, a clearer loading state, one abstraction fewer: none of it looks impressive in a changelog, and all of it changes how a project feels to maintain.
-
-- A name that finally says what the thing does.
-- A dependency removed, and one less thing to update.
-- A loading state that tells the truth.
-- An abstraction deleted because it only had one caller.
-
-None of it shows up in a case study. All of it shows up the next time I open the project. I'm trying to notice those improvements more, because they're usually where the durable work happens.
+None of this would make much of a case study. A better name, one dependency less, a loading state that tells the truth. But I'm the one who'll open the project again in three months, and I'll feel the difference.

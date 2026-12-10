@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { MetaItem } from "@/components/layout/OverlayMeta.vue"
-import { formatPostDate } from "@/utils/content"
+import { formatPostLabel } from "@/utils/content"
 
 definePageMeta({
 	overlay: { theme: "white", parent: "/blog" },
@@ -23,8 +23,11 @@ const next = await useNextEntry("blog")
 const meta: MetaItem[] = [
 	{
 		label: "Date",
-		value: formatPostDate(post.value.date),
-		datetime: new Date(post.value.date).toISOString(),
+		value: formatPostLabel(post.value),
+		datetime:
+			post.value.comingSoon || !post.value.date
+				? undefined
+				: new Date(post.value.date).toISOString(),
 	},
 	{ label: "Author", value: post.value.author },
 ]

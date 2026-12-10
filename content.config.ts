@@ -80,7 +80,8 @@ export default defineContentConfig({
 			source: "blog/*.md",
 			schema: z.object({
 				author: z.string().min(1),
-				date: z.date(),
+				date: z.date().optional(),
+				comingSoon: z.boolean().default(false),
 				description: z.string().min(1),
 				width: z.number().int().positive(),
 				height: z.number().int().positive(),
@@ -88,7 +89,7 @@ export default defineContentConfig({
 				sitemap: defineSitemapSchema({ name: "blog", z }),
 				...coverSchema,
 			}),
-			indexes: [{ columns: ["date"] }],
+			indexes: [{ columns: ["date"] }, { columns: ["comingSoon", "date"] }],
 		}),
 		playground: defineCollection({
 			type: "page",
@@ -119,7 +120,7 @@ export default defineContentConfig({
 				sitemap: defineSitemapSchema({
 					name: "work",
 					z,
-					onUrl(url) {
+					onUrl(url: { images?: { loc: string }[] }) {
 						url.images = url.images?.filter(
 							({ loc }) => !/\.(?:mp4|m4v|mov|webm)(?:$|[?#])/i.test(loc)
 						)
