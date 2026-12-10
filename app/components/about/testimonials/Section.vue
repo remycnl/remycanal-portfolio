@@ -20,15 +20,8 @@ const {
 const viewport = ref<HTMLElement | null>(null)
 const track = ref<HTMLElement | null>(null)
 
-const {
-	dragging,
-	canBack,
-	canForward,
-	ready,
-	go,
-	onPointerDown,
-	onClickCapture,
-} = useStaggerCarousel(viewport, track, () => testimonials.value.length)
+const { dragging, canBack, canForward, ready, go, onPointerDown, onClickCapture } =
+	useStaggerCarousel(viewport, track, () => testimonials.value.length)
 
 const isDesktopPointer = useDesktopPointer()
 
@@ -81,13 +74,17 @@ const formOpen = ref(false)
 		</header>
 
 		<p
-			v-if="status === 'idle' || status === 'pending'"
+			v-if="!testimonials.length && (status === 'idle' || status === 'pending')"
 			class="font-vg5000 text-sm text-white/60"
 			aria-live="polite"
 		>
 			Loading testimonials…
 		</p>
-		<p v-else-if="error" class="font-vg5000 text-sm text-white/60" role="status">
+		<p
+			v-else-if="error && !testimonials.length"
+			class="font-vg5000 text-sm text-white/60"
+			role="status"
+		>
 			Testimonials are temporarily unavailable.
 		</p>
 		<p v-else-if="!testimonials.length" class="font-vg5000 text-sm text-white/60">

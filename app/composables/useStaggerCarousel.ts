@@ -155,6 +155,9 @@ export function useStaggerCarousel(
 	let max = 0
 	let pitch = 1
 	let width = 0
+	let trackWidth = 0
+	let measureRaf = 0
+	let teardown: (() => void) | null = null
 	let reduce = false
 	let tune: EntryTuning = ENTRY_MOBILE
 	let clickGuard = false
@@ -181,22 +184,38 @@ export function useStaggerCarousel(
 		states = cards.map(createState)
 	}
 
+	/**
+	 * Mesure la géométrie du carousel. Appelable à tout moment, autant de fois que nécessaire :
+	 * elle ne réinitialise les cartes que si leur liste (ou le réglage mobile/desktop) a réellement changé.
+	 * On part des <li> du track, pas de [data-card] : le drag et les snaps marchent même si une carte
+	 * n'est pas encore rendue.
+	 */
 	function measure() {
 		const view = viewport.value
 		const el = track.value
 		if (!view || !el) return
 
-		cards = Array.from(el.querySelectorAll<HTMLElement>("[data-card]"))
-		const slides = cards.map((card) => card.parentElement as HTMLElement)
+		const slides = Array.from(el.children).filter(
+			(node): node is HTMLElement => node instanceof HTMLElement
+		)
+		const nextCards = slides.map(
+			(li) => li.querySelector<HTMLElement>("[data-card]") ?? li
+		)
 		const edge = Number.parseFloat(getComputedStyle(el).paddingLeft) || 0
+		const nextTune = view.clientWidth >= DESKTOP_MIN_WIDTH ? ENTRY_DESKTOP : ENTRY_MOBILE
+		const sameCards =
+			nextCards.length === cards.length && nextCards.every((card, i) => card === cards[i])
+		const sameTune = nextTune === tune
 
+		cards = nextCards
 		width = view.clientWidth
-		tune = width >= DESKTOP_MIN_WIDTH ? ENTRY_DESKTOP : ENTRY_MOBILE
+		trackWidth = el.offsetWidth
+		tune = nextTune
 		centers = slides.map((li) => li.offsetLeft + li.offsetWidth / 2)
 		halves = slides.map((li) => li.offsetWidth / 2)
 		lefts = slides.map((li) => li.offsetLeft)
 		pitch = Math.max((centers[1] ?? 0) - (centers[0] ?? 0), 1)
-		max = Math.max(el.offsetWidth - width, 0)
+		max = Math.max(trackWidth - width, 0)
 		snaps = slides.map((li) => clamp(li.offsetLeft - edge, 0, max))
 		scroll = clamp(scroll, 0, max)
 		if (goal !== null) goal = clamp(goal, 0, max)
@@ -204,8 +223,44 @@ export function useStaggerCarousel(
 		canBack.value = scroll > 1
 		canForward.value = scroll < max - 1
 
-		if (intro === "done") resetCards()
-		else states = cards.map(createState)
+		if (!sameCards && intro === "play") {
+			finishIntro()
+		} else if (!sameCards || !sameTune || states.length !== cards.length) {
+			if (intro === "done") resetCards()
+			else states = cards.map(createState)
+		}
+	}
+
+	/**
+	 * Garde-fou : si la géométrie mesurée ne correspond plus au DOM (arrivée par un lien Nuxt pendant une
+	 * transition de page, polices ou cartes qui arrivent après le montage…), on remesure juste avant d'agir.
+	 * Une interaction repose donc toujours sur des mesures fraîches, jamais sur celles du montage.
+	 */
+	function ensureFresh() {
+		const view = viewport.value
+		const el = track.value
+		if (!view || !el) return
+
+		if (
+			view.clientWidth !== width ||
+			el.offsetWidth !== trackWidth ||
+			el.children.length !== cards.length
+		) {
+			measure()
+			if (intro === "wait") prepareIntro()
+		}
+	}
+
+	/** Remesure au prochain frame (plusieurs déclencheurs dans le même frame = une seule mesure). */
+	function scheduleMeasure() {
+		if (measureRaf) return
+		measureRaf = requestAnimationFrame(() => {
+			measureRaf = 0
+			if (!viewport.value || !track.value) return
+			measure()
+			if (intro === "wait") prepareIntro()
+			wake()
+		})
 	}
 
 	function nearest(x: number) {
@@ -406,7 +461,8 @@ export function useStaggerCarousel(
 
 		const moving = ease(clamp((Math.abs(vel) - MOVE_MIN) / (MOVE_FULL - MOVE_MIN), 0, 1))
 		gate +=
-			(moving - gate) * (1 - Math.pow(1 - (moving > gate ? tune.gateRise : tune.gateFall), dt))
+			(moving - gate) *
+			(1 - Math.pow(1 - (moving > gate ? tune.gateRise : tune.gateFall), dt))
 		if (gate < 0.001) gate = 0
 
 		const busy = reduce || intro !== "done" ? false : stagger(dt)
@@ -435,6 +491,7 @@ export function useStaggerCarousel(
 	}
 
 	function go(direction: -1 | 1) {
+		ensureFresh()
 		if (intro !== "done") finishIntro()
 		const from = goal ?? scroll
 		const next =
@@ -515,6 +572,7 @@ export function useStaggerCarousel(
 
 		/* Un geste précédent resté ouvert (pointerup perdu) ne doit jamais bloquer le suivant. */
 		stopDrag(false)
+		ensureFresh()
 
 		if (intro !== "done") finishIntro()
 		clickGuard = false
@@ -523,7 +581,14 @@ export function useStaggerCarousel(
 		goal = null
 		glideVelocity = 0
 
-		drag = { id: e.pointerId, x: e.clientX, from: scroll, moved: false, captured: false, resume }
+		drag = {
+			id: e.pointerId,
+			x: e.clientX,
+			from: scroll,
+			moved: false,
+			captured: false,
+			resume,
+		}
 		listen()
 		wake()
 	}
@@ -588,16 +653,21 @@ export function useStaggerCarousel(
 			else if (intro === "wait") prepareIntro()
 			wake()
 
-			const unsubscribe = useViewportResize(() => {
-				/*
-				 * Sur mobile, la barre d'URL qui se replie déclenche des resize (hauteur seule) en plein geste :
-				 * remesurer réinitialiserait les cartes pendant le drag. On ne remesure que si la largeur change.
-				 */
-				if (view.clientWidth === width) return
-				measure()
-				if (intro === "wait") prepareIntro()
-				wake()
-			})
+			/*
+			 * Remesure automatique à chaque changement réel de taille ou de contenu : le ResizeObserver
+			 * se déclenche aussi une première fois une fois le layout posé (c'est ce qui répare une
+			 * mesure faite trop tôt), et ne réagit pas à la barre d'URL mobile (hauteur de la fenêtre seule).
+			 */
+			const el = track.value
+			const resize = new ResizeObserver(scheduleMeasure)
+			resize.observe(view)
+			if (el) {
+				resize.observe(el)
+				for (const li of Array.from(el.children)) resize.observe(li)
+			}
+
+			const mutations = new MutationObserver(scheduleMeasure)
+			if (el) mutations.observe(el, { childList: true })
 
 			let visible: IntersectionObserver | null = null
 			if (intro === "wait") {
@@ -612,9 +682,17 @@ export function useStaggerCarousel(
 				visible.observe(view)
 			}
 
-			onCleanup(() => {
-				unsubscribe()
+			teardown = () => {
+				resize.disconnect()
+				mutations.disconnect()
 				visible?.disconnect()
+				cancelAnimationFrame(measureRaf)
+				measureRaf = 0
+			}
+
+			onCleanup(() => {
+				teardown?.()
+				teardown = null
 			})
 		},
 		{ flush: "post" }
@@ -622,6 +700,8 @@ export function useStaggerCarousel(
 
 	onBeforeUnmount(() => {
 		stopDrag(false)
+		teardown?.()
+		teardown = null
 		cancelAnimationFrame(raf)
 		cancelAnimationFrame(introRaf)
 		raf = 0
