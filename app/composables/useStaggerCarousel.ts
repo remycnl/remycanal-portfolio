@@ -392,7 +392,8 @@ export function useStaggerCarousel(
 
 		const moving = ease(clamp((Math.abs(vel) - MOVE_MIN) / (MOVE_FULL - MOVE_MIN), 0, 1))
 		gate +=
-			(moving - gate) * (1 - Math.pow(1 - (moving > gate ? tune.gateRise : tune.gateFall), dt))
+			(moving - gate) *
+			(1 - Math.pow(1 - (moving > gate ? tune.gateRise : tune.gateFall), dt))
 		if (gate < 0.001) gate = 0
 
 		const busy = reduce || intro !== "done" ? false : stagger(dt)
@@ -466,6 +467,9 @@ export function useStaggerCarousel(
 
 	/** Relâchement, annulation (pointercancel) et perte de capture : tous finissent le drag de la même façon. */
 	function onPointerUp(e: PointerEvent) {
+
+		if (e.type === "lostpointercapture" && e.target !== viewport.value) return
+
 		if (!drag || e.pointerId !== drag.id) return
 		const moved = drag.moved
 		drag = null
