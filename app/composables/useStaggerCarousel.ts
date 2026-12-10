@@ -184,12 +184,6 @@ export function useStaggerCarousel(
 		states = cards.map(createState)
 	}
 
-	/**
-	 * Mesure la géométrie du carousel. Appelable à tout moment, autant de fois que nécessaire :
-	 * elle ne réinitialise les cartes que si leur liste (ou le réglage mobile/desktop) a réellement changé.
-	 * On part des <li> du track, pas de [data-card] : le drag et les snaps marchent même si une carte
-	 * n'est pas encore rendue.
-	 */
 	function measure() {
 		const view = viewport.value
 		const el = track.value
@@ -231,11 +225,6 @@ export function useStaggerCarousel(
 		}
 	}
 
-	/**
-	 * Garde-fou : si la géométrie mesurée ne correspond plus au DOM (arrivée par un lien Nuxt pendant une
-	 * transition de page, polices ou cartes qui arrivent après le montage…), on remesure juste avant d'agir.
-	 * Une interaction repose donc toujours sur des mesures fraîches, jamais sur celles du montage.
-	 */
 	function ensureFresh() {
 		const view = viewport.value
 		const el = track.value
@@ -251,7 +240,6 @@ export function useStaggerCarousel(
 		}
 	}
 
-	/** Remesure au prochain frame (plusieurs déclencheurs dans le même frame = une seule mesure). */
 	function scheduleMeasure() {
 		if (measureRaf) return
 		measureRaf = requestAnimationFrame(() => {
@@ -507,17 +495,6 @@ export function useStaggerCarousel(
 		return value
 	}
 
-	/* ---------------------------------------------------------------------- */
-	/*  Drag                                                                  */
-	/*                                                                        */
-	/*  Fiabilité : on n'utilise PAS la capture de pointeur comme mécanisme   */
-	/*  de suivi. Au pointerdown on pose des listeners sur `window`, qui      */
-	/*  reçoivent les événements quel que soit l'élément touché (le tactile   */
-	/*  capture implicitement sur l'élément sous le doigt), et on les retire  */
-	/*  à la fin du geste. Plus de lostpointercapture, plus d'événement perdu */
-	/*  ou doublé selon l'appareil.                                           */
-	/* ---------------------------------------------------------------------- */
-
 	function listen() {
 		window.addEventListener("pointermove", onDragMove, { passive: true })
 		window.addEventListener("pointerup", onDragEnd)
@@ -534,7 +511,6 @@ export function useStaggerCarousel(
 		document.removeEventListener("visibilitychange", onDragAbort)
 	}
 
-	/** Termine toujours le geste de la même façon : retire les listeners, libère la capture, cale la position. */
 	function stopDrag(settle = true) {
 		const session = drag
 		if (!session) return
@@ -554,14 +530,12 @@ export function useStaggerCarousel(
 		if (!settle) return
 
 		if (session.moved) {
-			/* Le relâchement d'un drag ne doit pas déclencher un clic sur la carte survolée. */
 			clickGuard = true
 			window.clearTimeout(clickGuardTimer)
 			clickGuardTimer = window.setTimeout(() => (clickGuard = false), CLICK_GUARD_MS)
 
 			glideTo(nearest(clamp(scroll + vel * THROW, 0, max)))
 		} else if (session.resume !== null) {
-			/* Simple tap pendant un glisse : on le reprend, le carousel ne reste jamais entre deux cartes. */
 			glideTo(session.resume)
 		}
 	}
@@ -570,7 +544,6 @@ export function useStaggerCarousel(
 		if (!e.isPrimary) return
 		if (e.pointerType === "mouse" && e.button !== 0) return
 
-		/* Un geste précédent resté ouvert (pointerup perdu) ne doit jamais bloquer le suivant. */
 		stopDrag(false)
 		ensureFresh()
 
@@ -597,7 +570,6 @@ export function useStaggerCarousel(
 		const session = drag
 		if (!session || e.pointerId !== session.id) return
 
-		/* Souris relâchée hors de la fenêtre : aucun pointerup n'arrive, on le détecte ici. */
 		if (e.pointerType === "mouse" && e.buttons === 0) {
 			stopDrag()
 			return
@@ -608,10 +580,8 @@ export function useStaggerCarousel(
 
 			session.moved = true
 			dragging.value = true
-			/* Le drag démarre à partir d'ici : pas de saut de DRAG_THRESHOLD px au franchissement du seuil. */
 			session.x = e.clientX
 
-			/* Souris / stylet : on garde le geste même hors de la fenêtre. Le tactile capture déjà implicitement. */
 			if (e.pointerType !== "touch") {
 				try {
 					viewport.value?.setPointerCapture(e.pointerId)
@@ -653,11 +623,6 @@ export function useStaggerCarousel(
 			else if (intro === "wait") prepareIntro()
 			wake()
 
-			/*
-			 * Remesure automatique à chaque changement réel de taille ou de contenu : le ResizeObserver
-			 * se déclenche aussi une première fois une fois le layout posé (c'est ce qui répare une
-			 * mesure faite trop tôt), et ne réagit pas à la barre d'URL mobile (hauteur de la fenêtre seule).
-			 */
 			const el = track.value
 			const resize = new ResizeObserver(scheduleMeasure)
 			resize.observe(view)

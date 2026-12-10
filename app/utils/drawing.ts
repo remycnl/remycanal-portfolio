@@ -14,38 +14,44 @@ function isLegacyStroke(stroke: DrawingStroke): stroke is Stroke {
 	return Array.isArray(stroke)
 }
 
+/** Garde runtime : les dessins viennent de l'API, un point mal formé ne doit jamais casser le rendu. */
+function isPoint(point: unknown): point is Point {
+	return (
+		Array.isArray(point) &&
+		point.length === 2 &&
+		point.every((coordinate) => Number.isFinite(coordinate))
+	)
+}
+
 export function getStrokeWidth(stroke: DrawingStroke): number {
 	return isLegacyStroke(stroke) ? DEFAULT_STROKE_WIDTH : stroke.width
 }
 
+/** Trait lissé : courbe de Bézier passant par chaque point (Catmull-Rom converti en cubiques). */
 export function strokeToPath(stroke: DrawingStroke): string {
-	const points = (isLegacyStroke(stroke) ? stroke : stroke.points).filter(
-		(point) =>
-			Array.isArray(point) &&
-			point.length === 2 &&
-			point.every((coordinate) => Number.isFinite(coordinate))
-	)
-	if (!points.length) return ""
-	if (points.length === 1) return `M${points[0][0]} ${points[0][1]}h0.01`
+	const points = (isLegacyStroke(stroke) ? stroke : stroke.points).filter(isPoint)
 
-	const path = [`M${points[0][0]} ${points[0][1]}`]
+	const first = points[0]
+	if (!first) return ""
+	if (points.length === 1) return `M${first[0]} ${first[1]}h0.01`
+
+	const path = [`M${first[0]} ${first[1]}`]
+
 	for (let i = 0; i < points.length - 1; i++) {
 		const from = points[i]
 		const to = points[i + 1]
+		if (!from || !to) continue
+
 		const before = points[i - 1] ?? from
 		const after = points[i + 2] ?? to
-		const control1: [number, number] = [
-			from[0] + (to[0] - before[0]) / 6,
-			from[1] + (to[1] - before[1]) / 6,
-		]
-		const control2: [number, number] = [
-			to[0] - (after[0] - from[0]) / 6,
-			to[1] - (after[1] - from[1]) / 6,
-		]
 
-		path.push(
-			`C${control1[0]} ${control1[1]} ${control2[0]} ${control2[1]} ${to[0]} ${to[1]}`
-		)
+		const c1x = from[0] + (to[0] - before[0]) / 6
+		const c1y = from[1] + (to[1] - before[1]) / 6
+		const c2x = to[0] - (after[0] - from[0]) / 6
+		const c2y = to[1] - (after[1] - from[1]) / 6
+
+		path.push(`C${c1x} ${c1y} ${c2x} ${c2y} ${to[0]} ${to[1]}`)
 	}
+
 	return path.join("")
 }
