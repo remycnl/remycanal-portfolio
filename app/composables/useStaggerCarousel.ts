@@ -5,23 +5,54 @@ const SPRING_DAMPING = 0.34
 const SPRING_REST_DISTANCE = 0.4
 const SPRING_REST_SPEED = 0.08
 
-/** Décalage (px) d'une carte tout juste entrante : elle arrive en retard, derrière le mouvement. */
-const ENTRY_OFFSET = 210
-/** Échelle d'une carte tout juste entrante : elle grossit jusqu'à 1 en s'installant. */
-const ENTRY_SCALE = 0.86
-/** Profondeur de la zone d'arrivée, en nombre de cartes au-delà du bord de l'écran. */
-const ENTRY_SPAN = 1.3
-/**
- * Raideur du ressort de décalage (par frame à 60 fps).
- * NEAR : carte déjà bien entrée (elle se cale vite). FAR : carte qui vient d'arriver (elle traîne).
- * L'écart entre les deux crée le retard en cascade entre cartes voisines.
- */
-const FOLLOW_NEAR = 0.15
-const FOLLOW_FAR = 0.055
-/** Raideur du ressort d'échelle. */
-const SCALE_STIFFNESS = 0.1
-/** Amortissement des ressorts (1 = critique, sans rebond ; un peu en dessous = fin du mouvement plus vivante). */
-const DAMPING_RATIO = 0.92
+type EntryTuning = {
+	/** Décalage (px) d'une carte tout juste entrante : elle arrive en retard, derrière le mouvement. */
+	offset: number
+	/** Échelle d'une carte tout juste entrante : elle grossit jusqu'à 1 en s'installant. */
+	scale: number
+	/** Profondeur de la zone d'arrivée, en nombre de cartes au-delà du bord de l'écran. */
+	span: number
+	/** Raideur du ressort de décalage pour une carte qui vient d'arriver (plus bas = traîne plus). */
+	followFar: number
+	/** Raideur du ressort de décalage pour une carte déjà bien entrée : elle se cale plus ou moins vite. */
+	followNear: number
+	/** Raideur du ressort d'échelle (plus bas = la carte grossit plus lentement jusqu'à 1). */
+	scaleStiffness: number
+	/** Amortissement du ressort de décalage (1 = critique, sans rebond ; en dessous = un peu de rebond). */
+	damping: number
+	/** Douceur d'apparition de l'effet global, par frame à 60 fps (plus bas = montée plus progressive). */
+	gateRise: number
+	/** Douceur de disparition de l'effet global, par frame à 60 fps (plus bas = le relâchement dure plus longtemps). */
+	gateFall: number
+}
+
+/** Réglages de l'effet d'arrivée des cartes, selon le device. */
+const ENTRY_MOBILE: EntryTuning = {
+	offset: 210,
+	scale: 0.86,
+	span: 1.3,
+	followFar: 0.055,
+	followNear: 0.15,
+	scaleStiffness: 0.1,
+	damping: 0.92,
+	gateRise: 0.2,
+	gateFall: 0.07,
+}
+const ENTRY_DESKTOP: EntryTuning = {
+	offset: 800,
+	scale: 0.68,
+	span: 2.3,
+	followFar: 0.026,
+	followNear: 0.07,
+	scaleStiffness: 0.055,
+	damping: 1,
+	gateRise: 0.2,
+	gateFall: 0.035,
+}
+/** Largeur du viewport (px) à partir de laquelle on applique les réglages desktop. */
+const DESKTOP_MIN_WIDTH = 1024
+
+/** Amortissement du ressort d'échelle (1 = critique, sans rebond). */
 const SCALE_DAMPING_RATIO = 1
 /** Seuils de repos des ressorts : en dessous, la carte se cale et ne coûte plus rien. */
 const REST_OFFSET = 0.05
@@ -37,9 +68,6 @@ const WRITE_SCALE = 0.0002
  */
 const MOVE_MIN = 0.4
 const MOVE_FULL = 1.5
-/** Douceur d'apparition (RISE) et de disparition (FALL) de l'effet global, par frame à 60 fps. */
-const GATE_RISE = 0.2
-const GATE_FALL = 0.07
 /**
  * Les cartes situées plus loin que (leur largeur + CULL_REACH × la zone d'arrivée) hors écran
  * ne sont pas animées : elles sont invisibles, et leur ressort a le temps de se charger avant qu'elles entrent.
@@ -52,10 +80,8 @@ const THROW = 14
 const RESIST = 0.35
 /** Distance (px) avant qu'un appui devienne un drag. */
 const DRAG_THRESHOLD = 5
-/** Un geste de molette n'est « horizontal » que si deltaX dépasse deltaY de ce facteur : tolère un scroll vertical pas tout à fait droit. */
-const WHEEL_RATIO = 2.5
-/** Pause (ms) sans événement de molette qui marque la fin d'un geste. */
-const WHEEL_IDLE = 160
+/** Fenêtre (ms) après un drag pendant laquelle le clic « fantôme » du relâchement est ignoré. */
+const CLICK_GUARD_MS = 80
 
 /** Distance (px) hors écran, à droite, d'où partent les cartes. */
 const INTRO_EXTRA = 120
@@ -66,9 +92,6 @@ const INTRO_STAGGER = 280
 const INTRO_RISE = 70
 /** Inclinaison de départ (deg). */
 const INTRO_TILT = 5
-
-const OFFSET_DAMPING_BASE = 2 * DAMPING_RATIO
-const SCALE_DAMPING = 2 * SCALE_DAMPING_RATIO * Math.sqrt(SCALE_STIFFNESS)
 
 const clamp = (value: number, min: number, max: number) =>
 	Math.min(max, Math.max(min, value))
@@ -99,13 +122,12 @@ const createState = (): CardState => ({
 export function useStaggerCarousel(
 	viewport: Ref<HTMLElement | null>,
 	track: Ref<HTMLElement | null>,
-	bar: Ref<HTMLElement | null>,
 	count: () => number
 ) {
-	const dragging = ref(false)
-	const canBack = ref(false)
-	const canForward = ref(false)
-	const ready = ref(false)
+	const dragging = shallowRef(false)
+	const canBack = shallowRef(false)
+	const canForward = shallowRef(false)
+	const ready = shallowRef(false)
 
 	let raf = 0
 	let last = 0
@@ -120,9 +142,9 @@ export function useStaggerCarousel(
 	let pitch = 1
 	let width = 0
 	let reduce = false
-	let wheelTimer = 0
-	let wheelAxis: "x" | "y" | null = null
-	let wheelAt = 0
+	let tune: EntryTuning = ENTRY_MOBILE
+	let clickGuard = false
+	let clickGuardTimer = 0
 	let intro: "wait" | "play" | "done" = "wait"
 	let introRaf = 0
 	let introStart = 0
@@ -155,6 +177,7 @@ export function useStaggerCarousel(
 		const edge = Number.parseFloat(getComputedStyle(el).paddingLeft) || 0
 
 		width = view.clientWidth
+		tune = width >= DESKTOP_MIN_WIDTH ? ENTRY_DESKTOP : ENTRY_MOBILE
 		centers = slides.map((li) => li.offsetLeft + li.offsetWidth / 2)
 		halves = slides.map((li) => li.offsetWidth / 2)
 		lefts = slides.map((li) => li.offsetLeft)
@@ -264,8 +287,9 @@ export function useStaggerCarousel(
 
 	function stagger(dt: number) {
 		let busy = false
-		const reach = pitch * ENTRY_SPAN
+		const reach = pitch * tune.span
 		const cull = reach * CULL_REACH
+		const scaleDamping = 2 * SCALE_DAMPING_RATIO * Math.sqrt(tune.scaleStiffness)
 
 		for (let i = 0; i < cards.length; i++) {
 			const card = cards[i]
@@ -284,15 +308,15 @@ export function useStaggerCarousel(
 
 			if (strength === 0 && !st.live) continue
 
-			const goalX = dir * ENTRY_OFFSET * strength
-			const goalS = 1 - (1 - ENTRY_SCALE) * strength
+			const goalX = dir * tune.offset * strength
+			const goalS = 1 - (1 - tune.scale) * strength
 
-			const k = FOLLOW_NEAR + (FOLLOW_FAR - FOLLOW_NEAR) * depth
-			const c = OFFSET_DAMPING_BASE * Math.sqrt(k)
+			const k = tune.followNear + (tune.followFar - tune.followNear) * depth
+			const c = 2 * tune.damping * Math.sqrt(k)
 
 			st.vx += ((goalX - st.x) * k - st.vx * c) * dt
 			st.x += st.vx * dt
-			st.vs += ((goalS - st.s) * SCALE_STIFFNESS - st.vs * SCALE_DAMPING) * dt
+			st.vs += ((goalS - st.s) * tune.scaleStiffness - st.vs * scaleDamping) * dt
 			st.s += st.vs * dt
 
 			const settled =
@@ -368,7 +392,7 @@ export function useStaggerCarousel(
 
 		const moving = ease(clamp((Math.abs(vel) - MOVE_MIN) / (MOVE_FULL - MOVE_MIN), 0, 1))
 		gate +=
-			(moving - gate) * (1 - Math.pow(1 - (moving > gate ? GATE_RISE : GATE_FALL), dt))
+			(moving - gate) * (1 - Math.pow(1 - (moving > gate ? tune.gateRise : tune.gateFall), dt))
 		if (gate < 0.001) gate = 0
 
 		const busy = reduce || intro !== "done" ? false : stagger(dt)
@@ -378,10 +402,6 @@ export function useStaggerCarousel(
 		const hasForward = scroll < max - 1
 		if (canBack.value !== hasBack) canBack.value = hasBack
 		if (canForward.value !== hasForward) canForward.value = hasForward
-		if (bar.value) {
-			const progress = max > 0 ? clamp(scroll / max, 0, 1) : 0
-			setTransform(bar.value, `scaleX(${progress.toFixed(4)})`)
-		}
 
 		if (busy || vel !== 0 || goal !== null || gate !== 0)
 			raf = requestAnimationFrame(frame)
@@ -417,57 +437,54 @@ export function useStaggerCarousel(
 	}
 
 	function onPointerDown(e: PointerEvent) {
+		if (!e.isPrimary) return
 		if (e.pointerType === "mouse" && e.button !== 0) return
 
 		if (intro !== "done") finishIntro()
+		clickGuard = false
 		goal = null
+		glideVelocity = 0
 		drag = { id: e.pointerId, x: e.clientX, from: scroll, moved: false }
 		wake()
 	}
 
 	function onPointerMove(e: PointerEvent) {
 		if (!drag || e.pointerId !== drag.id) return
-		const dx = e.clientX - drag.x
+
 		if (!drag.moved) {
-			if (Math.abs(dx) < DRAG_THRESHOLD) return
+			if (Math.abs(e.clientX - drag.x) < DRAG_THRESHOLD) return
 			drag.moved = true
 			dragging.value = true
+			/* Le drag démarre à partir d'ici : pas de saut de DRAG_THRESHOLD px au franchissement du seuil. */
+			drag.x = e.clientX
 			viewport.value?.setPointerCapture(e.pointerId)
 		}
-		scroll = rubber(drag.from - dx)
+
+		scroll = rubber(drag.from - (e.clientX - drag.x))
 		wake()
 	}
 
+	/** Relâchement, annulation (pointercancel) et perte de capture : tous finissent le drag de la même façon. */
 	function onPointerUp(e: PointerEvent) {
 		if (!drag || e.pointerId !== drag.id) return
 		const moved = drag.moved
 		drag = null
 		dragging.value = false
-		if (moved) glideTo(nearest(clamp(scroll + vel * THROW, 0, max)))
+		if (!moved) return
+
+		/* Le relâchement d'un drag ne doit pas déclencher un clic sur la carte survolée. */
+		clickGuard = true
+		window.clearTimeout(clickGuardTimer)
+		clickGuardTimer = window.setTimeout(() => (clickGuard = false), CLICK_GUARD_MS)
+
+		glideTo(nearest(clamp(scroll + vel * THROW, 0, max)))
 	}
 
-	function onWheel(e: WheelEvent) {
-		const ax = Math.abs(e.deltaX)
-		const ay = Math.abs(e.deltaY)
-
-		if (e.timeStamp - wheelAt > WHEEL_IDLE) wheelAxis = null
-		wheelAt = e.timeStamp
-		if (!wheelAxis) {
-			if (ax + ay < 2) return
-			wheelAxis = ax > ay * WHEEL_RATIO ? "x" : "y"
-		}
-		if (wheelAxis === "y") return
-
-		if (intro !== "done") finishIntro()
+	function onClickCapture(e: MouseEvent) {
+		if (!clickGuard) return
+		clickGuard = false
 		e.preventDefault()
-		goal = null
-		scroll = clamp(scroll + e.deltaX, 0, max)
-		wake()
-		window.clearTimeout(wheelTimer)
-		wheelTimer = window.setTimeout(
-			() => glideTo(nearest(clamp(scroll + vel * THROW, 0, max))),
-			120
-		)
+		e.stopPropagation()
 	}
 
 	watch(
@@ -481,12 +498,11 @@ export function useStaggerCarousel(
 			else if (intro === "wait") prepareIntro()
 			wake()
 
-			const resizer = new ResizeObserver(() => {
+			const unsubscribe = useViewportResize(() => {
 				measure()
 				if (intro === "wait") prepareIntro()
 				wake()
 			})
-			resizer.observe(view)
 
 			let visible: IntersectionObserver | null = null
 			if (intro === "wait") {
@@ -502,7 +518,7 @@ export function useStaggerCarousel(
 			}
 
 			onCleanup(() => {
-				resizer.disconnect()
+				unsubscribe()
 				visible?.disconnect()
 			})
 		},
@@ -514,7 +530,7 @@ export function useStaggerCarousel(
 		cancelAnimationFrame(introRaf)
 		raf = 0
 		introRaf = 0
-		window.clearTimeout(wheelTimer)
+		window.clearTimeout(clickGuardTimer)
 	})
 
 	return {
@@ -526,6 +542,6 @@ export function useStaggerCarousel(
 		onPointerDown,
 		onPointerMove,
 		onPointerUp,
-		onWheel,
+		onClickCapture,
 	}
 }

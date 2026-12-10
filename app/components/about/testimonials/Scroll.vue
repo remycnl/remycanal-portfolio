@@ -1,7 +1,6 @@
 <script setup lang="ts">
 defineProps<{ label: string }>()
 
-/** Fondu en haut / en bas de la zone scrollable, piloté par --fade-top et --fade-bottom. */
 const FADE =
 	"[mask-image:linear-gradient(to_bottom,transparent,black_var(--fade-top),black_calc(100%_-_var(--fade-bottom)),transparent)]"
 
@@ -10,7 +9,6 @@ const overflow = ref(false)
 const canUp = ref(false)
 const canDown = ref(false)
 
-/** Le geste de molette garde le propriétaire choisi à son début, inertie du trackpad comprise. */
 const WHEEL_IDLE = 160
 let wheelAt = -Infinity
 let wheelOwner: HTMLElement | "page" = "page"
@@ -19,11 +17,9 @@ let wheelUsers = 0
 function claimWheel(e: WheelEvent): HTMLElement | "page" {
 	const el = (e.target as Element | null)?.closest<HTMLElement>("[data-scroll]")
 	if (!el || el.scrollHeight <= el.clientHeight + 1) return "page"
-	// Les gestes horizontaux restent au carrousel / à la page.
 	if (e.deltaY === 0 || Math.abs(e.deltaX) > Math.abs(e.deltaY) * 2.5) return "page"
 	const atTop = el.scrollTop <= 0
 	const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1
-	// Au bord dans le sens du geste, la page reprend la main.
 	if ((e.deltaY < 0 && atTop) || (e.deltaY > 0 && atBottom)) return "page"
 	return el
 }
@@ -44,7 +40,6 @@ function sync() {
 function onWheel(e: WheelEvent) {
 	const el = scroller.value
 	if (!el || wheelOwner !== el) return
-	// Empêche Lenis de prendre la main ; on absorbe aussi la fin du geste au bord.
 	const atTop = el.scrollTop <= 0
 	const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1
 	if ((e.deltaY < 0 && atTop) || (e.deltaY > 0 && atBottom)) e.preventDefault()

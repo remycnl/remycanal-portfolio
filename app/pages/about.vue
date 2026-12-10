@@ -31,7 +31,7 @@
 </template>
 
 <script lang="ts" setup>
-import TestimonialsSection from "~/components/about/testimonials/TestimonialsSection.vue"
+import TestimonialsSection from "~/components/about/testimonials/Section.vue"
 
 usePageSeo({
 	title: "About | Creative Developer & Designer",

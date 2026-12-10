@@ -57,7 +57,7 @@ useStackSection(heroRef, {
 					class="flex flex-col items-end"
 				>
 					<span>Rémy Canal </span>
-					<span>Awwwards. Young Jury </span>
+					<span>@Awwwards Young Jury </span>
 				</div>
 			</div>
 		</div>

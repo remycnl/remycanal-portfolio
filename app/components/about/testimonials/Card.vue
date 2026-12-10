@@ -12,9 +12,6 @@ export interface Testimonial {
 </script>
 
 <script setup lang="ts">
-import DrawingView from "./DrawingView.vue"
-import TestimonialScroll from "./TestimonialScroll.vue"
-
 const props = defineProps<{
 	testimonial: Testimonial
 	theme: { card: string; avatar: string }
@@ -46,7 +43,7 @@ const initials = computed(() =>
 		class="flex h-full max-h-[min(36rem,80svh)] min-h-[min(28rem,75svh)] flex-col gap-6 rounded-[1.75rem] p-6 sm:p-8"
 		:class="theme.card"
 	>
-		<TestimonialScroll :label="`Note from ${testimonial.name}`">
+		<AboutTestimonialsScroll :label="`Note from ${testimonial.name}`">
 			<p
 				v-if="testimonial.message"
 				class="font-lineal-medium shrink-0 tracking-[-0.01em] text-balance whitespace-pre-line"
@@ -60,13 +57,13 @@ const initials = computed(() =>
 				class="@container-size grid min-h-40 flex-1 place-items-center"
 			>
 				<div class="size-[min(100cqw,100cqh)]">
-					<DrawingView
+					<AboutTestimonialsDrawingView
 						:strokes="testimonial.drawing!"
 						:label="`Drawing from ${testimonial.name}`"
 					/>
 				</div>
 			</div>
-		</TestimonialScroll>
+		</AboutTestimonialsScroll>
 
 		<footer class="flex shrink-0 items-center gap-3">
 			<img

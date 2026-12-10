@@ -1,0 +1,170 @@
+<script setup lang="ts">
+import type { Testimonial } from "./Card.vue"
+
+const themes = [
+	{ card: "bg-lime text-black", avatar: "bg-lime-dark text-black" },
+	{ card: "bg-violet text-white", avatar: "bg-violet-light text-black" },
+	{ card: "bg-white text-black", avatar: "bg-gray-dark text-white" },
+	{ card: "bg-black-light text-white", avatar: "bg-gray-dark text-white" },
+]
+
+const {
+	data: testimonials,
+	error,
+	status,
+} = useFetch<Testimonial[]>("/api/testimonials", {
+	server: false,
+	default: () => [],
+})
+
+const viewport = ref<HTMLElement | null>(null)
+const track = ref<HTMLElement | null>(null)
+
+const {
+	dragging,
+	canBack,
+	canForward,
+	ready,
+	go,
+	onPointerDown,
+	onPointerMove,
+	onPointerUp,
+	onClickCapture,
+} = useStaggerCarousel(viewport, track, () => testimonials.value.length)
+
+const isDesktopPointer = useDesktopPointer()
+
+const hovering = shallowRef(false)
+const badgeLabels = { idle: "Drag", press: "Drag", drag: "Dragging" }
+
+const showArrows = computed(
+	() => !isDesktopPointer.value && (canBack.value || canForward.value)
+)
+
+const arrows = [
+	{ label: "Previous testimonial", direction: -1, glyph: "←" },
+	{ label: "Next testimonial", direction: 1, glyph: "→" },
+] as const
+
+const formOpen = ref(false)
+</script>
+
+<template>
+	<section
+		id="testimonials"
+		class="testimonials p-edge py-section overflow-x-clip [--gap:1rem] sm:[--gap:1.25rem]"
+		aria-labelledby="testimonials-title"
+	>
+		<header class="mb-10 flex flex-wrap items-end justify-between gap-6">
+			<div class="flex flex-col items-start">
+				<span
+					class="font-vg5000 box-fit bg-black-light text-lime mb-6 inline-block w-fit rounded-sm text-xs [--fit-x:1em] [--fit-y:0.6em] sm:text-sm"
+					v-text-reveal="{ theme: 'white' }"
+				>
+					Testimonials
+				</span>
+				<h2
+					id="testimonials-title"
+					class="font-lineal-black max-w-2/3 text-[clamp(2.25rem,8.5vw,10rem)] leading-[0.82] font-normal tracking-[-0.035em] text-white uppercase lg:max-w-3xl"
+				>
+					What people say about me...
+				</h2>
+			</div>
+			<UiAnimatedButton
+				label="Leave a note"
+				size="small"
+				pill="white"
+				bubble="white"
+				text="violet"
+				icon="violet"
+				:nuxtlink="false"
+				@click="formOpen = true"
+			/>
+		</header>
+
+		<p
+			v-if="status === 'idle' || status === 'pending'"
+			class="font-vg5000 text-sm text-white/60"
+			aria-live="polite"
+		>
+			Loading testimonials…
+		</p>
+		<p v-else-if="error" class="font-vg5000 text-sm text-white/60" role="status">
+			Testimonials are temporarily unavailable.
+		</p>
+		<p v-else-if="!testimonials.length" class="font-vg5000 text-sm text-white/60">
+			No notes yet. Leave the first one.
+		</p>
+
+		<div v-else class="@container">
+			<div
+				ref="viewport"
+				class="focus-visible:outline-lime mx-[calc(50cqw-50vw)] -mt-6 -mb-20 touch-pan-y overflow-hidden pt-6 pb-20 select-none focus-visible:outline-2 focus-visible:-outline-offset-2"
+				:class="dragging ? 'cursor-grabbing' : 'pointer-fine:cursor-grab'"
+				role="region"
+				aria-roledescription="carousel"
+				aria-label="Testimonials"
+				tabindex="0"
+				@pointerdown="onPointerDown"
+				@pointermove="onPointerMove"
+				@pointerup="onPointerUp"
+				@pointercancel="onPointerUp"
+				@lostpointercapture="onPointerUp"
+				@pointerenter="hovering = true"
+				@pointerleave="hovering = false"
+				@click.capture="onClickCapture"
+				@keydown.left.prevent="go(-1)"
+				@keydown.right.prevent="go(1)"
+				@dragstart.prevent
+			>
+				<ul
+					ref="track"
+					class="flex w-max gap-(--gap) px-[calc(50vw-50cqw)] will-change-transform"
+				>
+					<li
+						v-for="(testimonial, index) in testimonials"
+						:key="testimonial.id"
+						class="w-[min(86cqw,26rem)] shrink-0 @2xl:w-[calc((100cqw-var(--gap))/2)] @5xl:w-[calc((100cqw-2*var(--gap))/3)]"
+						role="group"
+						aria-roledescription="slide"
+						:aria-label="`${index + 1} of ${testimonials.length}`"
+					>
+						<AboutTestimonialsCard
+							:testimonial="testimonial"
+							:theme="themes[index % themes.length]!"
+						/>
+					</li>
+				</ul>
+			</div>
+
+			<div
+				v-if="showArrows"
+				class="mt-6 flex justify-end gap-2 transition-opacity duration-700 motion-reduce:transition-none"
+				:class="ready ? 'opacity-100' : 'pointer-events-none opacity-0'"
+			>
+				<button
+					v-for="arrow in arrows"
+					:key="arrow.label"
+					class="font-vg5000 focus-visible:outline-lime grid size-11 place-items-center text-2xl leading-none text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30"
+					type="button"
+					:aria-label="arrow.label"
+					:disabled="arrow.direction < 0 ? !canBack : !canForward"
+					@click="go(arrow.direction)"
+				>
+					<span aria-hidden="true">{{ arrow.glyph }}</span>
+				</button>
+			</div>
+		</div>
+
+		<Teleport v-if="isDesktopPointer" to="body">
+			<LazyUiBadge
+				:active="hovering"
+				:labels="badgeLabels"
+				bg-color="var(--color-black)"
+				text-color="var(--color-white)"
+			/>
+		</Teleport>
+
+		<AboutTestimonialsOverlay v-model="formOpen" />
+	</section>
+</template>

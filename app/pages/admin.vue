@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { createClient, type SupabaseClient } from "@supabase/supabase-js"
 import type { Drawing } from "@/utils/drawing"
-import TestimonialScroll from "~/components/about/testimonials/TestimonialScroll.vue"
+import TestimonialScroll from "~/components/about/testimonials/Scroll.vue"
 
 interface Testimonial {
 	id: string

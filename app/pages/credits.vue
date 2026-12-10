@@ -47,11 +47,6 @@ const description =
 			<LegalCreditList :items="CREDITS.stack" />
 		</template>
 
-		<template v-if="CREDITS.clients.length">
-			<h2>Selected clients and projects</h2>
-			<LegalCreditList :items="CREDITS.clients" />
-		</template>
-
 		<template v-if="CREDITS.inspirations.length">
 			<h2>Inspirations</h2>
 			<p>

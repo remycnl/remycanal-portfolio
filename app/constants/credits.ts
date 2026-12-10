@@ -38,9 +38,4 @@ export const CREDITS = {
 		{ name: "Andrea Da Silva", url: "https://adasilv2.framer.website/" },
 		{ name: "Alvin Leung", url: "https://alvinn.design/" },
 	] as CreditItem[],
-
-	clients: [
-		{ name: "Client", url: "https://...", note: "Design & dev, 2026" },
-		{ name: "Client", url: "https://...", note: "Design & dev, 2026" },
-	] as CreditItem[],
 }
