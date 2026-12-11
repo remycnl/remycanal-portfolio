@@ -84,9 +84,9 @@ const DRAG_THRESHOLD = 5
 const CLICK_GUARD_MS = 80
 
 /** Distance (px) hors écran, à droite, d'où partent les cartes. */
-const INTRO_EXTRA = 120
+const INTRO_EXTRA = 150
 /** Durée (ms) du trajet d'une carte, et délai (ms) entre deux départs. */
-const INTRO_DURATION = 1700
+const INTRO_DURATION = 1200
 const INTRO_STAGGER = 280
 /** Hauteur de départ sous la position finale (px) : détermine la courbure de l'arc. */
 const INTRO_RISE = 70
