@@ -15,173 +15,207 @@ const TOOL_CLASS = [
 const strokes = defineModel<Drawing>({ default: () => [] })
 
 const patternId = useId()
-const svg = ref<SVGSVGElement | null>(null)
-const current = ref<Stroke | null>(null)
-const pointerPosition = ref<Point | null>(null)
-const pointerDown = ref(false)
+const surface = useTemplateRef<HTMLElement>("surface")
+const livePath = useTemplateRef<SVGPathElement>("livePath")
+const cursor = useTemplateRef<SVGCircleElement>("cursor")
+const drawing = ref(false)
 const brushWidth = ref(DEFAULT_STROKE_WIDTH)
-const currentWidth = ref(DEFAULT_STROKE_WIDTH)
-const history = ref<Drawing[]>([])
+const history = shallowRef<Drawing[]>([])
 
 const canUndo = computed(() => history.value.length > 0)
 const full = computed(() => strokes.value.length >= MAX_STROKES)
+const paths = computed(() =>
+	strokes.value.map((s) => ({ d: strokeToPath(s), width: getStrokeWidth(s) }))
+)
 const cursorStrokeWidth = computed(() => Math.min(2, brushWidth.value / 4))
 const cursorRadius = computed(() => (brushWidth.value - cursorStrokeWidth.value) / 2)
-
 const brushPreview = computed(() => {
 	const range = MAX_STROKE_WIDTH - MIN_STROKE_WIDTH || 1
 	return Math.round(4 + ((brushWidth.value - MIN_STROKE_WIDTH) / range) * 16)
 })
 
-let pointerLeftSurface = false
+let pointer: { id: number; type: string } | null = null
+let points: Stroke = []
+let width: number = DEFAULT_STROKE_WIDTH
+let before: Drawing = []
+let working: Drawing = []
+let frame = 0
 
-const clamp = (value: number) => Math.min(BOARD, Math.max(0, value))
-
-function toPoint(e: PointerEvent): Point {
-	const rect = svg.value?.getBoundingClientRect()
-	if (!rect?.width || !rect.height) return [0, 0]
-	return [
-		Math.round(clamp(((e.clientX - rect.left) / rect.width) * BOARD)),
-		Math.round(clamp(((e.clientY - rect.top) / rect.height) * BOARD)),
-	]
+function toPoint(e: PointerEvent, rect: DOMRect): Point {
+	const scale = (value: number, size: number) =>
+		Math.round(Math.min(BOARD, Math.max(0, (value / (size || 1)) * BOARD)))
+	return [scale(e.clientX - rect.left, rect.width), scale(e.clientY - rect.top, rect.height)]
 }
 
-function saveUndoState() {
-	history.value = [...history.value.slice(-(MAX_UNDO_STEPS - 1)), strokes.value]
+function moveCursor(point: Point | null) {
+	const el = cursor.value
+	if (!el) return
+	el.style.display = point ? "" : "none"
+	if (!point) return
+	el.setAttribute("cx", String(point[0]))
+	el.setAttribute("cy", String(point[1]))
+}
+
+function paint() {
+	frame = 0
+	livePath.value?.setAttribute("d", points.length ? strokeToPath(points) : "")
+	moveCursor(points[points.length - 1] ?? null)
+}
+
+function saveUndoState(state: Drawing) {
+	history.value = [...history.value.slice(-(MAX_UNDO_STEPS - 1)), state]
+}
+
+function commit() {
+	if (!points.length) return
+	working = [...working, { points, width }]
+	strokes.value = working
 }
 
 function start(e: PointerEvent) {
-	if (full.value) return
+	let base = strokes.value
+	if (pointer) {
+		if (!e.isPrimary || e.pointerType !== pointer.type) return
+		finish()
+		base = working
+	}
+	const el = surface.value
+	if (!el || e.button !== 0 || base.length >= MAX_STROKES) return
 	e.preventDefault()
-	svg.value?.setPointerCapture(e.pointerId)
+	el.setPointerCapture(e.pointerId)
 
-	const point = toPoint(e)
-	pointerDown.value = true
-	pointerPosition.value = point
-	currentWidth.value = brushWidth.value
-	current.value = [point]
+	pointer = { id: e.pointerId, type: e.pointerType }
+	before = working = base
+	width = brushWidth.value
+	points = [toPoint(e, el.getBoundingClientRect())]
+	livePath.value?.setAttribute("stroke-width", String(width))
+	drawing.value = true
+	paint()
 }
 
 function move(e: PointerEvent) {
-	const point = toPoint(e)
-	pointerPosition.value = point
-	if (!current.value) return
-
-	const last = current.value[current.value.length - 1]
-	if (!last || Math.hypot(point[0] - last[0], point[1] - last[1]) < MIN_DISTANCE) return
-
-	current.value = [...current.value, point]
-	if (current.value.length >= MAX_POINTS) end()
-}
-
-function end() {
-	if (current.value) {
-		saveUndoState()
-		strokes.value = [
-			...strokes.value,
-			{ points: current.value, width: currentWidth.value },
-		]
-		current.value = null
+	if (!surface.value) return
+	const rect = surface.value.getBoundingClientRect()
+	if (!pointer) {
+		if (e.pointerType === "mouse") moveCursor(toPoint(e, rect))
+		return
 	}
-	pointerDown.value = false
-	if (pointerLeftSurface) pointerPosition.value = null
+	if (e.pointerId !== pointer.id) return
+
+	const events = e.getCoalescedEvents?.() ?? []
+	for (const event of events.length ? events : [e]) {
+		const point = toPoint(event, rect)
+		const last = points[points.length - 1]!
+		if (Math.hypot(point[0] - last[0], point[1] - last[1]) < MIN_DISTANCE) continue
+		points.push(point)
+		if (points.length < MAX_POINTS) continue
+		commit()
+		points = [point]
+		if (working.length >= MAX_STROKES) {
+			points = []
+			return finish()
+		}
+	}
+	frame ||= requestAnimationFrame(paint)
 }
 
-function enterSurface() {
-	pointerLeftSurface = false
+function finish() {
+	if (!pointer) return
+	const { type } = pointer
+	pointer = null
+	cancelAnimationFrame(frame)
+	frame = 0
+	commit()
+	if (working !== before) saveUndoState(before)
+	points = []
+	livePath.value?.setAttribute("d", "")
+	if (type !== "mouse") moveCursor(null)
+	drawing.value = false
 }
 
-function leaveSurface() {
-	pointerLeftSurface = true
-	if (!pointerDown.value) pointerPosition.value = null
+function end(e: PointerEvent) {
+	if (e.pointerId !== pointer?.id) return
+	const touch = pointer.type === "touch"
+	finish()
+	const el = document.activeElement
+	if (touch && el instanceof HTMLElement && el.matches("input, textarea")) el.blur()
+}
+
+function leave() {
+	if (!pointer) moveCursor(null)
 }
 
 function undo() {
 	const previous = history.value.at(-1)
-	if (!previous) return
+	if (pointer || !previous) return
 	history.value = history.value.slice(0, -1)
 	strokes.value = previous
 }
 
 function clear() {
-	if (!strokes.value.length) return
-	saveUndoState()
+	if (pointer || !strokes.value.length) return
+	saveUndoState(strokes.value)
 	strokes.value = []
 }
+
+onBeforeUnmount(() => cancelAnimationFrame(frame))
 </script>
 
 <template>
 	<div class="lg:@container-size">
 		<div
 			class="isolate flex flex-col gap-3 rounded-xl bg-black p-3 outline-[3px] outline-offset-0 transition-[outline-color] duration-200 motion-reduce:transition-none sm:gap-4 sm:p-4 lg:h-full lg:w-full lg:flex-row"
-			:class="pointerDown ? 'outline-white' : 'outline-transparent'"
+			:class="drawing ? 'outline-white' : 'outline-transparent'"
 		>
 			<div
-				class="relative aspect-square w-full shrink-0 lg:size-[min(calc(100cqh-2rem),calc(100cqw-10rem))]"
+				ref="surface"
+				class="relative aspect-square w-full shrink-0 cursor-crosshair touch-none rounded-lg bg-white/4 transition-colors duration-200 select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] hover:bg-white/6 motion-reduce:transition-none max-lg:max-w-[min(100%,60svh)] max-lg:self-center lg:size-[min(calc(100cqh-2rem),calc(100cqw-10rem))]"
+				@pointerdown="start"
+				@pointermove="move"
+				@pointerup="end"
+				@pointercancel="end"
+				@lostpointercapture="end"
+				@pointerleave="leave"
+				@touchstart.prevent
+				@touchmove.prevent
+				@contextmenu.prevent
 			>
 				<svg
-					ref="svg"
-					class="[&_path]:stroke-lime block size-full cursor-crosshair touch-none rounded-lg bg-white/4 transition-colors duration-200 select-none hover:bg-white/6 motion-reduce:transition-none [&_path]:pointer-events-none [&_path]:fill-none [&_path]:[stroke-linecap:round] [&_path]:[stroke-linejoin:round]"
+					class="[&_path]:stroke-lime pointer-events-none block size-full [&_path]:fill-none [&_path]:[stroke-linecap:round] [&_path]:[stroke-linejoin:round]"
 					viewBox="0 0 1000 1000"
 					role="img"
 					aria-label="Drawing area. Draw with your mouse or finger."
-					@pointerdown="start"
-					@pointermove="move"
-					@pointerup="end"
-					@pointercancel="end"
-					@lostpointercapture="end"
-					@pointerenter="enterSurface"
-					@pointerleave="leaveSurface"
 				>
 					<defs>
 						<pattern :id="patternId" width="50" height="50" patternUnits="userSpaceOnUse">
 							<circle cx="25" cy="25" r="2.2" class="fill-white/18" />
 						</pattern>
 					</defs>
-					<rect
-						width="1000"
-						height="1000"
-						class="pointer-events-none"
-						:fill="`url(#${patternId})`"
-					/>
-
-					<path
-						v-for="(stroke, i) in strokes"
-						:key="i"
-						:d="strokeToPath(stroke)"
-						:stroke-width="getStrokeWidth(stroke)"
-					/>
-					<path v-if="current" :d="strokeToPath(current)" :stroke-width="currentWidth" />
+					<rect width="1000" height="1000" :fill="`url(#${patternId})`" />
+					<path v-for="(path, i) in paths" :key="i" :d="path.d" :stroke-width="path.width" />
+					<path ref="livePath" />
 					<circle
-						v-if="pointerPosition"
-						class="fill-lime/35 stroke-lime pointer-events-none"
-						:cx="pointerPosition[0]"
-						:cy="pointerPosition[1]"
+						ref="cursor"
+						style="display: none"
+						class="fill-lime/35 stroke-lime"
 						:r="cursorRadius"
 						:stroke-width="cursorStrokeWidth"
 					/>
 				</svg>
 
 				<p
-					v-if="!strokes.length && !current"
+					v-if="!strokes.length && !drawing"
 					class="font-vg5000 pointer-events-none absolute inset-0 grid place-items-center text-sm text-white/60"
 					aria-hidden="true"
 				>
-					<span class="inline-flex items-center gap-3">
-						<svg
-							class="size-5"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="1.75"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-						>
-							<path d="m4 20 1-4L16.5 4.5a2 2 0 0 1 3 3L8 19l-4 1Z" />
-						</svg>
-						Draw something here
-					</span>
+					Draw something here
 				</p>
+				<span
+					v-if="full"
+					class="pointer-events-none absolute inset-x-0 bottom-2 text-center text-xs text-white/60"
+					role="status"
+					>Drawing is full</span
+				>
 			</div>
 
 			<div
@@ -226,10 +260,6 @@ function clear() {
 					</svg>
 					Clear
 				</button>
-
-				<span v-if="full" class="text-xs text-white/50" role="status"
-					>Drawing is full</span
-				>
 
 				<label
 					class="ml-auto flex items-center gap-3 lg:mt-auto lg:ml-0 lg:flex-col lg:items-stretch lg:gap-2"

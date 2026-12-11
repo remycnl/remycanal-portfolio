@@ -139,7 +139,7 @@ function watchJank(): () => void {
 			for (const entry of list.getEntries()) {
 				const row = summarize(entry as LoafEntry)
 				store.push(row)
-				console.warn(`[transition] ${JSON.stringify(row)}`)
+				// console.warn(`[transition] ${JSON.stringify(row)}`)
 			}
 		})
 		observer.observe({ type })

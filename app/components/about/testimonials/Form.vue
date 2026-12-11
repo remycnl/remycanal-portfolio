@@ -77,6 +77,17 @@ async function onAvatarChange(event: Event) {
 	}
 }
 
+function focusNext(e: KeyboardEvent) {
+	if (e.isComposing) return
+	const target = e.target as HTMLInputElement
+	const fields = [
+		...target.form!.querySelectorAll<HTMLElement>(
+			"input[name='name'], input[name='role'], textarea"
+		),
+	]
+	fields[fields.indexOf(target) + 1]?.focus()
+}
+
 async function submit() {
 	if (!canSubmit.value) return
 
@@ -85,6 +96,7 @@ async function submit() {
 	try {
 		await $fetch("/api/testimonials", {
 			method: "POST",
+			timeout: 20_000,
 			body: {
 				name: name.value.trim(),
 				role: role.value.trim() || undefined,
@@ -130,15 +142,15 @@ async function submit() {
 		<form
 			v-else
 			key="form"
-			class="flex min-h-0 flex-1 flex-col gap-6 lg:gap-8"
+			class="flex flex-1 flex-col gap-6 lg:gap-8"
 			:aria-busy="isSending"
 			@submit.prevent="submit"
 		>
 			<div
-				class="grid min-h-0 flex-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-8"
+				class="grid flex-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-8"
 				:inert="isSending || undefined"
 			>
-				<div class="flex min-h-0 min-w-0 flex-col gap-5">
+				<div class="flex min-w-0 flex-col gap-5">
 					<div
 						class="grid shrink-0 gap-x-4 gap-y-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2"
 						data-pop
@@ -225,6 +237,7 @@ async function submit() {
 									placeholder="What should I call you?"
 									:disabled="isSending"
 									required
+									@keydown.enter.prevent="focusNext"
 								/>
 							</label>
 						</div>
@@ -245,12 +258,13 @@ async function submit() {
 								enterkeyhint="next"
 								placeholder="What do you do?"
 								:disabled="isSending"
+								@keydown.enter.prevent="focusNext"
 							/>
 						</label>
 					</div>
 
 					<!-- Message -->
-					<label class="group flex min-h-0 flex-1 flex-col" data-pop>
+					<label class="group flex flex-1 flex-col" data-pop>
 						<span class="mb-2.5 flex shrink-0 items-baseline justify-between gap-4 pr-5">
 							<span :class="LABEL_TEXT_CLASS">Your message</span>
 							<span
@@ -273,7 +287,7 @@ async function submit() {
 				</div>
 
 				<!-- le pad de dessin -->
-				<div class="flex min-h-0 min-w-0 flex-col" data-pop>
+				<div class="flex min-w-0 flex-col" data-pop>
 					<span :class="`${LABEL_TEXT_CLASS} mb-2.5 shrink-0`">
 						Your drawing <span class="text-black/40">— optional</span>
 					</span>
@@ -284,33 +298,37 @@ async function submit() {
 
 			<!-- Honeypot -->
 			<div class="sr-only" aria-hidden="true" inert>
-				<label
-					>Website <input v-model="website" type="text" tabindex="-1" autocomplete="off"
-				/></label>
+				<input
+					v-model="website"
+					type="text"
+					name="hp_x"
+					tabindex="-1"
+					autocomplete="off"
+					data-1p-ignore
+					data-lpignore="true"
+				/>
 			</div>
 
-			<Transition
-				enter-active-class="transition duration-300 ease-out motion-reduce:transition-none"
-				enter-from-class="scale-95 opacity-0"
-				leave-active-class="transition duration-200 motion-reduce:transition-none"
-				leave-to-class="scale-95 opacity-0"
-			>
-				<p
-					v-if="errorMessage"
-					role="alert"
-					class="font-vg5000 box-fit w-fit shrink-0 origin-left rounded-sm bg-black text-xs text-white"
-				>
-					{{ errorMessage }}
-				</p>
-			</Transition>
-
 			<div
-				class="before:bg-lime sticky bottom-0 z-10 flex shrink-0 items-center justify-between gap-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:border-t before:border-black/15 md:static md:p-0 md:before:hidden"
+				class="before:bg-lime sticky bottom-0 z-10 flex shrink-0 items-center justify-between gap-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:border-t before:border-black/15 max-md:group-data-keyboard/overlay:py-2 md:static md:p-0 md:before:hidden"
+				data-footer
 				data-pop
 			>
-				<p class="font-vg5000 min-w-0 flex-1 text-xs leading-snug text-black/70">
-					Words, a drawing or both. Nothing goes live before I approve it.
-				</p>
+				<div class="min-w-0 flex-1">
+					<p
+						v-if="errorMessage"
+						role="alert"
+						class="font-vg5000 box-fit w-fit rounded-sm bg-black text-xs text-white"
+					>
+						{{ errorMessage }}
+					</p>
+					<p
+						v-else
+						class="font-vg5000 text-xs leading-snug text-black/70 max-md:group-data-keyboard/overlay:hidden"
+					>
+						Words, a drawing or both. Nothing goes live before I approve it.
+					</p>
+				</div>
 				<UiAnimatedButton
 					type="submit"
 					:label="isSending ? 'Sending…' : 'Send for review'"

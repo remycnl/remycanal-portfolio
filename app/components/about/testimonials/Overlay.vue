@@ -3,8 +3,9 @@
 		<div
 			v-if="shown"
 			ref="rootRef"
-			class="fixed inset-x-0 top-0 z-9500 h-dvh overflow-hidden overscroll-contain outline-none"
-			:style="rootStyle"
+			class="group/overlay fixed inset-0 z-9500 overflow-hidden overscroll-contain outline-none"
+			:class="{ 'bg-lime': solid }"
+			:data-keyboard="keyboard ? '' : undefined"
 			role="dialog"
 			aria-modal="true"
 			:aria-labelledby="titleId"
@@ -29,70 +30,77 @@
 				:scale="stickerScale"
 			/>
 
-			<button
-				ref="closeBtnRef"
-				type="button"
-				aria-keyshortcuts="Escape"
-				class="group font-lineal-bold border-black-light absolute top-5 right-[max(1rem,env(safe-area-inset-right))] z-20 inline-flex h-13.5 w-13.5 items-center justify-center gap-3 rounded-lg border bg-black px-0 tracking-wide text-white uppercase transition-[padding-left,padding-right] duration-400 select-none focus-visible:shadow-[0_0_0_2px_var(--color-black-light),0_0_0_4px_var(--color-white)] focus-visible:outline-2 focus-visible:outline-transparent sm:w-auto sm:px-6 lg:right-[max(2rem,env(safe-area-inset-right))] [@media(hover:hover)_and_(pointer:fine)]:w-auto [@media(hover:hover)_and_(pointer:fine)]:px-6 [@media(hover:hover)_and_(pointer:fine)]:hover:px-10"
-				@click="close"
-				@pointerdown="onClosePress"
-				@pointerup="onCloseRelease"
-				@pointerleave="onCloseRelease"
-				@pointercancel="onCloseRelease"
-			>
-				<span
-					v-roll-hover="{ host: 'button' }"
-					class="sr-only sm:not-sr-only [@media(hover:hover)_and_(pointer:fine)]:not-sr-only"
+			<div class="absolute inset-0 z-10 flex flex-col" :style="frameStyle">
+				<button
+					ref="closeBtnRef"
+					type="button"
+					aria-keyshortcuts="Escape"
+					class="group font-lineal-bold border-black-light absolute top-5 right-[max(1rem,env(safe-area-inset-right))] z-20 inline-flex h-13.5 w-13.5 items-center justify-center gap-3 rounded-lg border bg-black px-0 tracking-wide text-white uppercase transition-[padding-left,padding-right] duration-400 select-none group-data-keyboard/overlay:top-2 focus-visible:shadow-[0_0_0_2px_var(--color-black-light),0_0_0_4px_var(--color-white)] focus-visible:outline-2 focus-visible:outline-transparent sm:w-auto sm:px-6 lg:right-[max(2rem,env(safe-area-inset-right))] [@media(hover:hover)_and_(pointer:fine)]:w-auto [@media(hover:hover)_and_(pointer:fine)]:px-6 [@media(hover:hover)_and_(pointer:fine)]:hover:px-10"
+					@click="close"
+					@pointerdown="onClosePress"
+					@pointerup="onCloseRelease"
+					@pointerleave="onCloseRelease"
+					@pointercancel="onCloseRelease"
 				>
-					Close
-				</span>
+					<span
+						v-roll-hover="{ host: 'button' }"
+						class="sr-only sm:not-sr-only [@media(hover:hover)_and_(pointer:fine)]:not-sr-only"
+					>
+						Close
+					</span>
 
-				<span
-					aria-hidden="true"
-					class="font-vg5000 box-fit hidden rounded-xs border border-current text-[10px] opacity-50 [--fit-x:0.7em] [--fit-y:0.5em] [@media(hover:hover)_and_(pointer:fine)]:inline-block"
+					<span
+						aria-hidden="true"
+						class="font-vg5000 box-fit hidden rounded-xs border border-current text-[10px] opacity-50 [--fit-x:0.7em] [--fit-y:0.5em] [@media(hover:hover)_and_(pointer:fine)]:inline-block"
+					>
+						Esc
+					</span>
+
+					<svg
+						width="24"
+						height="24"
+						viewBox="0 0 18 18"
+						fill="none"
+						aria-hidden="true"
+						class="block shrink-0 sm:hidden [@media(hover:hover)_and_(pointer:fine)]:hidden"
+					>
+						<circle cx="3" cy="3" r="1.7" fill="currentColor" />
+						<circle cx="15" cy="3" r="1.7" fill="currentColor" />
+						<circle cx="9" cy="9" r="1.7" fill="currentColor" />
+						<circle cx="3" cy="15" r="1.7" fill="currentColor" />
+						<circle cx="15" cy="15" r="1.7" fill="currentColor" />
+					</svg>
+				</button>
+
+				<div class="h-22 shrink-0 group-data-keyboard/overlay:h-18 max-md:hidden" />
+
+				<div
+					ref="scrollRef"
+					:inert="!interactive || undefined"
+					class="no-scrollbar relative min-h-0 flex-1 overflow-x-clip overflow-y-auto overscroll-contain opacity-0"
+					data-scroll-area
+					data-lenis-prevent
 				>
-					Esc
-				</span>
+					<!-- le premier enfant de scrollRef -->
+					<div
+						class="flex min-h-full flex-col max-md:pt-22 max-md:group-data-keyboard/overlay:pt-18"
+					>
+						<div class="p-edge flex flex-1 flex-col gap-6 max-md:pb-0! md:gap-8">
+							<h2
+								:id="titleId"
+								class="font-lineal-black selection:text-lime shrink-0 text-[min(20vw,11rem)] leading-[0.82] font-normal tracking-[-0.035em] text-black uppercase selection:bg-black lg:text-[min(12vw,17vh)]"
+							>
+								<template v-for="(word, index) in words" :key="word">
+									<span :class="WORD_MASK_CLASS"
+										><span class="inline-block" data-rise>{{ word }}</span></span
+									>
+									<br v-if="index === 0" class="lg:hidden" />
+									<template v-if="index < words.length - 1">{{ " " }}</template>
+								</template>
+							</h2>
 
-				<svg
-					width="24"
-					height="24"
-					viewBox="0 0 18 18"
-					fill="none"
-					aria-hidden="true"
-					class="block shrink-0 sm:hidden [@media(hover:hover)_and_(pointer:fine)]:hidden"
-				>
-					<circle cx="3" cy="3" r="1.7" fill="currentColor" />
-					<circle cx="15" cy="3" r="1.7" fill="currentColor" />
-					<circle cx="9" cy="9" r="1.7" fill="currentColor" />
-					<circle cx="3" cy="15" r="1.7" fill="currentColor" />
-					<circle cx="15" cy="15" r="1.7" fill="currentColor" />
-				</svg>
-			</button>
-
-			<div
-				ref="scrollRef"
-				:inert="!interactive || undefined"
-				class="no-scrollbar absolute inset-0 z-10 overflow-x-clip overflow-y-auto overscroll-contain opacity-0"
-				data-scroll-area
-				data-lenis-prevent
-			>
-				<div class="flex min-h-full flex-col pt-22 lg:h-full">
-					<div class="p-edge flex min-h-0 flex-1 flex-col gap-6 max-md:pb-0! md:gap-8">
-						<h2
-							:id="titleId"
-							class="font-lineal-black selection:text-lime shrink-0 text-[min(20vw,11rem)] leading-[0.82] font-normal tracking-[-0.035em] text-black uppercase selection:bg-black lg:text-[min(12vw,17vh)]"
-						>
-							<template v-for="(word, index) in words" :key="word">
-								<span :class="WORD_MASK_CLASS"
-									><span class="inline-block" data-rise>{{ word }}</span></span
-								>
-								<br v-if="index === 0" class="lg:hidden" />
-								<template v-if="index < words.length - 1">{{ " " }}</template>
-							</template>
-						</h2>
-
-						<AboutTestimonialsForm @close="close" @done="done = true" />
+							<AboutTestimonialsForm @close="close" @done="onDone" />
+						</div>
 					</div>
 				</div>
 			</div>
@@ -160,39 +168,125 @@ function computeStickerScale() {
 	return cell / (width * STICKER_CELL_RATIO)
 }
 
-const vp = reactive({ height: 0, top: 0 })
-const rootStyle = computed(() =>
-	vp.height ? { height: `${vp.height}px`, top: `${vp.top}px` } : undefined
+const TEXT_FIELD = "textarea, input:not([type='file']):not([type='range'])"
+
+const solid = ref(false)
+const keyboard = ref<{ top: number; height: number } | null>(null)
+const frameStyle = computed(() =>
+	keyboard.value
+		? {
+				top: `${keyboard.value.top}px`,
+				height: `${keyboard.value.height}px`,
+				bottom: "auto",
+			}
+		: undefined
 )
+
+let lockedScrollY = 0
+let scrollLocked = false
+let settleTimer: ReturnType<typeof setTimeout> | undefined
+
+function setSolid(value: boolean) {
+	solid.value = value
+	document.documentElement.classList.toggle("note-solid", value)
+	document.getElementById("__nuxt")?.toggleAttribute("inert", value)
+}
+
+function typingField() {
+	const el = document.activeElement
+	return el instanceof HTMLElement &&
+		el.matches(TEXT_FIELD) &&
+		rootRef.value?.contains(el)
+		? el
+		: null
+}
 
 function syncViewport() {
 	const vv = window.visualViewport
-	vp.height = Math.round(vv?.height ?? window.innerHeight)
-	vp.top = Math.round(vv?.offsetTop ?? 0)
+	const root = rootRef.value
+	if (!vv || !root || !typingField()) {
+		keyboard.value = null
+		return
+	}
+	if (vv.scale > 1.01) return
+	if (root.clientHeight - vv.height < 120) {
+		keyboard.value = null
+		return
+	}
+	const height = Math.round(vv.height)
+	const resized = keyboard.value?.height !== height
+	keyboard.value = { top: Math.max(0, Math.round(vv.offsetTop)), height }
+	if (resized) nextTick(revealField)
+}
+
+function revealField() {
+	const area = scrollRef.value
+	const field = typingField()
+	if (!area || !field) return
+	const footer = area.querySelector<HTMLElement>("[data-footer]")
+	const covered =
+		footer && getComputedStyle(footer).position === "sticky" ? footer.offsetHeight : 0
+	const box = area.getBoundingClientRect()
+	const rect = field.getBoundingClientRect()
+	const closeBottom = closeBtnRef.value?.getBoundingClientRect().bottom ?? 0
+	const top = Math.max(box.top, closeBottom) + 8
+	const bottom = box.bottom - covered - 8
+	if (rect.bottom > bottom)
+		area.scrollTop += Math.min(rect.bottom - bottom, rect.top - top)
+	else if (rect.top < top) area.scrollTop -= top - rect.top
+}
+
+function onFocusChange() {
+	clearTimeout(settleTimer)
+	settleTimer = setTimeout(() => {
+		syncViewport()
+		if (typingField()) revealField()
+		else window.scrollTo({ top: lockedScrollY, behavior: "instant" })
+	}, 250)
 }
 
 function listenViewport() {
 	window.addEventListener("resize", syncViewport, { passive: true })
 	window.visualViewport?.addEventListener("resize", syncViewport, { passive: true })
 	window.visualViewport?.addEventListener("scroll", syncViewport, { passive: true })
+	document.addEventListener("focusin", onFocusChange)
+	document.addEventListener("focusout", onFocusChange)
 }
 
 function unlistenViewport() {
 	window.removeEventListener("resize", syncViewport)
 	window.visualViewport?.removeEventListener("resize", syncViewport)
 	window.visualViewport?.removeEventListener("scroll", syncViewport)
+	document.removeEventListener("focusin", onFocusChange)
+	document.removeEventListener("focusout", onFocusChange)
+	clearTimeout(settleTimer)
+	keyboard.value = null
 }
 
-let lockedScrollY = 0
-let scrollLocked = false
-
 function canScrollInside(target: EventTarget | null) {
-	const area = (target as Element | null)?.closest?.<HTMLElement>("[data-scroll-area]")
-	return !!area && area.scrollHeight > area.clientHeight
+	let el = target instanceof Element ? target : null
+	while (el && el !== rootRef.value) {
+		if (
+			el.scrollHeight > el.clientHeight + 1 &&
+			/auto|scroll/.test(getComputedStyle(el).overflowY)
+		)
+			return true
+		el = el.parentElement
+	}
+	return false
 }
 
 function preventOutsideScroll(e: Event) {
+	if ("touches" in e && (e as TouchEvent).touches.length > 1) return
+	if ((e as WheelEvent).ctrlKey) return
+	if (e.target instanceof Element && e.target.matches("input[type='range']")) return
 	if (!canScrollInside(e.target)) e.preventDefault()
+}
+
+function onDone() {
+	done.value = true
+	rootRef.value?.focus({ preventScroll: true })
+	scrollRef.value?.scrollTo({ top: 0 })
 }
 
 function lockScroll() {
@@ -301,7 +395,11 @@ function introContent() {
 
 	const t = INTRO_DELAY / 1000
 	const rises = scroll.querySelectorAll<HTMLElement>("[data-rise]")
-	const blocks = scroll.querySelectorAll<HTMLElement>("[data-pop]")
+	const footer = scroll.querySelector<HTMLElement>("[data-footer]")
+	const bar = footer && getComputedStyle(footer).position === "sticky" ? footer : null
+	const blocks = Array.from(scroll.querySelectorAll<HTMLElement>("[data-pop]")).filter(
+		(el) => el !== bar
+	)
 	const btn = closeBtnRef.value
 
 	contentTl?.kill()
@@ -349,6 +447,21 @@ function introContent() {
 		},
 		t + 0.2
 	)
+
+	if (bar) {
+		contentTl.fromTo(
+			bar,
+			{ yPercent: 100 },
+			{
+				yPercent: 0,
+				duration: 0.7,
+				ease: "power4.out",
+				force3D: true,
+				clearProps: "transform",
+			},
+			t + 0.2
+		)
+	}
 
 	gsap.set(scroll, { opacity: 1 })
 }
@@ -423,6 +536,7 @@ async function openOverlay() {
 async function onRevealOpened() {
 	if (phase !== "opening") return
 	phase = "open"
+	setSolid(true)
 	interactive.value = true
 
 	await nextTick()
@@ -440,6 +554,7 @@ async function closeOverlay() {
 
 	await Promise.all([depopContent(), stickerPatternRef.value?.depop()])
 
+	setSolid(false)
 	revealActive.value = false
 }
 
@@ -455,7 +570,7 @@ function onRevealClosed() {
 	previousFocus?.focus({ preventScroll: true })
 	previousFocus = null
 
-	if (open.value) openOverlay()
+	if (open.value) nextTick(openOverlay)
 }
 
 watch(open, (isOpen) => (isOpen ? openOverlay() : closeOverlay()))
@@ -471,5 +586,16 @@ onBeforeUnmount(() => {
 	window.removeEventListener("keydown", onWindowKeydown)
 	unlistenViewport()
 	unlockScroll()
+	setSolid(false)
 })
 </script>
+
+<style>
+html.note-solid,
+html.note-solid body {
+	background-color: var(--color-lime);
+}
+html.note-solid #__nuxt {
+	opacity: 0;
+}
+</style>
