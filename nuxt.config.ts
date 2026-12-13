@@ -70,6 +70,10 @@ export default defineNuxtConfig({
 				],
 				"img-src": ["'self'", "data:", "blob:", "https://*.supabase.co"],
 				"worker-src": ["'self'", "blob:"],
+				"script-src-attr": [
+					"'unsafe-hashes'",
+					"'sha256-bwK6T5wZVTANitXbrTsel7kl/PyCjCd/Dq5Qoz3imjM='",
+				],
 			},
 			strictTransportSecurity: { maxAge: 63072000, includeSubdomains: true },
 			xFrameOptions: "SAMEORIGIN",
