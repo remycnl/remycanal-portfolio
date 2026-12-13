@@ -1,13 +1,31 @@
 import tailwindcss from "@tailwindcss/vite"
 import { fileURLToPath } from "node:url"
 
+const SITE_URL = "https://www.remycanal.me"
+
+const PRIVATE_PATHS = [
+	"/admin",
+	"/admin/**",
+	"/credits",
+	"/legal-notice",
+	"/privacy-policy",
+	"/terms",
+]
+
+const privateRouteRules = Object.fromEntries(
+	PRIVATE_PATHS.flatMap((path) => [path, `/fr${path}`]).map((path) => [
+		path,
+		{ robots: false, sitemap: false } as const,
+	])
+)
+
 export default defineNuxtConfig({
 	compatibilityDate: "2025-07-15",
 	devtools: { enabled: true },
 	css: ["@/assets/css/main.css"],
 
 	site: {
-		url: "https://www.remycanal.me",
+		url: SITE_URL,
 		name: "Rémy Canal",
 		description:
 			"Portfolio of Rémy Canal, a creative developer and designer in Lyon, France. Selected projects, design experiments and writing.",
@@ -34,17 +52,35 @@ export default defineNuxtConfig({
 		],
 	},
 
-	routeRules: {
-		"/admin": { robots: false, sitemap: false },
-		"/admin/**": { robots: false, sitemap: false },
-		"/credits": { robots: false, sitemap: false },
-		"/legal-notice": { robots: false, sitemap: false },
-		"/privacy-policy": { robots: false, sitemap: false },
-		"/terms": { robots: false, sitemap: false },
+	routeRules: privateRouteRules,
+
+	security: {
+		nonce: true,
+		rateLimiter: false,
+		removeLoggers: false,
+		headers: {
+			contentSecurityPolicy: {
+				"script-src": [
+					"'self'",
+					"https:",
+					"'unsafe-inline'",
+					"'strict-dynamic'",
+					"'nonce-{{nonce}}'",
+					"'wasm-unsafe-eval'",
+				],
+				"img-src": ["'self'", "data:", "blob:", "https://*.supabase.co"],
+				"worker-src": ["'self'", "blob:"],
+			},
+			strictTransportSecurity: { maxAge: 63072000, includeSubdomains: true },
+			xFrameOptions: "SAMEORIGIN",
+			crossOriginOpenerPolicy: "same-origin",
+			crossOriginEmbedderPolicy: false,
+			permissionsPolicy: { fullscreen: ["self"] },
+		},
 	},
 
 	i18n: {
-		baseUrl: "https://www.remycanal.me",
+		baseUrl: SITE_URL,
 		strategy: "prefix_except_default",
 		defaultLocale: "en",
 		locales: [
@@ -64,8 +100,8 @@ export default defineNuxtConfig({
 			type: "Person",
 			name: "Rémy Canal",
 			jobTitle: ["Full-Stack Developer", "UI/UX Designer", "Creative Developer"],
-			url: "https://www.remycanal.me",
-			image: "https://www.remycanal.me/img/pdp-remy.png",
+			url: SITE_URL,
+			image: `${SITE_URL}/img/pdp-remy.png`,
 			sameAs: [
 				"https://www.linkedin.com/in/remy-canal",
 				"https://github.com/remycnl",
@@ -102,21 +138,31 @@ export default defineNuxtConfig({
 				"three/examples/jsm/loaders/GLTFLoader.js",
 			],
 		},
+		$client: {
+			build: {
+				rolldownOptions: {
+					output: {
+						minify: {
+							compress: { dropConsole: true, dropDebugger: true },
+						},
+					},
+				},
+			},
+		},
 	},
 
 	runtimeConfig: {
-		appSecret: process.env.NUXT_APP_SECRET,
-		supabaseSecretKey: process.env.NUXT_SUPABASE_SECRET_KEY,
-		adminEmail: process.env.NUXT_ADMIN_EMAIL,
+		appSecret: "",
+		supabaseSecretKey: "",
+		adminEmail: "",
 		deeplApiKey: "",
-		resendApiKey: process.env.NUXT_RESEND_API_KEY,
-		resendFrom: process.env.NUXT_RESEND_FROM,
-		contactTo: process.env.NUXT_CONTACT_TO,
-
+		resendApiKey: "",
+		resendFrom: "",
+		contactTo: "",
 		public: {
-			siteUrl: process.env.NUXT_PUBLIC_SITE_URL || "https://www.remycanal.me",
-			supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL,
-			supabasePublishableKey: process.env.NUXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+			siteUrl: SITE_URL,
+			supabaseUrl: "",
+			supabasePublishableKey: "",
 		},
 	},
 
@@ -128,5 +174,6 @@ export default defineNuxtConfig({
 		"@nuxt/image",
 		"@vercel/analytics",
 		"@vercel/speed-insights",
+		"nuxt-security",
 	],
 })

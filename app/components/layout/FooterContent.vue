@@ -125,7 +125,7 @@ async function copyEmail() {
 			<div
 				class="pointer-events-none absolute inset-0 z-0 mt-10 flex items-center justify-center overflow-hidden 2xl:mt-0"
 			>
-				<AppLogoScene
+				<LazyAppLogoScene
 					v-if="triggerEl"
 					:key="theme"
 					class="pointer-events-auto"

@@ -1,4 +1,4 @@
-import type { Directive } from "vue"
+import type { Directive, DirectiveBinding } from "vue"
 import { createRevealTrigger } from "@/utils/revealTrigger"
 import { readThemeColor } from "@/utils/theme/readThemeColor"
 
@@ -34,11 +34,26 @@ interface TextRevealOptions {
 	/** Décalage fixe (s) ajouté avant le démarrage du reveal. Par défaut 0. */
 	delay?: number
 	/**
+	 * Si true (défaut), le texte n'est mesuré et découpé que lorsque l'élément approche du viewport
+	 * (un écran d'avance). Sans effet pour `immediate` et `sequence`, qui démarrent tout de suite.
+	 * À mettre à false pour un élément `display: contents` (aucune boîte à observer).
+	 */
+	lazy?: boolean
+	/**
 	 * Délègue le déclenchement à l'appelant (ex. une grille qui révèle ligne par ligne). Évaluée une fois
 	 * la mise en page stable, avant le découpage du texte. Quand elle est fournie, ni le ScrollTrigger
 	 * de la directive ni `immediate` ne sont utilisés : le reveal joue quand `opened` se résout.
 	 */
 	sequence?: (el: HTMLElement) => RevealSequence
+}
+
+type TextRevealDirective = Directive<HTMLElement, TextRevealOptions | undefined>
+type TextRevealBinding = DirectiveBinding<TextRevealOptions | undefined>
+
+declare module "vue" {
+	interface GlobalDirectives {
+		vTextReveal: TextRevealDirective
+	}
 }
 
 type Phase = "idle" | "playing" | "done"
@@ -55,9 +70,12 @@ const START_DELAY = 0.05
 const WORD_LENGTH = 5
 const IMMEDIATE_STAGGER = 0.12
 
+const LAZY_ROOT_MARGIN = "100% 100%"
+
 const WORD_CLASS = "text-reveal-word"
 const CHAR_CLASS = "text-reveal-char"
 const UNIT_CLASS = "text-reveal-unit"
+const ANIMATION_NAME = "text-reveal-in"
 const SKIPPED_PARENTS = "script, style, noscript, textarea, svg"
 const WHITESPACE_RUN = /(\s+)/
 const WHITESPACE_ONLY = /^\s+$/
@@ -71,16 +89,16 @@ const FOLLOW_SCALE_DURATION = 0.6
 const FOLLOW_FROM_SCALE = 0.6
 
 const REVEAL_CSS = `
-.text-reveal-char,.text-reveal-unit,.text-reveal-word{display:inline !important}
-.text-reveal-char,.text-reveal-unit{opacity:0}
-[data-text-reveal="done"] .text-reveal-char,[data-text-reveal="done"] .text-reveal-unit{
+.${CHAR_CLASS},.${UNIT_CLASS},.${WORD_CLASS}{display:inline !important}
+.${CHAR_CLASS},.${UNIT_CLASS}{opacity:0}
+[data-text-reveal="done"] .${CHAR_CLASS},[data-text-reveal="done"] .${UNIT_CLASS}{
 	opacity:1;
 	animation:none;
 }
-[data-text-reveal="playing"] .text-reveal-char,[data-text-reveal="playing"] .text-reveal-unit{
-	animation:text-reveal-in ${REVEAL_DURATION}s linear forwards;
+[data-text-reveal="playing"] .${CHAR_CLASS},[data-text-reveal="playing"] .${UNIT_CLASS}{
+	animation:${ANIMATION_NAME} ${REVEAL_DURATION}s linear forwards;
 }
-@keyframes text-reveal-in{
+@keyframes ${ANIMATION_NAME}{
 	0%{opacity:0;color:var(--tr-accent);animation-timing-function:${APPEAR_EASE}}
 	${APPEAR_PERCENT}%{opacity:1;color:var(--tr-accent);animation-timing-function:${COLOR_EASE}}
 	100%{opacity:1}
@@ -101,33 +119,320 @@ const segmenter =
 		? new Intl.Segmenter(undefined, { granularity: "grapheme" })
 		: null
 
+function createFrameBatcher<T>(flush: (items: T[]) => void) {
+	let queue: T[] = []
+
+	return (item: T) => {
+		if (queue.push(item) > 1) return
+
+		requestAnimationFrame(() => {
+			const items = queue
+			queue = []
+			flush(items)
+		})
+	}
+}
+
 interface ImmediateEntry {
 	el: HTMLElement
 	resolve: (slot: number) => void
 }
 
-let immediateQueue: ImmediateEntry[] = []
-let immediateFrame = 0
+const queueImmediate = createFrameBatcher<ImmediateEntry>((entries) => {
+	entries
+		.filter(({ el }) => el.isConnected)
+		.sort((a, b) =>
+			a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+		)
+		.forEach((entry, slot) => entry.resolve(slot))
+
+	for (const { el, resolve } of entries) if (!el.isConnected) resolve(0)
+})
 
 function claimImmediateSlot(el: HTMLElement): Promise<number> {
+	return new Promise((resolve) => queueImmediate({ el, resolve }))
+}
+
+interface SplitJob {
+	/** Mesures avant découpage. */
+	read: () => void
+	/** Découpage du DOM. */
+	write: () => void
+	/** Mesures après découpage. */
+	measure: () => void
+	/** Écritures de style (compensation, délais d'animation). */
+	apply: () => void
+}
+
+interface QueuedSplit {
+	job: SplitJob
+	signal: AbortSignal
+	resolve: (ok: boolean) => void
+}
+
+const SPLIT_PHASES = ["read", "write", "measure", "apply"] as const
+
+const queueSplit = createFrameBatcher<QueuedSplit>((tasks) => {
+	const alive = new Set(tasks.filter((task) => !task.signal.aborted))
+
+	for (const phase of SPLIT_PHASES) {
+		for (const task of alive) {
+			try {
+				task.job[phase]()
+			} catch (error) {
+				console.error("[text-reveal] échec du découpage :", error)
+				alive.delete(task)
+			}
+		}
+	}
+
+	for (const task of tasks) task.resolve(alive.has(task))
+})
+
+function runSplit(job: SplitJob, signal: AbortSignal): Promise<boolean> {
+	return new Promise((resolve) => queueSplit({ job, signal, resolve }))
+}
+
+const nearCallbacks = new WeakMap<Element, () => void>()
+let nearObserver: IntersectionObserver | undefined
+
+function getNearObserver() {
+	nearObserver ??= new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				if (entry.isIntersecting) nearCallbacks.get(entry.target)?.()
+			}
+		},
+		{ rootMargin: LAZY_ROOT_MARGIN }
+	)
+	return nearObserver
+}
+
+function waitNearViewport(el: HTMLElement, signal: AbortSignal): Promise<void> {
+	if (typeof IntersectionObserver === "undefined") return Promise.resolve()
+
+	const observer = getNearObserver()
+
 	return new Promise((resolve) => {
-		immediateQueue.push({ el, resolve })
-		if (immediateFrame) return
+		const done = () => {
+			observer.unobserve(el)
+			nearCallbacks.delete(el)
+			signal.removeEventListener("abort", done)
+			resolve()
+		}
 
-		immediateFrame = requestAnimationFrame(() => {
-			immediateFrame = 0
-			const queue = immediateQueue
-			immediateQueue = []
-
-			const live = queue.filter((entry) => entry.el.isConnected)
-			live.sort((a, b) =>
-				a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
-			)
-
-			live.forEach((entry, slot) => entry.resolve(slot))
-			for (const entry of queue) if (!entry.el.isConnected) entry.resolve(0)
-		})
+		nearCallbacks.set(el, done)
+		signal.addEventListener("abort", done, { once: true })
+		observer.observe(el)
 	})
+}
+
+interface Point {
+	x: number
+	y: number
+}
+
+interface Token {
+	value: string
+	glyphs: string[] | null
+}
+
+interface TextPart {
+	node: Text
+	tokens: Token[]
+}
+
+interface Replacement {
+	original: Text
+	nodes: Node[]
+}
+
+interface SplitResult {
+	words: HTMLElement[]
+	chars: HTMLElement[]
+	restore: () => void
+}
+
+interface SplitPlan {
+	block: HTMLElement
+	byWords: boolean
+	offset: number
+	parts: TextPart[]
+	before: Point[]
+	split?: SplitResult
+	rects: DOMRect[]
+}
+
+function getTextBlocks(el: HTMLElement): HTMLElement[] {
+	const marked = Array.from(el.querySelectorAll<HTMLElement>("[data-text-reveal-block]"))
+	if (marked.length) return marked
+
+	const children = Array.from(el.children).filter(
+		(child): child is HTMLElement =>
+			child instanceof HTMLElement && HAS_TEXT.test(child.textContent ?? "")
+	)
+	return children.length > 1 ? children : [el]
+}
+
+function graphemes(word: string): string[] {
+	return segmenter
+		? Array.from(segmenter.segment(word), (part) => part.segment)
+		: Array.from(word)
+}
+
+function tokenize(text: string, byWords: boolean): Token[] {
+	return text
+		.split(WHITESPACE_RUN)
+		.filter(Boolean)
+		.map((value) => ({
+			value,
+			glyphs: WHITESPACE_ONLY.test(value) ? null : byWords ? [value] : graphemes(value),
+		}))
+}
+
+function collectTextParts(root: HTMLElement, byWords: boolean): TextPart[] {
+	const parts: TextPart[] = []
+	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+		acceptNode: (node) =>
+			HAS_TEXT.test(node.nodeValue ?? "") && !node.parentElement?.closest(SKIPPED_PARENTS)
+				? NodeFilter.FILTER_ACCEPT
+				: NodeFilter.FILTER_REJECT,
+	})
+
+	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+		parts.push({ node: node as Text, tokens: tokenize(node.nodeValue ?? "", byWords) })
+	}
+	return parts
+}
+
+function measureOriginal(parts: TextPart[]): Point[] {
+	const points: Point[] = []
+	const range = document.createRange()
+
+	for (const { node, tokens } of parts) {
+		let offset = 0
+
+		for (const { value, glyphs } of tokens) {
+			let cursor = offset
+
+			for (const glyph of glyphs ?? []) {
+				range.setStart(node, cursor)
+				range.setEnd(node, cursor + glyph.length)
+				const { left, top } = range.getBoundingClientRect()
+				points.push({ x: left, y: top })
+				cursor += glyph.length
+			}
+			offset += value.length
+		}
+	}
+	return points
+}
+
+function createSpan(className: string, text?: string): HTMLSpanElement {
+	const span = document.createElement("span")
+	span.className = className
+	if (text !== undefined) span.textContent = text
+	return span
+}
+
+function splitTextParts(parts: TextPart[], byWords: boolean): SplitResult {
+	const words: HTMLElement[] = []
+	const chars: HTMLElement[] = []
+	const replacements: Replacement[] = []
+
+	for (const { node: original, tokens } of parts) {
+		const nodes = tokens.map(({ value, glyphs }): Node => {
+			if (!glyphs) return document.createTextNode(value)
+
+			const word = byWords ? createSpan(UNIT_CLASS, value) : createSpan(WORD_CLASS)
+			word.style.letterSpacing = "inherit"
+			words.push(word)
+
+			if (!byWords) {
+				for (const glyph of glyphs) {
+					const char = createSpan(CHAR_CLASS, glyph)
+					word.append(char)
+					chars.push(char)
+				}
+			}
+			return word
+		})
+
+		original.replaceWith(...nodes)
+		replacements.push({ original, nodes })
+	}
+
+	const restore = () => {
+		for (const { original, nodes } of replacements) {
+			const anchor = nodes.find((node) => node.parentNode)
+			anchor?.parentNode?.insertBefore(original, anchor)
+			for (const node of nodes) node.parentNode?.removeChild(node)
+		}
+	}
+
+	return { words, chars, restore }
+}
+
+function compensate(units: HTMLElement[], before: Point[], rects: DOMRect[]) {
+	if (units.length !== before.length || units.length !== rects.length) return
+
+	units.forEach((unit, i) => {
+		const from = before[i]
+		const to = rects[i]
+		if (!from || !to) return
+
+		const dx = from.x - to.left
+		const dy = from.y - to.top
+		if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) return
+
+		unit.style.position = "relative"
+		unit.style.left = `${dx.toFixed(3)}px`
+		unit.style.top = `${dy.toFixed(3)}px`
+	})
+}
+
+interface DelayOptions {
+	speed: number
+	jitter: number
+	offset: number
+	wordCount: number
+}
+
+function applyDelays(
+	units: HTMLElement[],
+	{ speed, jitter, offset, wordCount }: DelayOptions
+) {
+	const wordMode = wordCount === 0
+
+	let pauses = 0
+	for (const unit of units) if (PUNCT_END.test(unit.textContent ?? "")) pauses++
+
+	const step = Math.min(
+		1 / speed,
+		MAX_TOTAL / (units.length + wordCount * WORD_GAP + pauses * PUNCT_GAP)
+	)
+
+	let time = offset
+	let noise = 0
+	let lastStart = offset
+
+	units.forEach((unit, i) => {
+		lastStart = time
+		unit.style.animationDelay = `${time.toFixed(3)}s`
+
+		noise = noise * 0.65 + (Math.random() * 2 - 1) * 0.35
+		time += step * Math.max(0.25, 1 + noise * jitter * 2)
+
+		const next = units[i + 1]
+		if (!next) return
+
+		if (wordMode || next.parentElement !== unit.parentElement) {
+			if (!wordMode) time += step * WORD_GAP
+			if (PUNCT_END.test(unit.textContent ?? "")) time += step * PUNCT_GAP
+		}
+	})
+
+	return { time: lastStart, unit: units.at(-1) }
 }
 
 function resolveAccent(theme = "lime"): string {
@@ -142,52 +447,32 @@ function hasFollower(el: HTMLElement) {
 	)
 }
 
-interface RevealState {
-	killTrigger?: () => void
-	cleanup?: () => void
+function setPhase(el: HTMLElement, phase: Phase) {
+	el.dataset.textReveal = phase
 }
 
-const STATE = new WeakMap<HTMLElement, RevealState>()
+function showImmediately(el: HTMLElement) {
+	setPhase(el, "done")
+	el.style.opacity = "1"
+}
+
+function hide(el: HTMLElement, binding: TextRevealBinding) {
+	if (!binding.value?.disabled) el.style.opacity = "0"
+}
 
 export default defineNuxtPlugin({
 	name: "text-reveal",
 	setup(nuxtApp) {
 		const fontsReady = useFontsReady()
+		const controllers = new WeakMap<HTMLElement, AbortController>()
 
 		useHead({ style: [{ key: "text-reveal", textContent: REVEAL_CSS }] })
 
-		const textReveal: Directive<HTMLElement, TextRevealOptions> = {
-			getSSRProps(binding) {
-				return binding.value?.disabled ? {} : { style: { opacity: 0 } }
-			},
-
-			beforeMount(el, binding) {
-				if (binding.value?.disabled) return
-				el.style.opacity = "0"
-			},
-
-			mounted(el, binding) {
-				if (binding.value?.disabled || STATE.has(el)) return
-				initReveal(el, binding.value ?? {})
-			},
-
-			unmounted(el) {
-				const state = STATE.get(el)
-				state?.killTrigger?.()
-				state?.cleanup?.()
-				STATE.delete(el)
-			},
-		}
-
-		async function initReveal(el: HTMLElement, options: TextRevealOptions) {
-			const state: RevealState = {}
-			STATE.set(el, state)
-
-			if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-				el.style.opacity = "1"
-				return
-			}
-
+		async function initReveal(
+			el: HTMLElement,
+			options: TextRevealOptions,
+			signal: AbortSignal
+		) {
 			const {
 				speed = 90,
 				jitter = 0.2,
@@ -198,92 +483,132 @@ export default defineNuxtPlugin({
 				immediate = false,
 				immediateStagger = IMMEDIATE_STAGGER,
 				delay = 0,
+				lazy = true,
 				sequence,
 			} = options
 
 			await waitForAppReady()
 			await waitForPageTransition()
-
-			if (!STATE.has(el)) return
+			if (signal.aborted) return
 
 			await waitForFontsReady(fontsReady)
+			if (signal.aborted) return
 
-			if (!STATE.has(el)) return
+			if (lazy && !immediate && !sequence) {
+				await waitNearViewport(el, signal)
+				if (signal.aborted) return
+			}
 
 			const sequenced = sequence?.(el)
 			const isImmediate = immediate && !sequenced
 
 			const slot = isImmediate ? await claimImmediateSlot(el) : 0
-
-			if (!STATE.has(el)) return
+			if (signal.aborted) return
 
 			const baseDelay = START_DELAY + delay + slot * immediateStagger
-			const { ScrollTrigger } = useGsap()
-
 			const forceWords = (el.textContent ?? "").length > MAX_CHAR_UNITS
-			const revertWhenDone = REVERT_SPLIT_WHEN_DONE && !hasFollower(el)
-
-			const restores: (() => void)[] = []
-			let finish: { time: number; char?: HTMLElement } = { time: 0 }
-
 			const blocks = singlePhrase ? [el] : getTextBlocks(el)
 
-			blocks.forEach((block, i) => {
-				const byWords = forceWords || block.dataset.textRevealBlock === "words"
-				const offset = baseDelay + i * childStagger
+			const plans: SplitPlan[] = blocks.map((block, i) => ({
+				block,
+				byWords: forceWords || block.dataset.textRevealBlock === "words",
+				offset: baseDelay + i * childStagger,
+				parts: [],
+				before: [],
+				rects: [],
+			}))
 
-				const textNodes = collectTextNodes(block)
-				const before = measureOriginal(textNodes, byWords)
-				const split = splitTextNodes(textNodes, byWords)
-				restores.push(split.restore)
+			let accent = ""
+			let lastStart = 0
+			let lastUnit: HTMLElement | undefined
 
-				compensate(byWords ? split.words : split.chars, before)
-
-				const end = byWords
-					? applyDelays(split.words, 0, speed / WORD_LENGTH, jitter, offset)
-					: applyDelays(split.chars, split.words.length, speed, jitter, offset)
-				if (end.time >= finish.time) finish = end
-			})
-
-			const setPhase = (phase: Phase) => {
-				el.dataset.textReveal = phase
+			const restore = () => {
+				for (const plan of plans) plan.split?.restore()
 			}
 
-			el.style.setProperty("--tr-accent", resolveAccent(theme))
-			setPhase("idle")
+			const ok = await runSplit(
+				{
+					read() {
+						accent = resolveAccent(theme)
 
-			const onEnd = (e: AnimationEvent) => {
-				if (e.target !== finish.char || e.animationName !== "text-reveal-in") return
+						for (const plan of plans) {
+							plan.parts = collectTextParts(plan.block, plan.byWords)
+							plan.before = measureOriginal(plan.parts)
+						}
+					},
 
-				setPhase("done")
-				el.removeEventListener("animationend", onEnd)
+					write() {
+						for (const plan of plans)
+							plan.split = splitTextParts(plan.parts, plan.byWords)
+					},
 
-				if (revertWhenDone) for (const restore of restores) restore()
-			}
-			el.addEventListener("animationend", onEnd)
+					measure() {
+						for (const plan of plans) {
+							const units = plan.byWords ? plan.split?.words : plan.split?.chars
+							plan.rects = (units ?? []).map((unit) => unit.getBoundingClientRect())
+						}
+					},
 
-			state.cleanup = () => {
-				el.removeEventListener("animationend", onEnd)
-				el.style.removeProperty("--tr-accent")
-				delete el.dataset.textReveal
-			}
+					apply() {
+						el.style.setProperty("--tr-accent", accent)
 
-			if (!finish.char) {
-				setPhase("done")
+						for (const { split, byWords, before, rects, offset } of plans) {
+							if (!split) continue
+							const units = byWords ? split.words : split.chars
+
+							compensate(units, before, rects)
+
+							const last = applyDelays(units, {
+								speed: byWords ? speed / WORD_LENGTH : speed,
+								jitter,
+								offset,
+								wordCount: byWords ? 0 : split.words.length,
+							})
+
+							if (last.unit && last.time >= lastStart) {
+								lastStart = last.time
+								lastUnit = last.unit
+							}
+						}
+					},
+				},
+				signal
+			)
+
+			if (signal.aborted) return
+
+			if (!ok) {
+				restore()
 				el.style.opacity = "1"
 				return
 			}
 
+			if (!lastUnit) {
+				showImmediately(el)
+				return
+			}
+
+			setPhase(el, "idle")
+
+			const revertWhenDone = REVERT_SPLIT_WHEN_DONE && !hasFollower(el)
+
+			const onEnd = (event: AnimationEvent) => {
+				if (event.target !== lastUnit || event.animationName !== ANIMATION_NAME) return
+
+				el.removeEventListener("animationend", onEnd)
+				setPhase(el, "done")
+				if (revertWhenDone) restore()
+			}
+			el.addEventListener("animationend", onEnd, { signal })
+
 			const play = () => {
-				if (el.dataset.textReveal === "idle") setPhase("playing")
+				if (!signal.aborted && el.dataset.textReveal === "idle") setPhase(el, "playing")
 			}
 
 			el.style.opacity = "1"
 
 			if (sequenced) {
-				void sequenced.opened.then(() => {
-					if (STATE.has(el)) play()
-				})
+				void sequenced.opened.then(play, play)
 				return
 			}
 
@@ -292,210 +617,42 @@ export default defineNuxtPlugin({
 				return
 			}
 
-			state.killTrigger = createRevealTrigger(ScrollTrigger, el, play, start)
+			const { ScrollTrigger } = useGsap()
+			const killTrigger = createRevealTrigger(ScrollTrigger, el, play, start)
+			if (killTrigger) signal.addEventListener("abort", killTrigger, { once: true })
+		}
+
+		const textReveal: TextRevealDirective = {
+			getSSRProps(binding) {
+				return binding.value?.disabled ? {} : { style: { opacity: 0 } }
+			},
+
+			created: hide,
+			beforeMount: hide,
+
+			mounted(el, binding) {
+				if (binding.value?.disabled || controllers.has(el)) return
+
+				if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+					el.style.opacity = "1"
+					return
+				}
+
+				const controller = new AbortController()
+				controllers.set(el, controller)
+
+				initReveal(el, binding.value ?? {}, controller.signal).catch((error) => {
+					console.error("[text-reveal]", error)
+					if (!controller.signal.aborted) showImmediately(el)
+				})
+			},
+
+			unmounted(el) {
+				controllers.get(el)?.abort()
+				controllers.delete(el)
+			},
 		}
 
 		nuxtApp.vueApp.directive("text-reveal", textReveal)
 	},
 })
-
-function getTextBlocks(el: HTMLElement): HTMLElement[] {
-	const marked = Array.from(el.querySelectorAll<HTMLElement>("[data-text-reveal-block]"))
-	if (marked.length) return marked
-
-	const children = Array.from(el.children).filter(
-		(c): c is HTMLElement =>
-			c instanceof HTMLElement && (c.textContent ?? "").trim().length > 0
-	)
-	return children.length > 1 ? children : [el]
-}
-
-interface Point {
-	x: number
-	y: number
-}
-
-interface Token {
-	value: string
-	isWord: boolean
-}
-
-interface Replacement {
-	original: Text
-	nodes: Node[]
-}
-
-interface SplitResult {
-	words: HTMLElement[]
-	chars: HTMLElement[]
-	restore: () => void
-}
-
-function tokenize(text: string): Token[] {
-	return text
-		.split(WHITESPACE_RUN)
-		.filter((value) => value.length > 0)
-		.map((value) => ({ value, isWord: !WHITESPACE_ONLY.test(value) }))
-}
-
-function graphemes(word: string): string[] {
-	return segmenter
-		? Array.from(segmenter.segment(word), (part) => part.segment)
-		: Array.from(word)
-}
-
-function collectTextNodes(root: HTMLElement): Text[] {
-	const nodes: Text[] = []
-	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-		acceptNode: (node) =>
-			HAS_TEXT.test(node.nodeValue ?? "") && !node.parentElement?.closest(SKIPPED_PARENTS)
-				? NodeFilter.FILTER_ACCEPT
-				: NodeFilter.FILTER_REJECT,
-	})
-
-	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-		nodes.push(node as Text)
-	}
-	return nodes
-}
-
-function measureOriginal(textNodes: Text[], wordsOnly: boolean): Point[] {
-	const out: Point[] = []
-	const range = document.createRange()
-
-	for (const node of textNodes) {
-		let index = 0
-
-		for (const token of tokenize(node.nodeValue ?? "")) {
-			if (token.isWord) {
-				const glyphs = wordsOnly ? [token.value] : graphemes(token.value)
-				let glyphIndex = index
-
-				for (const glyph of glyphs) {
-					range.setStart(node, glyphIndex)
-					range.setEnd(node, glyphIndex + glyph.length)
-					const rect = range.getBoundingClientRect()
-					out.push({ x: rect.left, y: rect.top })
-					glyphIndex += glyph.length
-				}
-			}
-			index += token.value.length
-		}
-	}
-	return out
-}
-
-function splitTextNodes(textNodes: Text[], byWords: boolean): SplitResult {
-	const words: HTMLElement[] = []
-	const chars: HTMLElement[] = []
-	const replacements: Replacement[] = []
-
-	for (const original of textNodes) {
-		const produced: Node[] = []
-
-		for (const token of tokenize(original.nodeValue ?? "")) {
-			if (!token.isWord) {
-				produced.push(document.createTextNode(token.value))
-				continue
-			}
-
-			const word = document.createElement("span")
-			words.push(word)
-			produced.push(word)
-			// Preserve tracking utilities, including responsive letter-spacing values.
-			word.style.letterSpacing = "inherit"
-
-			if (byWords) {
-				word.className = UNIT_CLASS
-				word.textContent = token.value
-				continue
-			}
-
-			word.className = WORD_CLASS
-			for (const glyph of graphemes(token.value)) {
-				const char = document.createElement("span")
-				char.className = CHAR_CLASS
-				char.textContent = glyph
-				word.append(char)
-				chars.push(char)
-			}
-		}
-
-		original.replaceWith(...produced)
-		replacements.push({ original, nodes: produced })
-	}
-
-	const restore = () => {
-		for (const { original, nodes } of replacements) {
-			const anchor = nodes.find((node) => node.parentNode)
-			anchor?.parentNode?.insertBefore(original, anchor)
-			for (const node of nodes) node.parentNode?.removeChild(node)
-		}
-	}
-
-	return { words, chars, restore }
-}
-
-function compensate(units: HTMLElement[], before: Point[]) {
-	if (units.length !== before.length) return
-
-	const rects = units.map((u) => u.getBoundingClientRect())
-
-	units.forEach((u, i) => {
-		const from = before[i]
-		const to = rects[i]
-		if (!from || !to) return
-		const dx = from.x - to.left
-		// Tracking can change wrapping, so compensate the original line position too.
-		const dy = from.y - to.top
-		if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) return
-		u.style.position = "relative"
-		u.style.left = `${dx.toFixed(3)}px`
-		u.style.top = `${dy.toFixed(3)}px`
-	})
-}
-
-function applyDelays(
-	chars: HTMLElement[],
-	wordCount: number,
-	speed: number,
-	jitter: number,
-	offset: number
-): { time: number; char?: HTMLElement } {
-	if (!chars.length) return { time: offset }
-
-	const wordMode = wordCount === 0
-
-	let pauses = 0
-	for (const char of chars) if (PUNCT_END.test(char.textContent ?? "")) pauses++
-
-	const step = Math.min(
-		1 / speed,
-		MAX_TOTAL / (chars.length + wordCount * WORD_GAP + pauses * PUNCT_GAP)
-	)
-
-	let t = offset
-	let noise = 0
-	let lastStart = offset
-
-	for (let i = 0; i < chars.length; i++) {
-		const char = chars[i]
-		if (!char) break
-
-		lastStart = t
-		char.style.animationDelay = `${t.toFixed(3)}s`
-
-		noise = noise * 0.65 + (Math.random() * 2 - 1) * 0.35
-		t += step * Math.max(0.25, 1 + noise * jitter * 2)
-
-		const next = chars[i + 1]
-		if (!next) break
-
-		if (wordMode || next.parentElement !== char.parentElement) {
-			if (!wordMode) t += step * WORD_GAP
-			if (PUNCT_END.test(char.textContent ?? "")) t += step * PUNCT_GAP
-		}
-	}
-
-	return { time: lastStart, char: chars[chars.length - 1] }
-}

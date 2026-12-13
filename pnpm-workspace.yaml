@@ -45,3 +45,5 @@ minimumReleaseAgeExclude:
 permissions:
   "@nuxtjs/seo":
     skills: false
+  "@nuxtjs/sitemap":
+    skills: false

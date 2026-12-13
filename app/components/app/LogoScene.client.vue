@@ -161,6 +161,19 @@ const MAX_PIXEL_RATIO = 1.5
 const MAX_PIXEL_RATIO_UNDER_LOAD = 1.25
 const PIXEL_RATIO_BUDGET_THRESHOLD = 2
 
+/** Marge verticale d'anticipation avant de créer la scène WebGL (part de la hauteur du viewport). */
+const INIT_ROOT_MARGIN = "60% 0px"
+
+/**
+ * Qualité adaptative : si le rendu est lent en continu (GPU faible, rendu logiciel), on baisse
+ * progressivement le ratio de pixels, jusqu'à MIN_QUALITY_SCALE. Ne remonte jamais, pour éviter
+ * les oscillations.
+ */
+const ADAPT_SLOW_MS = 30
+const ADAPT_WARMUP_FRAMES = 60
+const ADAPT_STEP = 0.8
+const MIN_QUALITY_SCALE = 0.7
+
 const DISPOSABLE_TEXTURE_KEYS = [
 	"map",
 	"aoMap",
@@ -195,6 +208,12 @@ const props = withDefaults(
 		paused?: boolean
 		/** Plafond du ratio de pixels de cette instance (petits canvas décoratifs : 1.25 suffit). */
 		maxPixelRatio?: number
+		/**
+		 * Attend que l'instance approche du viewport avant de créer la scène WebGL (contexte, GLB cloné,
+		 * environnement, shaders). Évite de payer tout ça pour une instance située très loin dans la page
+		 * (ex. le footer). Lu au montage. À mettre à false pour démarrer immédiatement.
+		 */
+		deferInit?: boolean
 	}>(),
 	{
 		modelUrl: DEFAULT_LOGO_MODEL_URL,
@@ -207,6 +226,7 @@ const props = withDefaults(
 		disableHover: false,
 		paused: false,
 		maxPixelRatio: undefined,
+		deferInit: true,
 	}
 )
 
@@ -272,6 +292,17 @@ let rendererRegistered = false
 let isVisible = true
 let isTabVisible = true
 let loopActive = false
+
+/** Observateur de l'approche du viewport (init différée), voir waitNearViewport(). */
+let nearObserver: IntersectionObserver | null = null
+
+/** Passe à true quand l'init est autorisée (instance proche de l'écran, ou deferInit désactivé). */
+let initAllowed = false
+
+/** Facteur appliqué au ratio de pixels par la qualité adaptative (1 = pleine qualité). */
+let qualityScale = 1
+let frameMsAverage = 16
+let framesSeen = 0
 
 let prefersReducedMotion = false
 let isTouchDevice = false
@@ -405,6 +436,35 @@ function scheduleIdleTask(task: () => void) {
 	} else {
 		window.setTimeout(task, 1)
 	}
+}
+
+/**
+ * Résolue quand `target` approche du viewport (INIT_ROOT_MARGIN). Sans IntersectionObserver,
+ * résolue tout de suite. Si le composant est démonté avant, l'observateur est coupé par
+ * onBeforeUnmount() et la promesse reste simplement en attente.
+ */
+function waitNearViewport(target: Element): Promise<void> {
+	if (typeof IntersectionObserver === "undefined") {
+		return Promise.resolve()
+	}
+
+	return new Promise((resolve) => {
+		nearObserver = new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((entry) => entry.isIntersecting)) {
+					return
+				}
+
+				nearObserver?.disconnect()
+				nearObserver = null
+
+				resolve()
+			},
+			{ rootMargin: INIT_ROOT_MARGIN }
+		)
+
+		nearObserver.observe(target)
+	})
 }
 
 interface MaskUniforms {
@@ -1063,6 +1123,38 @@ function pixelRatioCap() {
 	return props.maxPixelRatio ? Math.min(cap, props.maxPixelRatio) : cap
 }
 
+/** Ratio de pixels effectif : plafond de l'instance, réduit si la qualité adaptative s'est déclenchée. */
+function targetPixelRatio() {
+	return Math.min(window.devicePixelRatio, pixelRatioCap()) * qualityScale
+}
+
+/**
+ * Baisse le ratio de pixels si les frames sont lentes en continu (moyenne mobile, après un temps de
+ * chauffe). setPixelRatio() redimensionne lui-même le canvas. Ne remonte jamais la qualité.
+ */
+function adaptQuality(deltaTimeMs: number) {
+	frameMsAverage += (deltaTimeMs - frameMsAverage) * 0.08
+
+	framesSeen++
+
+	if (framesSeen < ADAPT_WARMUP_FRAMES || frameMsAverage < ADAPT_SLOW_MS) {
+		return
+	}
+
+	if (!renderer || qualityScale <= MIN_QUALITY_SCALE) {
+		return
+	}
+
+	qualityScale = Math.max(MIN_QUALITY_SCALE, qualityScale * ADAPT_STEP)
+
+	renderer.setPixelRatio(targetPixelRatio())
+
+	markSceneRectDirty()
+
+	frameMsAverage = 16
+	framesSeen = 0
+}
+
 function registerActiveRenderer() {
 	if (rendererRegistered) {
 		return
@@ -1139,7 +1231,7 @@ async function initScene(el: HTMLDivElement) {
 
 	registerActiveRenderer()
 
-	renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelRatioCap()))
+	renderer.setPixelRatio(targetPixelRatio())
 
 	renderer.setSize(width, height, false)
 
@@ -1467,6 +1559,8 @@ function isSceneSettled() {
 function animate(_time: number, deltaTime: number) {
 	const delta = Math.min(deltaTime / 1000, 0.1)
 
+	adaptQuality(deltaTime)
+
 	updateHoverRaycast()
 	updateScrollBoost(delta)
 	updateReveal(delta)
@@ -1541,6 +1635,10 @@ function startLoop() {
 
 	lastScrollY = window.scrollY
 
+	// La reprise après une pause ne doit pas compter comme une frame lente
+	frameMsAverage = 16
+	framesSeen = 0
+
 	gsap.ticker.add(animate)
 }
 
@@ -1599,7 +1697,7 @@ function handleDprChange() {
 		return
 	}
 
-	renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelRatioCap()))
+	renderer.setPixelRatio(targetPixelRatio())
 
 	handleContainerResize(sceneEl)
 
@@ -2037,13 +2135,35 @@ useGsapContext(() => {
 onMounted(async () => {
 	await nextTick()
 
+	if (isUnmounted) {
+		return
+	}
+
+	// On observe le parent et non le wrapper : avec `scrollReveal`, le wrapper est décalé hors cadre
+	// (yPercent: 140) et rogné par l'overflow du parent, il ne serait "proche" qu'en fin de scroll.
+	const target = wrapper.value?.parentElement ?? wrapper.value
+
+	if (props.deferInit && target) {
+		await waitNearViewport(target)
+
+		if (isUnmounted) {
+			return
+		}
+	}
+
+	initAllowed = true
+
 	scheduleIdleTask(() => {
 		void tryInit(container.value, wrapper.value)
 	})
 })
 
 watch([container, wrapper], ([element, wrap]) => {
-	void tryInit(element, wrap)
+	// Avant l'autorisation, c'est onMounted qui déclenche l'init (sinon ce watcher la lancerait
+	// dès le montage des refs et l'attente d'approche du viewport ne servirait à rien).
+	if (initAllowed) {
+		void tryInit(element, wrap)
+	}
 })
 
 watch(
@@ -2053,6 +2173,9 @@ watch(
 
 onBeforeUnmount(() => {
 	isUnmounted = true
+
+	nearObserver?.disconnect()
+	nearObserver = null
 
 	disposeInstance()
 })
