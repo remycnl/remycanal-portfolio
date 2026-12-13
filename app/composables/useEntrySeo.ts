@@ -24,6 +24,7 @@ export function useEntrySeo(entry: SeoEntry) {
 		image: entry.image,
 		imageWidth: entry.width,
 		imageHeight: entry.height,
+		keywords: [entry.title, ...(entry.tags ?? [])].join(", "),
 		type: "article",
 	})
 

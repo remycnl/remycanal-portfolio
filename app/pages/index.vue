@@ -11,6 +11,7 @@ definePageMeta({
 usePageSeo({
 	title: t("home.seo.title"),
 	description: t("home.seo.description"),
+	keywords: t("home.seo.keywords"),
 })
 </script>
 

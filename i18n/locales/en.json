@@ -91,7 +91,8 @@
 	"home": {
 		"seo": {
 			"title": "Creative Developer & Designer in Lyon",
-			"description": "Rémy Canal is a creative developer and designer in Lyon, France, crafting distinctive websites through thoughtful UI/UX and interaction design."
+			"description": "Rémy Canal is a creative developer and designer in Lyon, France, crafting distinctive websites through thoughtful UI/UX and interaction design.",
+			"keywords": "Rémy Canal, creative developer, designer, UI/UX, web development, branding, motion design, Lyon, France"
 		},
 		"hero": {
 			"message": "Hey, I'm looking for an internship ☺️",
@@ -187,7 +188,8 @@
 	"about": {
 		"seo": {
 			"title": "About | Creative Developer & Designer",
-			"description": "Meet Rémy Canal, a French creative developer and designer in Lyon. Explore his approach to UI/UX, web development, branding and motion design."
+			"description": "Meet Rémy Canal, a French creative developer and designer in Lyon. Explore his approach to UI/UX, web development, branding and motion design.",
+			"keywords": "Rémy Canal, creative developer, designer, UI/UX, web development, branding, motion design, Lyon, France"
 		},
 		"hero": {
 			"greeting": "Bonjour!",
@@ -255,7 +257,8 @@
 	"work": {
 		"seo": {
 			"title": "Selected Work | Web Design & Development",
-			"description": "Selected web design and development by Rémy Canal, spanning digital products, e-commerce and distinctive brand-led websites."
+			"description": "Selected web design and development by Rémy Canal, spanning digital products, e-commerce and distinctive brand-led websites.",
+			"keywords": "Rémy Canal, web design, web development, digital products, e-commerce, brand-led websites, UI/UX, creative developer, designer"
 		},
 		"intro": {
 			"title": "Here's what \"crafting\" looks like in practice.",
@@ -270,7 +273,8 @@
 	"playground": {
 		"seo": {
 			"title": "Playground | Design Experiments & Creative Coding",
-			"description": "Visual experiments, logo studies, posters and side projects by Rémy Canal exploring art direction, design and creative coding."
+			"description": "Visual experiments, logo studies, posters and side projects by Rémy Canal exploring art direction, design and creative coding.",
+			"keywords": "Rémy Canal, design experiments, creative coding, visual experiments, logo studies, posters, side projects, art direction, design"
 		},
 		"header": {
 			"titleLine1": "Just things",
@@ -288,7 +292,8 @@
 	"resume": {
 		"seo": {
 			"title": "Experience & Resume",
-			"description": "Explore the experience, education and skills of Rémy Canal, a creative developer and designer based in Lyon, France."
+			"description": "Explore the experience, education and skills of Rémy Canal, a creative developer and designer based in Lyon, France.",
+			"keywords": "Rémy Canal, experience, resume, education, skills, creative developer, designer, Lyon, France"
 		},
 		"hero": {
 			"titleLine1": "The journey",
@@ -330,7 +335,8 @@
 	"blog": {
 		"seo": {
 			"title": "Blog | Design, Development & Digital Products",
-			"description": "Notes from Rémy Canal on interface design, creative development, Nuxt, motion and the ideas shaping digital products."
+			"description": "Notes from Rémy Canal on interface design, creative development, Nuxt, motion and the ideas shaping digital products.",
+			"keywords": "Rémy Canal, blog, design, development, digital products, interface design, creative development, Nuxt, motion"
 		},
 		"header": {
 			"titleLine1": "Welcome to my blog.",
@@ -349,7 +355,8 @@
 	"contact": {
 		"seo": {
 			"title": "Contact",
-			"description": "Contact Rémy Canal in Lyon or remotely about web development, product design, UI/UX or a collaboration."
+			"description": "Contact Rémy Canal in Lyon or remotely about web development, product design, UI/UX or a collaboration.",
+			"keywords": "Rémy Canal, contact, web development, product design, UI/UX, collaboration, Lyon, France"
 		},
 		"titleLine1": "Every project",
 		"titleLine2": "starts somehow.",
@@ -446,7 +453,9 @@
 		},
 		"card": {
 			"noteFrom": "Note from {name}",
-			"drawingFrom": "Drawing from {name}"
+			"drawingFrom": "Drawing from {name}",
+			"translate": "Traduire",
+			"showOriginal": "Voir l'original"
 		}
 	},
 	"note": {
@@ -508,7 +517,13 @@
 		"nothing": "Nothing to review.",
 		"empty": "No testimonials in this view.",
 		"confirm": "The note from {name} and its photo will be permanently removed.",
-		"source": "Original language",
+		"source": {
+			"label": "Original language",
+			"none": "Not set",
+			"unset": "Language not set: no translate button",
+			"shown": "Translate button shown on the {lang} site",
+			"missing": "No {lang} translation: original text only"
+		},
 		"auto": "Detect automatically",
 		"original": "Original",
 		"translation": "Translation",

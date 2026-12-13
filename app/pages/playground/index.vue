@@ -26,6 +26,7 @@ definePageMeta({
 usePageSeo({
 	title: t("playground.seo.title"),
 	description: t("playground.seo.description"),
+	keywords: t("playground.seo.keywords"),
 })
 
 function toDimension(value: unknown): number | undefined {

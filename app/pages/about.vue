@@ -38,6 +38,7 @@ const { t } = useI18n()
 usePageSeo({
 	title: t("about.seo.title"),
 	description: t("about.seo.description"),
+	keywords: t("about.seo.keywords"),
 })
 
 const clients = [

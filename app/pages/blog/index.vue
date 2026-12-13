@@ -16,6 +16,7 @@ definePageMeta({
 usePageSeo({
 	title: t("blog.seo.title"),
 	description: t("blog.seo.description"),
+	keywords: t("blog.seo.keywords"),
 })
 
 const { data: posts, error } = await useAsyncData(

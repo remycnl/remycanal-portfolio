@@ -91,7 +91,8 @@
 	"home": {
 		"seo": {
 			"title": "Développeur créatif et designer à Lyon",
-			"description": "Rémy Canal est développeur créatif et designer à Lyon. Il crée des sites web grâce à un UI/UX et un design d'interaction soignés."
+			"description": "Rémy Canal est développeur créatif et designer à Lyon. Il crée des sites web grâce à un UI/UX et un design d'interaction soignés.",
+			"keywords": "Rémy Canal, développeur créatif, designer, UI/UX, développement web, branding, motion design, Lyon, France"
 		},
 		"hero": {
 			"message": "Coucou, je cherche un stage ☺️",
@@ -187,7 +188,8 @@
 	"about": {
 		"seo": {
 			"title": "À propos | Développeur créatif et designer",
-			"description": "Découvrez Rémy Canal, développeur créatif et designer français basé à Lyon. Son approche du UI/UX, du développement web, du branding et du motion design."
+			"description": "Découvrez Rémy Canal, développeur créatif et designer français basé à Lyon. Son approche du UI/UX, du développement web, du branding et du motion design.",
+			"keywords": "Rémy Canal, développeur créatif, designer, UI/UX, développement web, branding, motion design, Lyon, France"
 		},
 		"hero": {
 			"greeting": "Bonjour\u00a0!",
@@ -255,7 +257,8 @@
 	"work": {
 		"seo": {
 			"title": "Projets | Design & développement web",
-			"description": "Sélection de projets de design et développement web par Rémy Canal : produits digitaux, e-commerce et sites distinctifs portés par leur marque."
+			"description": "Sélection de projets de design et développement web par Rémy Canal : produits digitaux, e-commerce et sites distinctifs portés par leur marque.",
+			"keywords": "Rémy Canal, design web, développement web, produits digitaux, e-commerce, sites portés par leur marque, UI/UX, développeur créatif, designer"
 		},
 		"intro": {
 			"title": "Voici à quoi ressemble le « dev » en pratique.",
@@ -270,7 +273,8 @@
 	"playground": {
 		"seo": {
 			"title": "Laboratoire | Expériences de design et creative coding",
-			"description": "Expériences visuelles, études de logos, affiches et projets perso de Rémy Canal autour de la direction artistique, du design et du creative coding."
+			"description": "Expériences visuelles, études de logos, affiches et projets perso de Rémy Canal autour de la direction artistique, du design et du creative coding.",
+			"keywords": "Rémy Canal, expériences de design, creative coding, expériences visuelles, études de logos, affiches, projets perso, direction artistique, design"
 		},
 		"header": {
 			"titleLine1": "Juste des choses",
@@ -288,7 +292,8 @@
 	"resume": {
 		"seo": {
 			"title": "Expérience & CV",
-			"description": "Découvrez l'expérience, la formation et les compétences de Rémy Canal, développeur créatif et designer basé à Lyon."
+			"description": "Découvrez l'expérience, la formation et les compétences de Rémy Canal, développeur créatif et designer basé à Lyon.",
+			"keywords": "Rémy Canal, expérience, CV, formation, compétences, développeur créatif, designer, Lyon, France"
 		},
 		"hero": {
 			"titleLine1": "Mon parcours",
@@ -330,7 +335,8 @@
 	"blog": {
 		"seo": {
 			"title": "Blog | Design, développement et produits digitaux",
-			"description": "Notes de Rémy Canal sur le design d'interface, le développement créatif et les idées qui façonnent les produits digitaux."
+			"description": "Notes de Rémy Canal sur le design d'interface, le développement créatif et les idées qui façonnent les produits digitaux.",
+			"keywords": "Rémy Canal, blog, design, développement, produits digitaux, design d'interface, développement créatif"
 		},
 		"header": {
 			"titleLine1": "Bienvenue sur mon blog.",
@@ -349,7 +355,8 @@
 	"contact": {
 		"seo": {
 			"title": "Contact",
-			"description": "Contactez Rémy Canal à Lyon ou en remote pour du développement web, du design, de l'UI/UX ou une collaboration."
+			"description": "Contactez Rémy Canal à Lyon ou en remote pour du développement web, du design, de l'UI/UX ou une collaboration.",
+			"keywords": "Rémy Canal, contact, développement web, design, UI/UX, collaboration, Lyon, France"
 		},
 		"titleLine1": "Chaque projet",
 		"titleLine2": "commence quelque part.",
@@ -446,7 +453,9 @@
 		},
 		"card": {
 			"noteFrom": "Mot de {name}",
-			"drawingFrom": "Dessin de {name}"
+			"drawingFrom": "Dessin de {name}",
+			"translate": "Translate",
+			"showOriginal": "Show original"
 		}
 	},
 	"note": {
@@ -508,7 +517,13 @@
 		"nothing": "Rien à relire.",
 		"empty": "Aucun témoignage ici.",
 		"confirm": "Le mot de {name} et sa photo seront définitivement supprimés.",
-		"source": "Langue d'origine",
+		"source": {
+			"label": "Langue d'origine",
+			"none": "Non définie",
+			"unset": "Langue non définie : pas de bouton de traduction",
+			"shown": "Bouton de traduction affiché sur le site {lang}",
+			"missing": "Pas de traduction {lang} : texte original seul"
+		},
 		"auto": "Détection automatique",
 		"original": "Original",
 		"translation": "Traduction",

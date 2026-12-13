@@ -183,6 +183,7 @@ definePageMeta({
 usePageSeo({
 	title: t("work.seo.title"),
 	description: t("work.seo.description"),
+	keywords: t("work.seo.keywords"),
 })
 
 const { data: projects } = await useAsyncData(

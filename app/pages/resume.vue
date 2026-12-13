@@ -13,6 +13,7 @@ definePageMeta({
 usePageSeo({
 	title: t("resume.seo.title"),
 	description: t("resume.seo.description"),
+	keywords: t("resume.seo.keywords"),
 })
 
 useLogoScenePreload(CHARACTER_MODEL_URL, { keepAlive: false })

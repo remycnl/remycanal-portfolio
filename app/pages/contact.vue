@@ -15,6 +15,7 @@ definePageMeta({
 usePageSeo({
 	title: t("contact.seo.title"),
 	description: t("contact.seo.description"),
+	keywords: t("contact.seo.keywords"),
 })
 
 const SOCIALS = [

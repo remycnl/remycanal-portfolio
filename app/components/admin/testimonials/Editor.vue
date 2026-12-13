@@ -162,7 +162,7 @@ const PANEL = "bg-black-light flex min-w-0 flex-col gap-4 rounded-2xl p-4 sm:p-5
 					</label>
 
 					<fieldset class="flex min-w-0 flex-col gap-2">
-						<legend :class="LABEL" class="mb-2">{{ t("admin.source") }}</legend>
+						<legend :class="LABEL" class="mb-2">{{ t("admin.source.label") }}</legend>
 						<div class="bg-black-light relative grid h-12 grid-cols-3 rounded-xl p-1">
 							<span
 								class="pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-lg bg-white/10 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"

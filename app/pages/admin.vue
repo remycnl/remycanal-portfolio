@@ -330,6 +330,26 @@ async function setApproved(item: Testimonial, approved: boolean) {
 	}
 }
 
+const savingSourceId = ref<string | null>(null)
+
+async function setSourceLocale(item: Testimonial, value: Testimonial["source_locale"]) {
+	const previous = item.source_locale
+	item.source_locale = value
+	savingSourceId.value = item.id
+	errorMessage.value = ""
+	try {
+		await requestAdmin(`/api/admin/testimonials/${item.id}`, {
+			method: "PATCH",
+			body: { source_locale: value },
+		})
+	} catch (error) {
+		item.source_locale = previous
+		await handleRequestError(error, "admin.errors.update")
+	} finally {
+		savingSourceId.value = null
+	}
+}
+
 function askToDelete(item: Testimonial) {
 	pendingDelete.value = item
 	nextTick(() => deleteDialog.value?.showModal())
@@ -613,6 +633,15 @@ function formatDate(value: string) {
 							/>
 						</div>
 					</TestimonialScroll>
+
+					<AdminTestimonialsLocale
+						v-if="item.message"
+						:model-value="item.source_locale"
+						:message="item.message"
+						:translations="item.translations"
+						:disabled="savingSourceId === item.id || !!actionId"
+						@update:model-value="setSourceLocale(item, $event)"
+					/>
 
 					<footer class="flex flex-wrap gap-2">
 						<button

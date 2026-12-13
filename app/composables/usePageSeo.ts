@@ -4,6 +4,7 @@ interface PageSeoOptions {
 	image?: string
 	imageWidth?: number
 	imageHeight?: number
+	keywords?: string
 	type?: "article" | "website"
 	robots?: string
 }
@@ -17,6 +18,7 @@ export function usePageSeo({
 	image,
 	imageWidth,
 	imageHeight,
+	keywords,
 	type = "website",
 	robots,
 }: PageSeoOptions) {
@@ -34,6 +36,7 @@ export function usePageSeo({
 		ogImage: imageUrl,
 		ogImageAlt: title,
 		...(width && height ? { ogImageWidth: width, ogImageHeight: height } : {}),
+		...(keywords ? { keywords } : {}),
 		twitterCard: "summary_large_image",
 		twitterImage: imageUrl,
 		twitterImageAlt: title,

@@ -11,7 +11,7 @@ const themes = [
 ]
 
 const {
-	data: entries,
+	data: testimonials,
 	error,
 	status,
 } = useFetch<Testimonial[]>("/api/testimonials", {
@@ -19,18 +19,20 @@ const {
 	default: () => [],
 })
 
-const testimonials = computed(() =>
-	entries.value.map((item) => {
-		const tr = item.translations?.[locale.value]
-		return { ...item, message: tr?.message || item.message, role: tr?.role || item.role }
-	})
-)
-
 const viewport = ref<HTMLElement | null>(null)
 const track = ref<HTMLElement | null>(null)
 
-const { dragging, canBack, canForward, ready, go, onPointerDown, onClickCapture } =
-	useStaggerCarousel(viewport, track, () => testimonials.value.length)
+const {
+	dragging,
+	canBack,
+	canForward,
+	ready,
+	go,
+	onPointerDown,
+	onClickCapture,
+	onViewportScroll,
+	onFocusIn,
+} = useStaggerCarousel(viewport, track, () => testimonials.value.length)
 
 const isDesktopPointer = useDesktopPointer()
 
@@ -39,6 +41,10 @@ const badgeLabels = {
 	idle: t("testimonials.badge.drag"),
 	press: t("testimonials.badge.drag"),
 	drag: t("testimonials.badge.dragging"),
+}
+
+function onPointerOver(e: PointerEvent) {
+	hovering.value = !(e.target as Element).closest("button")
 }
 
 const showArrows = computed(
@@ -116,9 +122,11 @@ const formOpen = ref(false)
 				tabindex="0"
 				data-lenis-prevent-touch
 				@pointerdown="onPointerDown"
-				@pointerenter="hovering = true"
+				@pointerover="onPointerOver"
 				@pointerleave="hovering = false"
 				@click.capture="onClickCapture"
+				@scroll="onViewportScroll"
+				@focusin="onFocusIn"
 				@keydown.left.prevent="go(-1)"
 				@keydown.right.prevent="go(1)"
 				@dragstart.prevent

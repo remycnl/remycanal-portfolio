@@ -612,6 +612,29 @@ export function useStaggerCarousel(
 		e.stopPropagation()
 	}
 
+	function onViewportScroll() {
+		const view = viewport.value
+		if (view?.scrollLeft) view.scrollLeft = 0
+	}
+
+	function onFocusIn(e: FocusEvent) {
+		const target = e.target as HTMLElement
+		if (!target.matches(":focus-visible")) return
+
+		ensureFresh()
+		const slides = Array.from(track.value?.children ?? [])
+		const i = slides.findIndex((li) => li.contains(target))
+		const left = lefts[i]
+		const half = halves[i]
+		const snap = snaps[i]
+		if (left === undefined || half === undefined || snap === undefined) return
+
+		if (intro !== "done") finishIntro()
+		const from = goal ?? scroll
+		if (left >= from && left + half * 2 <= from + width) return
+		glideTo(snap)
+	}
+
 	watch(
 		[viewport, count],
 		([view], _old, onCleanup) => {
@@ -682,5 +705,7 @@ export function useStaggerCarousel(
 		go,
 		onPointerDown,
 		onClickCapture,
+		onViewportScroll,
+		onFocusIn,
 	}
 }

@@ -22,7 +22,7 @@
 				<UiGridBeams theme="black" />
 
 				<div
-					class="absolute inset-x-4 inset-y-10 z-10 flex items-center justify-center @container-size"
+					class="@container-size absolute inset-x-4 inset-y-10 z-10 flex items-center justify-center"
 				>
 					<h2
 						v-text-reveal="{ singlePhrase: true }"

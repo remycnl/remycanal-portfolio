@@ -7,6 +7,8 @@ create table if not exists public.testimonials (
   message text check (char_length(message) <= 500),
   drawing jsonb,
   avatar_url text,
+  source_locale text constraint testimonials_source_locale_check check (source_locale in ('fr', 'en')),
+  translations jsonb not null default '{}'::jsonb,
   approved boolean not null default false,
   created_at timestamptz not null default now(),
   constraint testimonials_content_present
@@ -14,6 +16,8 @@ create table if not exists public.testimonials (
 );
 
 alter table public.testimonials add column if not exists role text;
+alter table public.testimonials add column if not exists source_locale text;
+alter table public.testimonials add column if not exists translations jsonb not null default '{}'::jsonb;
 
 do $$
 begin
@@ -26,6 +30,17 @@ begin
     alter table public.testimonials
       add constraint testimonials_role_length_check
       check (role is null or char_length(role) <= 80);
+  end if;
+
+  if not exists (
+    select 1
+    from pg_constraint
+    where conrelid = 'public.testimonials'::regclass
+      and conname = 'testimonials_source_locale_check'
+  ) then
+    alter table public.testimonials
+      add constraint testimonials_source_locale_check
+      check (source_locale in ('fr', 'en'));
   end if;
 end
 $$;
