@@ -1,5 +1,5 @@
 ---
-title: "Animaux d'à côté, the direct poster"
+title: "Animaux d'à côté, poster"
 date: 2026-08-31
 description: "A simple, catchy poster that gets straight to the point."
 tags: ["Poster", "Print", "Art Direction"]

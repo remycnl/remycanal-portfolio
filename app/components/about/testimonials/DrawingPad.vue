@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { Drawing, Point, Stroke } from "~/utils/drawing"
 
+const { t } = useI18n()
+
 const BOARD = 1000
 const MIN_DISTANCE = 4
 const MAX_UNDO_STEPS = 20
@@ -44,7 +46,10 @@ let frame = 0
 function toPoint(e: PointerEvent, rect: DOMRect): Point {
 	const scale = (value: number, size: number) =>
 		Math.round(Math.min(BOARD, Math.max(0, (value / (size || 1)) * BOARD)))
-	return [scale(e.clientX - rect.left, rect.width), scale(e.clientY - rect.top, rect.height)]
+	return [
+		scale(e.clientX - rect.left, rect.width),
+		scale(e.clientY - rect.top, rect.height),
+	]
 }
 
 function moveCursor(point: Point | null) {
@@ -184,7 +189,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 					class="[&_path]:stroke-lime pointer-events-none block size-full [&_path]:fill-none [&_path]:[stroke-linecap:round] [&_path]:[stroke-linejoin:round]"
 					viewBox="0 0 1000 1000"
 					role="img"
-					aria-label="Drawing area. Draw with your mouse or finger."
+					:aria-label="t('note.pad.area')"
 				>
 					<defs>
 						<pattern :id="patternId" width="50" height="50" patternUnits="userSpaceOnUse">
@@ -192,7 +197,12 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 						</pattern>
 					</defs>
 					<rect width="1000" height="1000" :fill="`url(#${patternId})`" />
-					<path v-for="(path, i) in paths" :key="i" :d="path.d" :stroke-width="path.width" />
+					<path
+						v-for="(path, i) in paths"
+						:key="i"
+						:d="path.d"
+						:stroke-width="path.width"
+					/>
 					<path ref="livePath" />
 					<circle
 						ref="cursor"
@@ -208,13 +218,13 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 					class="font-vg5000 pointer-events-none absolute inset-0 grid place-items-center text-sm text-white/60"
 					aria-hidden="true"
 				>
-					Draw something here
+					{{ t("note.pad.placeholder") }}
 				</p>
 				<span
 					v-if="full"
 					class="pointer-events-none absolute inset-x-0 bottom-2 text-center text-xs text-white/60"
 					role="status"
-					>Drawing is full</span
+					>{{ t("note.pad.full") }}</span
 				>
 			</div>
 
@@ -235,7 +245,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 						<path d="M9 14 4 9l5-5" />
 						<path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
 					</svg>
-					Undo
+					{{ t("note.pad.undo") }}
 				</button>
 
 				<button
@@ -258,14 +268,16 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 							d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"
 						/>
 					</svg>
-					Clear
+					{{ t("note.pad.clear") }}
 				</button>
 
 				<label
 					class="ml-auto flex items-center gap-3 lg:mt-auto lg:ml-0 lg:flex-col lg:items-stretch lg:gap-2"
 				>
 					<span class="flex items-center justify-between gap-3">
-						<span class="text-xs text-white/50 max-lg:sr-only">Thickness</span>
+						<span class="text-xs text-white/50 max-lg:sr-only">{{
+							t("note.pad.thickness")
+						}}</span>
 						<span class="grid size-6 place-items-center" aria-hidden="true">
 							<span
 								class="bg-lime rounded-full transition-[width,height] duration-150 motion-reduce:transition-none"

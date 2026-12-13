@@ -2,6 +2,8 @@
 import type { CreditItem } from "@/constants/credits"
 
 defineProps<{ items: CreditItem[] }>()
+
+const { t } = useI18n()
 </script>
 
 <template>
@@ -11,7 +13,9 @@ defineProps<{ items: CreditItem[] }>()
 				item.name
 			}}</a>
 			<template v-else>{{ item.name }}</template>
-			<template v-if="item.note"> – {{ item.note }}</template>
+			<template v-if="item.by">
+				– {{ t("legal.credits.by", { name: item.by }) }}</template
+			>
 		</li>
 	</ul>
 </template>

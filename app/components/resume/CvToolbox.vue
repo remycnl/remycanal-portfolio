@@ -7,6 +7,8 @@ const { featured, more } = defineProps<{
 	more: ResumeTool[]
 }>()
 
+const { t } = useI18n()
+
 const open = ref(false)
 const listId = useId()
 
@@ -135,7 +137,9 @@ function placeLabel(element: unknown) {
 				>
 			</span>
 
-			<span class="text-fit-x">{{ open ? "See less" : "See all my skills…" }}</span>
+			<span class="text-fit-x">{{
+				open ? t("resume.toolbox.seeLess") : t("resume.toolbox.seeAll")
+			}}</span>
 		</button>
 
 		<Teleport v-if="isDesktopPointer" to="body">

@@ -1,4 +1,3 @@
-// https://nuxt.com/docs/api/configuration/nuxt-config
 import tailwindcss from "@tailwindcss/vite"
 import { fileURLToPath } from "node:url"
 
@@ -15,10 +14,14 @@ export default defineNuxtConfig({
 		defaultLocale: "en",
 	},
 
-	sitemap: {},
+	ogImage: { enabled: false },
+
+	sitemap: {
+		xsl: true,
+	},
 
 	robots: {
-		sitemap: "/sitemap.xml",
+		sitemap: "/sitemap_index.xml",
 		robotsDisabledValue: "noindex, follow",
 		disallow: [
 			"/admin",
@@ -38,6 +41,22 @@ export default defineNuxtConfig({
 		"/legal-notice": { robots: false, sitemap: false },
 		"/privacy-policy": { robots: false, sitemap: false },
 		"/terms": { robots: false, sitemap: false },
+	},
+
+	i18n: {
+		baseUrl: "https://www.remycanal.me",
+		strategy: "prefix_except_default",
+		defaultLocale: "en",
+		locales: [
+			{ code: "en", language: "en-US", name: "English", file: "en.json" },
+			{ code: "fr", language: "fr-FR", name: "Français", file: "fr.json" },
+		],
+		detectBrowserLanguage: {
+			useCookie: true,
+			cookieKey: "i18n_redirected",
+			redirectOn: "root",
+			fallbackLocale: "en",
+		},
 	},
 
 	schemaOrg: {
@@ -89,6 +108,7 @@ export default defineNuxtConfig({
 		appSecret: process.env.NUXT_APP_SECRET,
 		supabaseSecretKey: process.env.NUXT_SUPABASE_SECRET_KEY,
 		adminEmail: process.env.NUXT_ADMIN_EMAIL,
+		deeplApiKey: "",
 		resendApiKey: process.env.NUXT_RESEND_API_KEY,
 		resendFrom: process.env.NUXT_RESEND_FROM,
 		contactTo: process.env.NUXT_CONTACT_TO,
@@ -101,6 +121,7 @@ export default defineNuxtConfig({
 	},
 
 	modules: [
+		"@nuxtjs/i18n",
 		"@nuxtjs/sitemap",
 		"@nuxt/content",
 		"@nuxtjs/seo",

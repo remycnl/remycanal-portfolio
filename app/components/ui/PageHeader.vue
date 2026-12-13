@@ -21,6 +21,8 @@ const {
 	shape = "triangles",
 } = defineProps<Props>()
 
+const { t } = useI18n()
+
 const tones: Record<
 	CardTint,
 	{
@@ -381,7 +383,7 @@ function scrollToContent() {
 
 		<button
 			type="button"
-			aria-label="Scroll to content"
+			:aria-label="t('ui.scrollToContent')"
 			:class="[
 				ui.arrow,
 				ui.arrowBg,

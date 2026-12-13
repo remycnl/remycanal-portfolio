@@ -1,5 +1,5 @@
 ---
-title: "Animaux d'à côté, the features poster"
+title: "Animaux d'à côté, poster"
 date: 2026-09-13
 description: "A poster that walks through each feature one by one, with a more original theme."
 tags: ["Poster", "Print", "Art Direction"]

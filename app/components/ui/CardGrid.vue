@@ -24,18 +24,20 @@ const {
 	items,
 	theme = "white",
 	tint = "lime",
-	label = "Open",
+	label,
 	pressLabel,
-	loadingLabel = "Opening...",
+	loadingLabel,
 	getRatio,
 	error = false,
-	errorTitle = "The content could not be loaded.",
-	emptyText = "Nothing published yet.",
+	errorTitle,
+	emptyText,
 } = defineProps<Props>()
 
 defineSlots<{
 	default(props: { item: T; cellClass: string }): unknown
 }>()
+
+const { t } = useI18n()
 
 const textTones: Record<CardTheme, string> = {
 	white: "text-black/60",
@@ -47,9 +49,9 @@ const cells = computed(() => buildCardCells(items, { getRatio }))
 const badge = provideCardGrid({
 	theme,
 	tint,
-	label,
+	label: label ?? t("ui.open"),
 	pressLabel,
-	loadingLabel,
+	loadingLabel: loadingLabel ?? t("featured.loading"),
 })
 </script>
 
@@ -58,8 +60,8 @@ const badge = provideCardGrid({
 		<UiBadgeCursor :badge="badge" />
 
 		<div v-if="error" :class="[textTones[theme], 'max-w-lg']">
-			<p class="font-lineal-medium text-xl">{{ errorTitle }}</p>
-			<p class="mt-3 text-sm">Please try again in a moment.</p>
+			<p class="font-lineal-medium text-xl">{{ errorTitle ?? t("ui.loadError") }}</p>
+			<p class="mt-3 text-sm">{{ t("ui.retry") }}</p>
 		</div>
 
 		<div
@@ -71,6 +73,6 @@ const badge = provideCardGrid({
 			</template>
 		</div>
 
-		<p v-else :class="textTones[theme]">{{ emptyText }}</p>
+		<p v-else :class="textTones[theme]">{{ emptyText ?? t("ui.empty") }}</p>
 	</div>
 </template>

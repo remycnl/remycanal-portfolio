@@ -1,8 +1,8 @@
-const COLLECTIONS = ["blog", "playground", "resume"] as const
+const BASES: ContentBase[] = ["blog", "playground", "resume"]
 
 export default defineNuxtPlugin((nuxtApp) => {
 	nuxtApp.hook("app:mounted", () => {
-		const lenis = useLenis()
+		const lenis = nuxtApp.$lenis
 
 		const schedule = (callback: () => void) => {
 			if (lenis?.isScrolling) {
@@ -26,11 +26,12 @@ export default defineNuxtPlugin((nuxtApp) => {
 		let index = 0
 
 		const warmNext = () => {
-			const name = COLLECTIONS[index++]
-			if (!name) return
+			const base = BASES[index++]
+			if (!base) return
 
-			queryCollection(name)
-				.first()
+			const name = collectionName(base, nuxtApp.$i18n.locale.value)
+
+			Promise.resolve(nuxtApp.runWithContext(() => queryCollection(name).first()))
 				.catch(() => undefined)
 				.finally(() => schedule(warmNext))
 		}

@@ -10,12 +10,12 @@
 			>
 				<span
 					v-for="line in lines"
-					:key="line.text"
+					:key="line.key"
 					class="who-line block w-fit whitespace-nowrap"
 					:class="line.muted ? 'text-gray-dark' : 'text-white'"
 					:style="{ '--indent': `${line.indent}vw`, '--shift': `${line.shift}vw` }"
 				>
-					{{ line.text }}{{ " " }}
+					{{ t(line.key) }}{{ " " }}
 				</span>
 			</h2>
 		</div>
@@ -25,7 +25,7 @@
 				<div class="who-photo group relative aspect-3/4 overflow-hidden">
 					<NuxtImg
 						src="/img/remy.jpeg"
-						alt="Portrait of Rémy Canal, creative developer and designer"
+						:alt="t('about.who.alt')"
 						width="1512"
 						height="2016"
 						sizes="75vw md:40vw"
@@ -40,7 +40,7 @@
 					class="text-gray-dark mt-3 flex justify-between text-xs tracking-widest uppercase"
 				>
 					<span v-text-reveal>// Rémy Canal</span>
-					<span v-text-reveal>// French</span>
+					<span v-text-reveal>{{ t("about.who.caption") }}</span>
 				</figcaption>
 			</figure>
 
@@ -51,28 +51,18 @@
 					class="font-vg5000 box-fit bg-black-light text-lime mb-6 inline-block w-fit rounded-sm text-xs [--fit-x:1em] [--fit-y:0.6em] sm:text-sm"
 					v-text-reveal="{ theme: 'white' }"
 				>
-					About me
+					{{ t("about.who.tag") }}
 				</span>
 				<div v-text-reveal>
-					<p>
-						I'm Rémy. I design the interface, write the code behind it, then fix whatever
-						the code did to my design.
-					</p>
-					<p class="mt-5">
-						Based in Lyon, on the Awwwards Young Jury, and always happy to meet people and
-						work on something cool.
-					</p>
-					<p class="mt-5">
-						I studied at Epitech and spent a year in Dublin, experiences that shaped the
-						way I design and build things today. I adapt to every project, and my priority
-						is always to create something you and your clients genuinely love.
-					</p>
-					<p class="mt-5">Oh, and I like to add a bit of craziness in it.</p>
+					<p>{{ t("about.who.p1") }}</p>
+					<p class="mt-5">{{ t("about.who.p2") }}</p>
+					<p class="mt-5">{{ t("about.who.p3") }}</p>
+					<p class="mt-5">{{ t("about.who.p4") }}</p>
 				</div>
 				<UiAnimatedButton
 					data-reveal-follow
-					to="/contact"
-					label="Contact me"
+					:to="localePath('/contact')"
+					:label="t('about.who.contact')"
 					size="medium"
 					pill="white"
 					text="black"
@@ -87,17 +77,21 @@
 
 <script lang="ts" setup>
 interface Line {
-	text: string
+	/** Clé i18n du texte de la ligne. */
+	key: string
 	indent: number
 	shift: number
 	muted: boolean
 }
 
+const { t } = useI18n()
+const localePath = useLocalePath()
+
 const lines: Line[] = [
-	{ text: "I make things", indent: 0, shift: -2, muted: false },
-	{ text: "look cool,", indent: 14, shift: 3, muted: false },
-	{ text: "then make", indent: 4, shift: -1.5, muted: true },
-	{ text: "them work.", indent: 22, shift: 2.5, muted: true },
+	{ key: "about.who.line1", indent: 0, shift: -2, muted: false },
+	{ key: "about.who.line2", indent: 14, shift: 3, muted: false },
+	{ key: "about.who.line3", indent: 4, shift: -1.5, muted: true },
+	{ key: "about.who.line4", indent: 22, shift: 2.5, muted: true },
 ]
 </script>
 

@@ -2,6 +2,8 @@
 import type { BadgeState } from "@/components/ui/Badge.vue"
 import { CONTACT_EMAIL } from "@/constants/contact"
 
+const { t } = useI18n()
+
 definePageMeta({
 	transitionBase: "var(--color-violet)",
 	transitionAccent: "var(--color-white)",
@@ -11,16 +13,8 @@ definePageMeta({
 })
 
 usePageSeo({
-	title: "Contact",
-	description:
-		"Contact Rémy Canal in Lyon, France, about web development, product design, UI/UX, creative development or a collaboration.",
-	keywords: [
-		"contact Rémy Canal",
-		"hire creative developer Lyon",
-		"freelance web developer",
-		"product design",
-		"UI/UX design",
-	],
+	title: t("contact.seo.title"),
+	description: t("contact.seo.description"),
 })
 
 const SOCIALS = [
@@ -41,10 +35,10 @@ const BUSINESS_CARD = {
 } as const
 
 const BADGE_LABELS = {
-	idle: "Copy email",
-	press: "Copy email",
-	drag: "Copy email",
-	view: "Say bonjour",
+	idle: t("contact.badge.copy"),
+	press: t("contact.badge.copy"),
+	drag: t("contact.badge.copy"),
+	view: t("contact.badge.copied"),
 }
 
 const BADGE_OFFSET = { x: 84, y: 64 }
@@ -56,7 +50,6 @@ const isHoveringEmail = shallowRef(false)
 const badgeState = computed<BadgeState | undefined>(() =>
 	copied.value ? "view" : undefined
 )
-const TAG_LABEL = "Email copied!"
 const badge = useBadgePresentation({
 	active: isHoveringEmail,
 	state: badgeState,
@@ -100,9 +93,11 @@ async function copyEmail() {
 					v-text-reveal="{ immediate: true, theme: 'black-light' }"
 					class="font-lineal-black text-(length:--title-size) leading-[0.95] tracking-[-0.03em] uppercase"
 				>
-					<span class="block">Every project</span>
+					<span class="block">{{ t("contact.titleLine1") }}</span>
 					{{ " " }}
-					<span class="block pl-[0.9em] lg:pl-(--indent)">starts somehow.</span>
+					<span class="block pl-[0.9em] lg:pl-(--indent)">{{
+						t("contact.titleLine2")
+					}}</span>
 				</h1>
 
 				<div
@@ -110,7 +105,7 @@ async function copyEmail() {
 				>
 					<div class="lg:hidden">
 						<UiAnimatedButton
-							label="Get my business card"
+							:label="t('contact.businessCard')"
 							size="small"
 							bubble="white"
 							pill="white"
@@ -124,7 +119,7 @@ async function copyEmail() {
 
 					<div class="hidden lg:block">
 						<UiAnimatedButton
-							label="Get my business card"
+							:label="t('contact.businessCard')"
 							bubble="white"
 							pill="white"
 							text="violet"
@@ -140,7 +135,7 @@ async function copyEmail() {
 					v-text-reveal="{ immediate: true, theme: 'black-light' }"
 					class="font-lineal mt-8 max-w-[26ch] text-lg leading-snug text-white/70 lg:absolute lg:top-[calc(var(--title-size)*1.08)] lg:left-0 lg:mt-0 lg:w-[calc(var(--indent)-2rem)]"
 				>
-					Got something in mind? Let's see where it goes.
+					{{ t("contact.intro") }}
 				</p>
 			</header>
 
@@ -155,7 +150,7 @@ async function copyEmail() {
 					class="font-vg5000 flex flex-wrap items-baseline gap-x-2 text-sm text-white/70"
 				>
 					<span v-text-reveal="{ immediate: true, theme: 'black-light' }">
-						Or just email me at
+						{{ t("contact.emailLead") }}
 					</span>
 
 					<span
@@ -164,7 +159,7 @@ async function copyEmail() {
 						<button
 							type="button"
 							v-roll-hover
-							:aria-label="`Copy ${CONTACT_EMAIL} to clipboard`"
+							:aria-label="t('contact.copyAria', { email: CONTACT_EMAIL })"
 							class="text-fit-x pointer-events-auto cursor-pointer touch-manipulation tracking-tight whitespace-nowrap text-white transition-[color,translate] duration-500 ease-[cubic-bezier(.34,1.3,.64,1)] select-none [-webkit-tap-highlight-color:transparent] hover:text-white/70 motion-reduce:transition-none"
 							:class="copied ? '-translate-y-[calc(100%+1.5em)]' : 'translate-y-0'"
 							@mouseenter="isHoveringEmail = true"
@@ -175,7 +170,7 @@ async function copyEmail() {
 						</button>
 
 						<span class="sr-only" role="status" aria-live="polite">
-							{{ copied ? "Email copied to clipboard" : "" }}
+							{{ copied ? t("contact.copiedStatus") : "" }}
 						</span>
 
 						<span
@@ -186,13 +181,13 @@ async function copyEmail() {
 							<span
 								class="text-fit text-[0.65rem] tracking-[0.16em] whitespace-nowrap uppercase lg:text-[0.7rem]"
 							>
-								{{ TAG_LABEL }}
+								{{ t("contact.copiedTag") }}
 							</span>
 						</span>
 					</span>
 				</p>
 
-				<nav aria-label="Social links">
+				<nav :aria-label="t('contact.socials')">
 					<ul
 						class="font-vg5000 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-sm lg:justify-end"
 					>

@@ -2,8 +2,25 @@ import { loadRouteLocation } from "vue-router"
 import type { RouteLocationNormalized, RouteLocationResolved } from "vue-router"
 import type { OverlayState } from "@/types/overlay"
 
+const PREFIXED_LOCALES = ["fr"]
+
 function normalize(route: RouteLocationResolved): RouteLocationNormalized {
 	return { ...route, name: route.name ?? undefined }
+}
+
+function localeOf(path: string) {
+	return (
+		PREFIXED_LOCALES.find(
+			(code) => path === `/${code}` || path.startsWith(`/${code}/`)
+		) ?? "default"
+	)
+}
+
+function withLocale(path: string, locale: string) {
+	const current = localeOf(path)
+	const bare = current === "default" ? path : path.slice(current.length + 1) || "/"
+	if (locale === "default") return bare
+	return bare === "/" ? `/${locale}` : `/${locale}${bare}`
 }
 
 export default defineNuxtPlugin(async () => {
@@ -23,12 +40,31 @@ export default defineNuxtPlugin(async () => {
 	const parent = entry.meta.overlay?.parent
 	if (parent) {
 		try {
-			overlay.background = await loadRouteLocation(normalize(router.resolve(parent)))
+			overlay.background = await loadRouteLocation(
+				normalize(router.resolve(withLocale(parent, localeOf(entry.path))))
+			)
 			overlay.sheet = normalize(entry)
 			overlay.locked = true
 		} catch {
 			overlay.background = null
 		}
+	}
+
+	async function syncBackgroundLocale(to: RouteLocationNormalized) {
+		const background = overlay.background
+		if (!background) return
+
+		const locale = localeOf(to.path)
+		if (localeOf(background.path) === locale) return
+
+		const target = router.resolve({
+			path: withLocale(background.path, locale),
+			query: background.query,
+			hash: background.hash,
+		})
+		const next = await loadRouteLocation(normalize(target)).catch(() => null)
+
+		if (next && overlay.sheet?.fullPath === to.fullPath) overlay.background = next
 	}
 
 	router.beforeEach((to, from) => {
@@ -69,6 +105,7 @@ export default defineNuxtPlugin(async () => {
 				overlay.sheet = to
 				overlay.slides = true
 				overlay.locked = true
+				void syncBackgroundLocale(to)
 			}
 			return
 		}
@@ -87,10 +124,7 @@ export default defineNuxtPlugin(async () => {
 			overlay.slides = true
 			overlay.sheet = null
 			overlay.navigation = null
-
-			if (Math.abs(window.scrollY - overlay.scrollY) > 1) {
-				window.scrollTo({ top: overlay.scrollY, left: 0, behavior: "instant" })
-			}
+			scrollPageTo(overlay.scrollY)
 			return
 		}
 

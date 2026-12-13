@@ -1,71 +1,61 @@
-interface EntrySeo {
+/** Forme minimale commune aux entrées blog, playground et work. */
+interface SeoEntry {
 	title: string
 	description?: string
+	/** Chemin de l'image dans le frontmatter du .md. */
 	image?: string
 	width?: number
 	height?: number
+	/** Présent uniquement sur le blog. */
 	author?: string
-	date?: Date | string
-	tags?: string[]
+	date?: string | Date
+	tags?: readonly string[]
 }
 
-export function useEntrySeo({
-	title,
-	description,
-	image,
-	width,
-	height,
-	author,
-	date,
-	tags = [],
-}: EntrySeo) {
-	const pageDescription =
-		description ?? `${title} — a project by Rémy Canal, creative developer and designer.`
+export function useEntrySeo(entry: SeoEntry) {
+	const { t, locale } = useI18n()
+	const site = useSiteConfig()
+
+	const description = entry.description ?? t("seo.entryFallback", { title: entry.title })
 
 	usePageSeo({
-		title,
-		description: pageDescription,
-		image,
-		imageWidth: width,
-		imageHeight: height,
+		title: entry.title,
+		description,
+		image: entry.image,
+		imageWidth: entry.width,
+		imageHeight: entry.height,
 		type: "article",
-		keywords: [title, ...tags],
 	})
 
-	const site = useSiteConfig()
-	const route = useRoute()
-	const canonicalUrl = computed(() => new URL(route.path, `${site.url}/`).href)
-	const imageUrl = computed(() =>
-		image ? new URL(image, `${site.url}/`).href : undefined
-	)
-	const sharedFields = {
-		"@id": computed(() => `${canonicalUrl.value}#content`),
-		name: title,
-		description: pageDescription,
-		...(imageUrl.value ? { image: imageUrl } : {}),
-		...(tags.length ? { keywords: tags } : {}),
-		inLanguage: "en",
+	const shared = {
+		name: entry.title,
+		description,
+		inLanguage: locale.value,
+		...(entry.image ? { image: new URL(entry.image, `${site.url}/`).href } : {}),
+		...(entry.tags?.length ? { keywords: [...entry.tags] } : {}),
 		creator: { "@id": `${site.url}/#identity` },
-		mainEntityOfPage: { "@id": computed(() => `${canonicalUrl.value}#webpage`) },
+		mainEntityOfPage: { "@id": "#webpage" },
 	}
 
-	if (author && date) {
+	const date = entry.date ? new Date(entry.date) : undefined
+	const isoDate = date && !Number.isNaN(date.getTime()) ? date.toISOString() : undefined
+
+	if (entry.author) {
 		useSchemaOrg([
-			{
+			defineArticle({
 				"@type": "BlogPosting",
-				...sharedFields,
-				headline: title,
-				author: { "@id": `${site.url}/#identity`, name: author },
-				datePublished:
-					date instanceof Date ? date.toISOString() : new Date(date).toISOString(),
-			},
+				...shared,
+				headline: entry.title,
+				author: { "@id": `${site.url}/#identity`, name: entry.author },
+				...(isoDate ? { datePublished: isoDate } : {}),
+			}),
 		])
 	} else {
 		useSchemaOrg([
 			{
 				"@type": "CreativeWork",
-				...sharedFields,
-				...(date ? { dateCreated: date } : {}),
+				...shared,
+				...(isoDate ? { dateCreated: isoDate } : {}),
 			},
 		])
 	}

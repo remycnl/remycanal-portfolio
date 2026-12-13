@@ -1,4 +1,4 @@
-import type { InjectionKey } from "vue"
+import type { InjectionKey, MaybeRefOrGetter } from "vue"
 import type { RevealSlot } from "@/composables/useRowReveal"
 
 export type CardTint = "lime" | "violet"
@@ -9,12 +9,12 @@ interface CardGridOptions {
 	theme?: CardTheme
 	/** Accent color of the cursor badge and of the teaser overlay of its cards. */
 	tint?: CardTint
-	/** Cursor badge label while a card is hovered. */
-	label?: string
+	/** Cursor badge label while a card is hovered. Defaults to `ui.open`. */
+	label?: MaybeRefOrGetter<string | undefined>
 	/** Cursor badge label while a card is pressed. Defaults to `label`, so only the pill scale animates. */
-	pressLabel?: string
-	/** Cursor badge label once a card has been clicked and navigation is pending. */
-	loadingLabel?: string
+	pressLabel?: MaybeRefOrGetter<string | undefined>
+	/** Cursor badge label once a card has been clicked and navigation is pending. Defaults to `featured.loading`. */
+	loadingLabel?: MaybeRefOrGetter<string | undefined>
 }
 
 interface CardGridContext {
@@ -38,17 +38,27 @@ const TINT_COLORS: Record<CardTint, { bgColor: string; textColor: string }> = {
 export function provideCardGrid({
 	theme = "white",
 	tint = "lime",
-	label = "Open",
+	label,
 	pressLabel,
-	loadingLabel = "Opening...",
+	loadingLabel,
 }: CardGridOptions = {}) {
+	const { t } = useI18n()
 	const interaction = useBadgeInteraction({ label, pressLabel, loadingLabel })
 	const { slotFor } = useRowReveal()
+
+	const labels = computed(() => {
+		const view = toValue(label) ?? t("ui.open")
+		return {
+			view,
+			press: toValue(pressLabel) ?? view,
+			loading: toValue(loadingLabel) ?? t("featured.loading"),
+		}
+	})
 
 	const badge = useBadgePresentation({
 		active: interaction.active,
 		state: interaction.state,
-		labels: { view: label, press: pressLabel ?? label, loading: loadingLabel },
+		labels,
 		bgColor: TINT_COLORS[tint].bgColor,
 		textColor: TINT_COLORS[tint].textColor,
 	})

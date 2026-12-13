@@ -1,4 +1,7 @@
 <script setup lang="ts">
+const { t } = useI18n()
+const localePath = useLocalePath()
+
 const heroRef = useTemplateRef<HTMLElement>("heroRef")
 
 useStackSection(heroRef, {
@@ -14,9 +17,9 @@ useStackSection(heroRef, {
 		class="section-p-x pb-section bg-grid-white relative flex h-svh w-full flex-col items-center justify-center overflow-hidden bg-white text-black shadow-xl"
 	>
 		<HomeHeroMessage
-			message="Hey, I'm looking for an internship ☺️"
-			hover-message="Let's make something happen!"
-			to="/contact"
+			:message="t('home.hero.message')"
+			:hover-message="t('home.hero.hoverMessage')"
+			:to="localePath('/contact')"
 			icon="/icons/notification.svg"
 		/>
 		<UiGridBeams theme="white" />
@@ -25,16 +28,13 @@ useStackSection(heroRef, {
 			aria-hidden="true"
 		>
 			<UiInfiniteHorizontalLoop
-				text="Looks Cool. Feels Good."
+				:text="t('home.hero.marquee')"
 				item-class="uppercase font-lineal-heavy text-[20vw] leading-none text-lime pr-[10vw] [word-spacing:0.15em]"
 				:base-speed="1"
 			/>
 		</div>
 
-		<h1 class="sr-only">
-			Creative Developer &amp; UI/UX Designer — Crafting cool websites. (Awwwards Young
-			Jury)
-		</h1>
+		<h1 class="sr-only">{{ t("home.hero.srTitle") }}</h1>
 
 		<div
 			aria-hidden="true"
@@ -45,8 +45,8 @@ useStackSection(heroRef, {
 					v-text-reveal="{ singlePhrase: true, immediate: true }"
 					class="flex flex-col"
 				>
-					<span>Crafting cool websites. </span>
-					<span>Creative Developer & Designer</span>
+					<span>{{ t("home.hero.line1") }} </span>
+					<span>{{ t("home.hero.line2") }}</span>
 				</div>
 				<UiShapeStripes data-reveal-follow class="text-lime h-4 w-4 md:h-6 md:w-6" />
 			</div>
@@ -56,8 +56,8 @@ useStackSection(heroRef, {
 					v-text-reveal="{ singlePhrase: true, immediate: true }"
 					class="flex flex-col items-end"
 				>
-					<span>Rémy Canal </span>
-					<span>@Awwwards Young Jury </span>
+					<span>{{ t("home.hero.line3") }}</span>
+					<span>{{ t("home.hero.line4") }}</span>
 				</div>
 			</div>
 		</div>

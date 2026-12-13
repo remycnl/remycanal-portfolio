@@ -351,8 +351,7 @@ export type CatPhrases = Record<PhraseKind, readonly string[]>
  * Répliques par situation. ASCII uniquement : la police des bulles est une police pixel qui n'a pas
  * forcément les accents, les flèches ni les points de suspension typographiques.
  */
-const DEFAULT_PHRASES: CatPhrases = {
-	// Le curseur arrive sur le chat.
+const PHRASES_EN: CatPhrases = {
 	hover: [
 		"Meow!",
 		"Mrrp?",
@@ -367,7 +366,6 @@ const DEFAULT_PHRASES: CatPhrases = {
 		"Nice cursor.",
 		"Yes? Can I help you?",
 	],
-	// Le curseur revient peu de temps après.
 	hoverAgain: [
 		"Back again?",
 		"Missed me?",
@@ -378,7 +376,6 @@ const DEFAULT_PHRASES: CatPhrases = {
 		"Fan club member?",
 		"Told you I'd stay.",
 	],
-	// Le curseur arrive pendant que le chat court ou saute.
 	chase: [
 		"Catch me!",
 		"Too slow!",
@@ -390,7 +387,6 @@ const DEFAULT_PHRASES: CatPhrases = {
 		"Wheee!",
 		"Nope, busy!",
 	],
-	// Le curseur reste posé sur le chat : caresse.
 	purr: [
 		"Purrrr...",
 		"Mmm, right there.",
@@ -402,7 +398,6 @@ const DEFAULT_PHRASES: CatPhrases = {
 		"You may continue.",
 		"Ok, you're allowed.",
 	],
-	// Clic.
 	poke: [
 		"Grrr!",
 		"Hey!",
@@ -417,7 +412,6 @@ const DEFAULT_PHRASES: CatPhrases = {
 		"Meow!",
 		"Personal space!",
 	],
-	// Plusieurs clics d'affilée.
 	annoyed: [
 		"Okay, stop!",
 		"Enough!",
@@ -430,7 +424,6 @@ const DEFAULT_PHRASES: CatPhrases = {
 		"Last warning.",
 		"What did I do?",
 	],
-	// Trop de clics : il s'enfuit.
 	furious: [
 		"That's it. I'm out!",
 		"Mercy!",
@@ -441,7 +434,6 @@ const DEFAULT_PHRASES: CatPhrases = {
 		"Done. Leaving.",
 		"I'm telling the dog!",
 	],
-	// Après un saut.
 	landing: [
 		"Nailed it!",
 		"Ta-da!",
@@ -454,7 +446,6 @@ const DEFAULT_PHRASES: CatPhrases = {
 		"Cat-like reflexes.",
 		"Did you see that?",
 	],
-	// Départ en course.
 	run: [
 		"Zoom!",
 		"Vroom!",
@@ -466,7 +457,6 @@ const DEFAULT_PHRASES: CatPhrases = {
 		"Cardio day.",
 		"3 AM energy!",
 	],
-	// Moment calme.
 	idle: [
 		"zzz...",
 		"*yawn*",
@@ -483,7 +473,6 @@ const DEFAULT_PHRASES: CatPhrases = {
 		"Is that a bird?",
 		"Staring at nothing.",
 	],
-	// Scroll rapide : le chat doit suivre.
 	scroll: [
 		"Whoa, slow down!",
 		"Hold on tight!",
@@ -493,7 +482,6 @@ const DEFAULT_PHRASES: CatPhrases = {
 		"Hey, wait for me!",
 		"Where are we going?",
 	],
-	// L'onglet redevient actif.
 	back: [
 		"You're back!",
 		"Missed you!",
@@ -505,6 +493,151 @@ const DEFAULT_PHRASES: CatPhrases = {
 	],
 }
 
+/** ASCII uniquement, comme la version anglaise : la police pixel des bulles n'a pas forcément les accents. */
+const PHRASES_FR: CatPhrases = {
+	hover: [
+		"Miaou!",
+		"Mrrp?",
+		"Coucou!",
+		"Oh, bonjour!",
+		"Psst... salut!",
+		"Tu m'as trouve!",
+		"Mew?",
+		"Tu me cherchais?",
+		"Hey, humain!",
+		"Miaaaou.",
+		"Joli curseur.",
+		"Oui? Je peux t'aider?",
+	],
+	hoverAgain: [
+		"Encore toi?",
+		"Je t'ai manque?",
+		"Toujours la!",
+		"Toi, encore!",
+		"Encore? Bon, d'accord.",
+		"Tu m'aimes bien, hein?",
+		"Membre du fan club?",
+		"Je t'avais dit que je restais.",
+	],
+	chase: [
+		"Attrape-moi!",
+		"Trop lent!",
+		"Zoum zoum!",
+		"Je ne peux pas m'arreter!",
+		"Pas maintenant, je cours!",
+		"Faut aller vite!",
+		"Essaie de m'attraper!",
+		"Wouhou!",
+		"Non, occupe!",
+	],
+	purr: [
+		"Prrrrr...",
+		"Mmm, juste la.",
+		"Encore, s'il te plait.",
+		"Ne t'arrete pas...",
+		"Mode ronron: active.",
+		"Meilleur jour de ma vie.",
+		"Prrrrrr.",
+		"Tu peux continuer.",
+		"Ok, tu as le droit.",
+	],
+	poke: [
+		"Grrr!",
+		"Hey!",
+		"Hsss!",
+		"Malpoli!",
+		"Pas touche!",
+		"Mrow!",
+		"Boop!",
+		"Ca chatouille!",
+		"Aie!",
+		"Pardon?",
+		"Miaou!",
+		"Mon espace perso!",
+	],
+	annoyed: [
+		"Bon, ca suffit!",
+		"Assez!",
+		"Je te previens...",
+		"Hsssss!",
+		"Serieusement?",
+		"Arrete de me titiller!",
+		"Pas les oreilles!",
+		"J'ai des griffes, tu sais.",
+		"Dernier avertissement.",
+		"Qu'est-ce que j'ai fait?",
+	],
+	furious: [
+		"Ca y est. Je pars!",
+		"Pitie!",
+		"J'abandonne!",
+		"Hsssss! Salut!",
+		"J'appelle mon avocat!",
+		"*soupir theatral*",
+		"Fini. Je m'en vais.",
+		"Je le dis au chien!",
+	],
+	landing: [
+		"Reussi!",
+		"Ta-da!",
+		"Neuf vies, ma poule.",
+		"Atterrissage parfait!",
+		"Wouhou!",
+		"Tout en douceur.",
+		"Un dix sur dix.",
+		"Facile.",
+		"Reflexes de chat.",
+		"Tu as vu ca?",
+	],
+	run: [
+		"Zoum!",
+		"Vroum!",
+		"Brrrm!",
+		"Je cours apres rien.",
+		"Faut aller vite!",
+		"Zoomies!",
+		"Je suis en retard!",
+		"Jour de cardio.",
+		"Energie de 3h du mat!",
+	],
+	idle: [
+		"zzz...",
+		"*baille*",
+		"C'est l'heure de la sieste?",
+		"On mange bientot?",
+		"Je regarde les pixels.",
+		"*s'etire*",
+		"Tant de blocs...",
+		"Des croquettes?",
+		"Miaou?",
+		"Je ne suis pas perdu. C'est toi.",
+		"La vie de pixel, c'est bien.",
+		"*se lave la patte*",
+		"C'est un oiseau?",
+		"Je fixe le vide.",
+	],
+	scroll: [
+		"Doucement!",
+		"Accroche-toi!",
+		"Vas-y mollo sur le scroll!",
+		"Wouhou!",
+		"Suis-moi!",
+		"Hey, attends-moi!",
+		"On va ou?",
+	],
+	back: [
+		"Te revoila!",
+		"Tu m'as manque!",
+		"Tu etais ou?",
+		"Oh, rebonjour!",
+		"Bon retour!",
+		"Je suis reste la.",
+		"Tu en as mis du temps.",
+	],
+}
+
+const PHRASES_BY_LOCALE: Record<string, CatPhrases> = { en: PHRASES_EN, fr: PHRASES_FR }
+
 /** Situations où une réplique propre à la zone peut remplacer une réplique générique. */
 const ZONE_PHRASE_KINDS: ReadonlySet<PhraseKind> = new Set<PhraseKind>([
 	"hover",
@@ -513,12 +646,13 @@ const ZONE_PHRASE_KINDS: ReadonlySet<PhraseKind> = new Set<PhraseKind>([
 	"idle",
 ])
 
-function timeOfDayLine() {
+function timeOfDayLine(locale: string) {
 	const hour = new Date().getHours()
-	if (hour >= 5 && hour < 12) return "Good morning!"
-	if (hour >= 12 && hour < 18) return "Good afternoon!"
-	if (hour >= 18 && hour < 23) return "Good evening!"
-	return "Still awake? Same."
+	const fr = locale === "fr"
+	if (hour >= 5 && hour < 12) return fr ? "Bonjour!" : "Good morning!"
+	if (hour >= 12 && hour < 18) return fr ? "Bon apres-midi!" : "Good afternoon!"
+	if (hour >= 18 && hour < 23) return fr ? "Bonsoir!" : "Good evening!"
+	return fr ? "Encore debout? Moi aussi." : "Still awake? Same."
 }
 
 interface Box {
@@ -678,7 +812,14 @@ function createSprite(options: UseSpriteOptions): CatSprite {
 		dismissing: boolean
 	}
 
-	const phrases: CatPhrases = { ...DEFAULT_PHRASES, ...options.phrases }
+	const nuxtApp = useNuxtApp()
+	const currentLocale = () => nuxtApp.$i18n.locale.value
+
+	/** Répliques de la langue courante, relues à chaque réplique (le chat survit au changement de langue). */
+	const phrasesFor = (): CatPhrases => ({
+		...(PHRASES_BY_LOCALE[currentLocale()] ?? PHRASES_EN),
+		...options.phrases,
+	})
 
 	const {
 		spriteSrc = DEFAULT_SPRITE_SRC,
@@ -2189,8 +2330,8 @@ function createSprite(options: UseSpriteOptions): CatSprite {
 	}
 
 	function pickPhrase(kind: PhraseKind): string | null {
-		let pool: readonly string[] = phrases[kind]
-		if (kind === "hover") pool = [...pool, timeOfDayLine()]
+		let pool: readonly string[] = phrasesFor()[kind]
+		if (kind === "hover") pool = [...pool, timeOfDayLine(currentLocale())]
 
 		const zoneLines = currentZone ? activeProfile(currentZone)?.phrases : undefined
 		if (

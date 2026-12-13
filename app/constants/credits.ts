@@ -1,4 +1,4 @@
-export type CreditItem = { name: string; url?: string; note?: string }
+export type CreditItem = { name: string; url?: string; by?: string }
 
 export const CREDITS = {
 	year: `2024-${new Date().getFullYear()}`,
@@ -7,12 +7,12 @@ export const CREDITS = {
 		{
 			name: "Lineal",
 			url: "https://velvetyne.fr/fonts/lineal/",
-			note: "by Velvetyne Type Foundry",
+			by: "Velvetyne Type Foundry",
 		},
 		{
 			name: "VG5000",
 			url: "https://velvetyne.fr/fonts/vg5000/",
-			note: "by Velvetyne Type Foundry",
+			by: "Velvetyne Type Foundry",
 		},
 	] as CreditItem[],
 

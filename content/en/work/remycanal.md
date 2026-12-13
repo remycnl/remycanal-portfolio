@@ -1,6 +1,6 @@
 ---
 title: My Portfolio
-description: My personal portfolio, designed and built with Nuxt and Nuxt Content.
+description: My personal portfolio, designed and built with Nuxt.
 date: "2026-12"
 tone: "#C6FF33"
 featured: true

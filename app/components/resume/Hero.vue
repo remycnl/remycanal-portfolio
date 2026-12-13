@@ -6,6 +6,8 @@ interface PatternHandle {
 	depop: () => Promise<void>
 }
 
+const { t, locale } = useI18n()
+
 const PATTERN_STICKERS = [
 	"/stickers/character_lime.svg",
 	"/stickers/flower_lime.svg",
@@ -21,20 +23,22 @@ const PATTERN_SCALES = [
 ] as const
 
 const MASCOT = "/stickers/characterFull_lime.svg"
-const CV_URL = "/cv.pdf"
-const STATUS = "Currently seeking a final-year internship."
-const SUBTITLE =
-	"A look back at the experiences that shaped me and the path I'm building."
+const CV_URL = `/cv-${locale.value}.pdf`
 
 const CAT_Z_INDEX = 5
 const LG_BREAKPOINT = 1024
 const LIME_CELL = { textColorClass: "text-black" }
 const BLACK_CELL = { textColorClass: "text-white" }
 
-const PATTERN_LINES = ["So many stickers!", "I'm basically a sticker too."]
-const COPY_LINES = ["The journey so far...", "Psst. The CV button is right here."]
-const PANEL_LINES = ["He is looking for an internship.", "Hire him. I vouch for him."]
-const STRIP_LINES = ["Nothing to see here.", "Perfect nap spot."]
+const catLines = (id: string) => [
+	t(`resume.hero.cat.${id}1`),
+	t(`resume.hero.cat.${id}2`),
+]
+
+const PATTERN_LINES = catLines("pattern")
+const COPY_LINES = catLines("copy")
+const PANEL_LINES = catLines("panel")
+const STRIP_LINES = catLines("strip")
 
 const titleId = useId()
 const heroRef = useTemplateRef<HTMLElement>("hero")
@@ -142,15 +146,15 @@ onBeforeUnmount(() => {
 					:id="titleId"
 					class="font-lineal-black relative z-10 mt-[-0.85em] ml-[-0.04em] w-fit text-[clamp(2.5rem,11.5vw,6.5rem)] leading-none tracking-[-0.01em] uppercase lg:text-[clamp(3.5rem,7.4vw,9rem)]"
 				>
-					<span class="block">The journey</span>
-					<span class="block">so far.</span>
+					<span class="block">{{ t("resume.hero.titleLine1") }}</span>
+					<span class="block">{{ t("resume.hero.titleLine2") }}</span>
 				</h1>
 
 				<p
 					v-text-reveal="{ immediate: true }"
 					class="font-lineal-regular leading-fit relative z-10 mt-5 w-fit max-w-[36ch] text-[clamp(1rem,2.2vw,1.375rem)] text-balance lg:mt-[1.8vw] lg:text-[clamp(1rem,1.55vw,1.75rem)]"
 				>
-					{{ SUBTITLE }}
+					{{ t("resume.hero.subtitle") }}
 				</p>
 
 				<div
@@ -159,7 +163,7 @@ onBeforeUnmount(() => {
 					<div class="lg:hidden">
 						<UiAnimatedButton
 							:to="CV_URL"
-							label="Download CV"
+							:label="t('resume.hero.download')"
 							size="small"
 							pill="white"
 							bubble="lime"
@@ -173,7 +177,7 @@ onBeforeUnmount(() => {
 					<div class="hidden lg:block">
 						<UiAnimatedButton
 							:to="CV_URL"
-							label="Download CV"
+							:label="t('resume.hero.download')"
 							size="large"
 							pill="white"
 							bubble="lime"
@@ -212,7 +216,9 @@ onBeforeUnmount(() => {
 							<span class="bg-lime relative size-full rounded-full" />
 						</span>
 
-						<p v-text-reveal="{ immediate: true }" class="text-fit">{{ STATUS }}</p>
+						<p v-text-reveal="{ immediate: true }" class="text-fit">
+							{{ t("resume.hero.status") }}
+						</p>
 					</div>
 
 					<div

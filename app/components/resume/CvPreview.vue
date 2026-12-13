@@ -9,6 +9,8 @@ const { src, label, active } = defineProps<{
 	active: boolean
 }>()
 
+const { t } = useI18n()
+
 const IMAGE_EXTENSIONS = new Set(["AVIF", "GIF", "JPEG", "JPG", "PNG", "SVG", "WEBP"])
 
 const PREVIEW_HEIGHT = 160
@@ -379,7 +381,7 @@ onBeforeUnmount(() => {
 		:href="src"
 		target="_blank"
 		rel="noopener"
-		:aria-label="zoomable ? `Enlarge ${label}` : label"
+		:aria-label="zoomable ? t('resume.preview.enlarge', { label }) : label"
 		class="flex flex-col items-start gap-1.5 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4"
 		:class="zoomable && 'cursor-zoom-in'"
 		@click="activate"
@@ -458,7 +460,7 @@ onBeforeUnmount(() => {
 		<button
 			type="button"
 			autofocus
-			aria-label="Close preview"
+			:aria-label="t('resume.preview.close')"
 			class="font-vg5000 absolute top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] grid size-11 cursor-pointer place-items-center rounded-full bg-white/10 text-2xl text-white transition duration-300 ease-out hover:bg-white/20 motion-reduce:transition-none starting:opacity-0"
 			:class="shown ? 'opacity-100 delay-200' : 'opacity-0'"
 			@click="collapse"
@@ -478,7 +480,7 @@ onBeforeUnmount(() => {
 				class="shrink-0 underline underline-offset-4 hover:text-white"
 				@click.stop
 			>
-				Open file
+				{{ t("resume.preview.open") }}
 			</a>
 		</p>
 	</dialog>

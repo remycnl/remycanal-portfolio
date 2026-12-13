@@ -33,18 +33,11 @@
 <script lang="ts" setup>
 import TestimonialsSection from "~/components/about/testimonials/Section.vue"
 
+const { t } = useI18n()
+
 usePageSeo({
-	title: "About | Creative Developer & Designer",
-	description:
-		"Meet Rémy Canal, a French creative developer and designer in Lyon. Explore his approach to UI/UX, web development, branding and motion design.",
-	keywords: [
-		"Rémy Canal",
-		"creative developer Lyon",
-		"web designer",
-		"UI/UX design",
-		"web development",
-		"motion design",
-	],
+	title: t("about.seo.title"),
+	description: t("about.seo.description"),
 })
 
 const clients = [

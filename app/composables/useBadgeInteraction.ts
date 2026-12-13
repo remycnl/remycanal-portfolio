@@ -1,9 +1,12 @@
 import type { BadgeProps, BadgeState } from "@/components/ui/Badge.vue"
 
 interface BadgeInteractionOptions {
-	label?: string
-	pressLabel?: string
-	loadingLabel?: string
+	/** Libellé au survol. Absent : `ui.open`. */
+	label?: MaybeRefOrGetter<string | undefined>
+	/** Libellé à l'appui. Absent : le même que `label`. */
+	pressLabel?: MaybeRefOrGetter<string | undefined>
+	/** Libellé pendant l'ouverture. Absent : `featured.loading`. */
+	loadingLabel?: MaybeRefOrGetter<string | undefined>
 	loadingOnOpen?: boolean
 }
 
@@ -28,11 +31,12 @@ export function useBadgePresentation(options: BadgePresentationOptions) {
 }
 
 export function useBadgeInteraction({
-	label = "Open",
-	pressLabel = label,
-	loadingLabel = "Opening...",
+	label,
+	pressLabel,
+	loadingLabel,
 	loadingOnOpen = true,
 }: BadgeInteractionOptions = {}) {
+	const { t } = useI18n()
 	const isOpening = useOpening()
 	const isHovering = shallowRef(false)
 	const isPressed = shallowRef(false)
@@ -66,11 +70,16 @@ export function useBadgeInteraction({
 		isPressed.value = false
 	}
 
-	const badge = useBadgePresentation({
-		active,
-		state,
-		labels: { view: label, press: pressLabel, loading: loadingLabel },
+	const labels = computed(() => {
+		const view = toValue(label) ?? t("ui.open")
+		return {
+			view,
+			press: toValue(pressLabel) ?? view,
+			loading: toValue(loadingLabel) ?? t("featured.loading"),
+		}
 	})
+
+	const badge = useBadgePresentation({ active, state, labels })
 
 	return { active, state, badge, onEnter, onLeave, onPress, onRelease, onOpen }
 }

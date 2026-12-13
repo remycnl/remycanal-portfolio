@@ -4,7 +4,7 @@ import { CONTACT_EMAIL } from "@/constants/contact"
 
 type FooterLink = {
 	to: string
-	label: string
+	key: string
 }
 
 type SocialLink = {
@@ -19,11 +19,14 @@ const { triggerEl = null, theme = "violet" } = defineProps<{
 	theme?: FooterTheme
 }>()
 
+const { t } = useI18n()
+const localePath = useLocalePath()
+
 const BADGE_LABELS = {
-	idle: "Copy email",
-	press: "Copy email",
-	drag: "Copy email",
-	view: "Say bonjour",
+	idle: t("contact.badge.copy"),
+	press: t("contact.badge.copy"),
+	drag: t("contact.badge.copy"),
+	view: t("contact.badge.copied"),
 }
 
 const BADGE_OFFSET = { x: 84, y: 64 }
@@ -53,20 +56,20 @@ const themeClasses = computed(() =>
 )
 
 const links: FooterLink[] = [
-	{ to: "/", label: "Home" },
-	{ to: "/about", label: "About" },
-	{ to: "/work", label: "Work" },
-	{ to: "/playground", label: "Playground" },
-	{ to: "/resume", label: "Resume" },
-	{ to: "/blog", label: "Blog" },
-	{ to: "/contact", label: "Contact" },
+	{ to: "/", key: "nav.home" },
+	{ to: "/about", key: "nav.about" },
+	{ to: "/work", key: "nav.work" },
+	{ to: "/playground", key: "nav.playground" },
+	{ to: "/resume", key: "nav.resume" },
+	{ to: "/blog", key: "nav.blog" },
+	{ to: "/contact", key: "nav.contact" },
 ]
 
 const legalLinks: FooterLink[] = [
-	{ to: "/credits", label: "Credits" },
-	{ to: "/legal-notice", label: "Legal notice" },
-	{ to: "/privacy-policy", label: "Privacy policy" },
-	{ to: "/terms", label: "Terms" },
+	{ to: "/credits", key: "footer.legal.credits" },
+	{ to: "/legal-notice", key: "footer.legal.legalNotice" },
+	{ to: "/privacy-policy", key: "footer.legal.privacy" },
+	{ to: "/terms", key: "footer.legal.terms" },
 ]
 
 const socialLinks: SocialLink[] = [
@@ -88,7 +91,7 @@ const badgeState = computed<BadgeState | undefined>(() =>
 	copied.value ? "view" : undefined
 )
 const tagLabel = computed(() =>
-	isDesktopPointer.value ? "Copied, see you soon!" : "Email copied!"
+	isDesktopPointer.value ? t("footer.copiedDesktop") : t("contact.copiedTag")
 )
 const badge = useBadgePresentation({
 	active: isHoveringEmail,
@@ -145,7 +148,7 @@ async function copyEmail() {
 						class="font-vg5000 text-fit pointer-events-auto text-[0.65rem] tracking-[0.35em] uppercase sm:text-xs"
 						:class="themeClasses.muted"
 					>
-						Available for work
+						{{ t("footer.available") }}
 					</p>
 
 					<div
@@ -154,7 +157,7 @@ async function copyEmail() {
 						<button
 							type="button"
 							v-roll-hover
-							:aria-label="`Copy ${CONTACT_EMAIL} to clipboard`"
+							:aria-label="t('contact.copyAria', { email: CONTACT_EMAIL })"
 							class="font-vg5000 text-fit-x pointer-events-auto cursor-pointer touch-manipulation tracking-tight break-all whitespace-nowrap transition-[color,translate] duration-500 ease-[cubic-bezier(.34,1.3,.64,1)] select-none [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none"
 							:class="[
 								themeClasses.hover,
@@ -168,7 +171,7 @@ async function copyEmail() {
 						</button>
 
 						<span class="sr-only" role="status" aria-live="polite">
-							{{ copied ? "Email copied to clipboard" : "" }}
+							{{ copied ? t("contact.copiedStatus") : "" }}
 						</span>
 
 						<span
@@ -189,23 +192,23 @@ async function copyEmail() {
 				</div>
 
 				<nav
-					aria-label="Footer navigation"
+					:aria-label="t('footer.navAria')"
 					class="flex flex-col gap-(--footer-gap) self-start [grid-area:nav] sm:items-end sm:justify-self-end"
 				>
 					<NuxtLink
 						v-for="link in links"
 						:key="link.to"
-						:to="link.to"
+						:to="localePath(link.to)"
 						v-roll-hover
 						class="font-lineal-bold text-fit pointer-events-auto w-fit text-[0.7rem] tracking-[0.15em] whitespace-nowrap uppercase transition-colors duration-200 sm:text-xs"
 						:class="themeClasses.hover"
 					>
-						{{ link.label }}
+						{{ t(link.key) }}
 					</NuxtLink>
 				</nav>
 
 				<nav
-					aria-label="Social links"
+					:aria-label="t('contact.socials')"
 					class="pointer-events-auto flex flex-col items-end gap-(--footer-gap) self-start justify-self-end [grid-area:social] sm:flex-row sm:flex-wrap sm:items-start sm:justify-self-start lg:flex-col lg:flex-nowrap lg:self-end 2xl:flex-row 2xl:flex-wrap"
 				>
 					<a
@@ -226,21 +229,21 @@ async function copyEmail() {
 					class="font-vg5000 text-fit pointer-events-auto rotate-180 self-end justify-self-end text-[0.65rem] tracking-[0.15em] whitespace-nowrap [grid-area:copy] [writing-mode:vertical-lr] sm:rotate-0 sm:justify-self-start sm:text-left sm:[writing-mode:horizontal-tb] lg:justify-self-center lg:text-center"
 					:class="themeClasses.legalMuted"
 				>
-					© {{ year }} Rémy Canal — All rights reserved
+					{{ t("footer.rights", { year }) }}
 				</p>
 
 				<ul
 					v-if="legalLinks.length"
 					class="font-vg5000 flex flex-col items-start gap-(--footer-gap) self-end justify-self-start text-left text-[10px] tracking-[0.08em] uppercase [grid-area:legal] sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:justify-self-end sm:text-right sm:text-[0.65rem] sm:tracking-[0.15em]"
 				>
-					<li v-for="legal in legalLinks" :key="legal.label" class="flex shrink-0">
+					<li v-for="legal in legalLinks" :key="legal.to" class="flex shrink-0">
 						<NuxtLink
-							:to="legal.to"
+							:to="localePath(legal.to)"
 							v-roll-hover
 							class="text-fit pointer-events-auto whitespace-nowrap transition-colors duration-200"
 							:class="themeClasses.hover"
 						>
-							{{ legal.label }}
+							{{ t(legal.key) }}
 						</NuxtLink>
 					</li>
 				</ul>

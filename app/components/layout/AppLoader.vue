@@ -5,7 +5,7 @@
 		:class="theme === 'light' ? 'app-loader--light' : 'app-loader--dark'"
 		role="status"
 		aria-live="polite"
-		aria-label="Chargement"
+		:aria-label="t('loader.label')"
 	>
 		<svg
 			class="pointer-events-none absolute inset-0 h-full w-full"
@@ -30,11 +30,11 @@
 
 						<span class="h-px w-2 shrink-0 bg-(--loader-rule) sm:w-3" />
 
-						<span class="text-fit"> Creative Developer </span>
+						<span class="text-fit"> {{ t("loader.role") }} </span>
 					</div>
 
 					<span class="text-fit whitespace-nowrap text-(--loader-subtle)">
-						Web Development · UI/UX Design
+						{{ t("loader.skills") }}
 					</span>
 				</div>
 
@@ -42,9 +42,11 @@
 					data-out
 					class="absolute right-0 bottom-full mb-4 flex flex-col items-end gap-1.5 text-right font-sans text-[7px] tracking-[0.14em] text-(--loader-subtle) uppercase sm:mb-5 sm:text-[9px] sm:tracking-[0.16em]"
 				>
-					<span class="text-fit text-(--loader-secondary)"> Freelance </span>
+					<span class="text-fit text-(--loader-secondary)">
+						{{ t("loader.freelance") }}
+					</span>
 
-					<span class="text-fit whitespace-nowrap"> From concept to screen </span>
+					<span class="text-fit whitespace-nowrap"> {{ t("loader.tagline") }} </span>
 				</div>
 
 				<div
@@ -64,7 +66,7 @@
 							/>
 						</div>
 
-						<span class="text-fit"> Loading </span>
+						<span class="text-fit"> {{ t("loader.loading") }} </span>
 					</div>
 
 					<span class="text-fit">
@@ -87,19 +89,19 @@
 					class="absolute top-full right-0 left-0 mt-4 flex items-center justify-between font-sans text-[7px] tracking-[0.16em] text-(--loader-muted) uppercase sm:mt-5 sm:text-[8px]"
 				>
 					<div class="flex items-center gap-3">
-						<span class="text-fit"> Portfolio </span>
+						<span class="text-fit"> {{ t("loader.portfolio") }} </span>
 
 						<span class="h-px w-2 shrink-0 bg-(--loader-rule-soft) sm:w-8" />
 
-						<span class="text-fit"> Digital Craft </span>
+						<span class="text-fit"> {{ t("loader.craft") }} </span>
 					</div>
 
 					<div class="flex items-center gap-3 text-right">
-						<span class="text-fit"> France </span>
+						<span class="text-fit"> {{ t("loader.country") }} </span>
 
 						<span class="h-px w-2 shrink-0 bg-(--loader-rule-soft) sm:w-8" />
 
-						<span class="text-fit whitespace-nowrap"> Available for work </span>
+						<span class="text-fit whitespace-nowrap"> {{ t("loader.available") }} </span>
 					</div>
 				</div>
 
@@ -139,6 +141,7 @@ const CURTAIN_BOW = 18
 const CURTAIN_START = 0.5
 const CURTAIN_DURATION = 1.3
 
+const { t } = useI18n()
 const { bind } = useLoadingProgress()
 const { isComplete, isRevealing, isRevealed } = useLoadingState()
 const isFontsReady = useFontsReady()

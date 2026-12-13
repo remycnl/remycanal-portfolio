@@ -58,8 +58,7 @@ let resizeTimeout: ReturnType<typeof setTimeout> | null = null
 let activeColors: PixelWipeColors | null = null
 let activeDirection: ResolvedPixelWipeDirection | null = null
 let stopJankWatch: (() => void) | null = null
-
-/* ───────────────────────── Diagnostic de jank (dev uniquement) ───────────────────────── */
+let pendingCover: Promise<void> | null = null
 
 type Phase =
 	| "idle"
@@ -137,9 +136,7 @@ function watchJank(): () => void {
 	try {
 		const observer = new PerformanceObserver((list) => {
 			for (const entry of list.getEntries()) {
-				const row = summarize(entry as LoafEntry)
-				store.push(row)
-				// console.warn(`[transition] ${JSON.stringify(row)}`)
+				store.push(summarize(entry as LoafEntry))
 			}
 		})
 		observer.observe({ type })
@@ -148,8 +145,6 @@ function watchJank(): () => void {
 		return () => {}
 	}
 }
-
-/* ─────────────────────────────────────────────────────────────────────────────────────── */
 
 function currentBreakpoint(): Breakpoint {
 	return window.innerWidth >= DESKTOP_BREAKPOINT ? "desktop" : "mobile"
@@ -174,7 +169,7 @@ function debouncedResize() {
 	resizeTimeout = setTimeout(() => engine?.resize(), 80)
 }
 
-async function cover(done: () => void) {
+async function runCover() {
 	active.value = true
 	transitionActive.value = true
 	stopJankWatch?.()
@@ -196,10 +191,16 @@ async function cover(done: () => void) {
 
 	phase = "page-swap"
 	covered.value = true
-	done()
+}
+
+function cover(done?: () => void) {
+	pendingCover ??= runCover()
+	return pendingCover.then(done)
 }
 
 async function reveal(done: () => void) {
+	pendingCover = null
+
 	const colors = activeColors ?? resolveColors()
 	const direction = activeDirection ?? resolveDirection()
 

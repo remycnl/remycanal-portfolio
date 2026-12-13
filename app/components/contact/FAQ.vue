@@ -1,70 +1,48 @@
 <script lang="ts" setup>
-interface FaqItem {
-	question: string
-	answer: string
-}
+const FAQ_IDS = [
+	"freelance",
+	"design",
+	"duration",
+	"rate",
+	"international",
+	"cms",
+	"support",
+] as const
 
-const ITEMS: readonly FaqItem[] = [
-	{
-		question: "Do you take on freelance projects?",
-		answer:
-			"Yes! I'm both open to freelance work and looking for a position. Feel free to reach out!",
-	},
-	{
-		question: "Can you handle the design as well?",
-		answer: "Yes! I can take care of both design and development.",
-	},
-	{
-		question: "How long does a project usually take?",
-		answer:
-			"It depends on the project, but a small website usually takes around 200 hours from start to finish.",
-	},
-	{
-		question: "What is your hourly rate?",
-		answer: "My rate is $55/hour.",
-	},
-	{
-		question: "Do you work internationally?",
-		answer: "Yes 😊",
-	},
-	{
-		question: "Can I edit the website myself?",
-		answer:
-			"Of course! I can integrate a CMS like Sanity so you can easily update your content yourself.",
-	},
-	{
-		question: "Do you offer support after the project is finished?",
-		answer:
-			"Yes! I can stick around after launch to help with updates, fixes, and anything else you might need.",
-	},
-]
-
-const OPEN_CHARS = Array.from("Open")
-const CLOSE_CHARS = Array.from("Close")
 const ROLL_STAGGER_MS = 28
 
+const { t } = useI18n()
 const { gsap } = useGsap()
 const uid = useId()
 
-const faqJsonLd = {
-	"@context": "https://schema.org",
-	"@type": "FAQPage",
-	mainEntity: ITEMS.map(({ question, answer }) => ({
-		"@type": "Question",
-		name: question,
-		acceptedAnswer: { "@type": "Answer", text: answer },
-	})),
-}
+const items = computed(() =>
+	FAQ_IDS.map((id) => ({
+		id,
+		question: t(`contact.faq.items.${id}.question`),
+		answer: t(`contact.faq.items.${id}.answer`),
+	}))
+)
 
-useHead({
+const openChars = computed(() => Array.from(t("contact.faq.open")))
+const closeChars = computed(() => Array.from(t("contact.faq.close")))
+
+useHead(() => ({
 	script: [
 		{
 			key: "faq-jsonld",
 			type: "application/ld+json",
-			innerHTML: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
+			innerHTML: JSON.stringify({
+				"@context": "https://schema.org",
+				"@type": "FAQPage",
+				mainEntity: items.value.map(({ question, answer }) => ({
+					"@type": "Question",
+					name: question,
+					acceptedAnswer: { "@type": "Answer", text: answer },
+				})),
+			}).replace(/</g, "\\u003c"),
 		},
 	],
-})
+}))
 
 const openIndex = ref<number | null>(null)
 
@@ -228,7 +206,7 @@ onBeforeUnmount(() => {
 			:id="`${uid}-title`"
 			class="font-vg5000 text-base text-white/70"
 		>
-			A few answers to questions you might have:
+			{{ t("contact.faq.title") }}
 		</h2>
 		<div ref="listEl" class="relative isolate mt-5" @pointerleave="leave">
 			<span
@@ -242,8 +220,8 @@ onBeforeUnmount(() => {
 
 			<ul class="flex flex-col">
 				<li
-					v-for="(item, index) in ITEMS"
-					:key="item.question"
+					v-for="(item, index) in items"
+					:key="item.id"
 					@pointerenter="onPointerEnter($event, index)"
 					@focusin="onFocusIn($event, index)"
 					@focusout="onFocusOut"
@@ -285,7 +263,7 @@ onBeforeUnmount(() => {
 								>
 									<span class="col-start-1 row-start-1 flex justify-center">
 										<span
-											v-for="(char, i) in OPEN_CHARS"
+											v-for="(char, i) in openChars"
 											:key="i"
 											class="text-fit inline-block transition-transform duration-650 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
 											:class="
@@ -299,7 +277,7 @@ onBeforeUnmount(() => {
 
 									<span class="col-start-1 row-start-1 flex justify-center">
 										<span
-											v-for="(char, i) in CLOSE_CHARS"
+											v-for="(char, i) in closeChars"
 											:key="i"
 											class="text-fit inline-block transition-transform duration-650 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
 											:class="

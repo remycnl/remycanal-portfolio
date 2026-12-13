@@ -4,20 +4,15 @@ interface PatternHandle {
 	depop: () => Promise<void>
 }
 
-withDefaults(
+const props = withDefaults(
 	defineProps<{
 		title?: string
 		text?: string
 		label?: string
 		to?: string
-		/** Four or more sources, so that no two neighbouring cells share a sticker. */
 		stickers?: readonly string[]
 	}>(),
 	{
-		title: "Every project starts somehow.",
-		text: "And hey, follow me on social media!",
-		label: "Contact me",
-		to: "/contact",
 		stickers: () => [
 			"/stickers/character_violet.svg",
 			"/stickers/flower_violet.svg",
@@ -27,6 +22,14 @@ withDefaults(
 		],
 	}
 )
+
+const { t } = useI18n()
+const localePath = useLocalePath()
+
+const resolvedTitle = computed(() => props.title ?? t("home.contact.title"))
+const resolvedText = computed(() => props.text ?? t("home.contact.text"))
+const resolvedLabel = computed(() => props.label ?? t("home.contact.label"))
+const resolvedTo = computed(() => props.to ?? localePath("/contact"))
 
 const DESKTOP_QUERY = "(min-width: 1024px)"
 
@@ -134,19 +137,19 @@ onBeforeUnmount(() => {
 					v-text-reveal="{ theme: revealTheme }"
 					class="font-lineal-black max-w-[7em] text-[clamp(2.5rem,11.5vw,4rem)] leading-[0.95] tracking-[-0.03em] text-balance lg:text-[clamp(3.5rem,5.8vw,6.5rem)]"
 				>
-					{{ title }}
+					{{ resolvedTitle }}
 				</h2>
 				<p
 					class="max-w-[16em] text-[clamp(1.125rem,4.4vw,1.5rem)] leading-[1.2] text-pretty lg:text-[clamp(1.125rem,1.6vw,1.75rem)]"
 				>
-					{{ text }}
+					{{ resolvedText }}
 				</p>
 
 				<div class="hidden self-start lg:block">
 					<UiAnimatedButton
 						v-bind="BUTTON_COLORS.page"
-						:label="label"
-						:to="to"
+						:label="resolvedLabel"
+						:to="resolvedTo"
 						size="large"
 					/>
 				</div>
@@ -167,8 +170,8 @@ onBeforeUnmount(() => {
 					<UiAnimatedButton
 						v-bind="BUTTON_COLORS.card"
 						class="w-full sm:w-auto"
-						:label="label"
-						:to="to"
+						:label="resolvedLabel"
+						:to="resolvedTo"
 						size="large"
 					/>
 				</div>

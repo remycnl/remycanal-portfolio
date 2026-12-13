@@ -8,6 +8,7 @@ export interface Testimonial {
 	message: string | null
 	drawing: Drawing | null
 	avatar_url: string | null
+	translations?: Partial<Record<string, { message: string; role: string }>>
 }
 </script>
 
@@ -16,6 +17,8 @@ const props = defineProps<{
 	testimonial: Testimonial
 	theme: { card: string; avatar: string }
 }>()
+
+const { t } = useI18n()
 
 const hasDrawing = computed(() => !!props.testimonial.drawing?.length)
 
@@ -43,7 +46,9 @@ const initials = computed(() =>
 		class="flex h-full max-h-[min(36rem,80svh)] min-h-[min(28rem,75svh)] flex-col gap-6 rounded-[1.75rem] p-6 sm:p-8"
 		:class="theme.card"
 	>
-		<AboutTestimonialsScroll :label="`Note from ${testimonial.name}`">
+		<AboutTestimonialsScroll
+			:label="t('testimonials.card.noteFrom', { name: testimonial.name })"
+		>
 			<p
 				v-if="testimonial.message"
 				class="font-lineal-medium shrink-0 tracking-[-0.01em] text-balance whitespace-pre-line"
@@ -59,7 +64,7 @@ const initials = computed(() =>
 				<div class="size-[min(100cqw,100cqh)]">
 					<AboutTestimonialsDrawingView
 						:strokes="testimonial.drawing!"
-						:label="`Drawing from ${testimonial.name}`"
+						:label="t('testimonials.card.drawingFrom', { name: testimonial.name })"
 					/>
 				</div>
 			</div>

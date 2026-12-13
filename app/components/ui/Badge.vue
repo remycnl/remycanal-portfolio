@@ -40,14 +40,6 @@ interface Layer {
 
 const STATES: readonly BadgeState[] = ["idle", "press", "drag", "loading", "view"]
 
-const DEFAULT_LABELS: Record<BadgeState, string> = {
-	idle: "Explore",
-	press: "Hold",
-	drag: "Dragging",
-	loading: "Loading",
-	view: "View",
-}
-
 const STATE_SCALE: Record<BadgeState, number> = {
 	idle: 1,
 	press: 0.88,
@@ -82,6 +74,8 @@ const props = withDefaults(defineProps<BadgeProps>(), {
 
 const { gsap, useGsapContext } = useGsap()
 
+const { t } = useI18n()
+
 const rootRef = useTemplateRef<HTMLDivElement>("root")
 const motionRef = useTemplateRef<HTMLDivElement>("motion")
 const presenceRef = useTemplateRef<HTMLDivElement>("presence")
@@ -95,7 +89,7 @@ const activeState = computed<BadgeState>(() => props.state ?? interactionState.v
 const labelMap = computed<Record<BadgeState, string>>(
 	() =>
 		Object.fromEntries(
-			STATES.map((state) => [state, props.labels[state] ?? DEFAULT_LABELS[state]])
+			STATES.map((state) => [state, props.labels[state] ?? t(`badge.${state}`)])
 		) as Record<BadgeState, string>
 )
 

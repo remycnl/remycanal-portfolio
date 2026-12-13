@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { Testimonial } from "./Card.vue"
 
+const { t, locale } = useI18n()
+
 const themes = [
 	{ card: "bg-lime text-black", avatar: "bg-lime-dark text-black" },
 	{ card: "bg-violet text-white", avatar: "bg-violet-light text-black" },
@@ -9,13 +11,20 @@ const themes = [
 ]
 
 const {
-	data: testimonials,
+	data: entries,
 	error,
 	status,
 } = useFetch<Testimonial[]>("/api/testimonials", {
 	server: false,
 	default: () => [],
 })
+
+const testimonials = computed(() =>
+	entries.value.map((item) => {
+		const tr = item.translations?.[locale.value]
+		return { ...item, message: tr?.message || item.message, role: tr?.role || item.role }
+	})
+)
 
 const viewport = ref<HTMLElement | null>(null)
 const track = ref<HTMLElement | null>(null)
@@ -26,15 +35,19 @@ const { dragging, canBack, canForward, ready, go, onPointerDown, onClickCapture 
 const isDesktopPointer = useDesktopPointer()
 
 const hovering = shallowRef(false)
-const badgeLabels = { idle: "Drag", press: "Drag", drag: "Dragging" }
+const badgeLabels = {
+	idle: t("testimonials.badge.drag"),
+	press: t("testimonials.badge.drag"),
+	drag: t("testimonials.badge.dragging"),
+}
 
 const showArrows = computed(
 	() => !isDesktopPointer.value && (canBack.value || canForward.value)
 )
 
 const arrows = [
-	{ label: "Previous testimonial", direction: -1, glyph: "←" },
-	{ label: "Next testimonial", direction: 1, glyph: "→" },
+	{ key: "testimonials.prev", direction: -1, glyph: "←" },
+	{ key: "testimonials.next", direction: 1, glyph: "→" },
 ] as const
 
 const formOpen = ref(false)
@@ -52,17 +65,18 @@ const formOpen = ref(false)
 					class="font-vg5000 box-fit bg-black-light text-lime mb-6 inline-block w-fit rounded-sm text-xs [--fit-x:1em] [--fit-y:0.6em] sm:text-sm"
 					v-text-reveal="{ theme: 'white' }"
 				>
-					Testimonials
+					{{ t("testimonials.tag") }}
 				</span>
 				<h2
 					id="testimonials-title"
-					class="font-lineal-black max-w-2/3 text-[clamp(2.25rem,8.5vw,10rem)] leading-[0.82] font-normal tracking-[-0.035em] text-white uppercase lg:max-w-3xl"
+					class="font-lineal-black max-w-2/3 text-[clamp(2.25rem,8.5vw,10rem)] leading-[0.82] font-normal tracking-[-0.035em] text-white uppercase"
+					:class="locale === 'fr' ? 'lg:max-w-4xl' : 'lg:max-w-3xl'"
 				>
-					What people say about me...
+					{{ t("testimonials.title") }}
 				</h2>
 			</div>
 			<UiAnimatedButton
-				label="Leave a note"
+				:label="t('testimonials.cta')"
 				size="small"
 				pill="white"
 				bubble="white"
@@ -78,17 +92,17 @@ const formOpen = ref(false)
 			class="font-vg5000 text-sm text-white/60"
 			aria-live="polite"
 		>
-			Loading testimonials…
+			{{ t("testimonials.loading") }}
 		</p>
 		<p
 			v-else-if="error && !testimonials.length"
 			class="font-vg5000 text-sm text-white/60"
 			role="status"
 		>
-			Testimonials are temporarily unavailable.
+			{{ t("testimonials.unavailable") }}
 		</p>
 		<p v-else-if="!testimonials.length" class="font-vg5000 text-sm text-white/60">
-			No notes yet. Leave the first one.
+			{{ t("testimonials.empty") }}
 		</p>
 
 		<div v-else class="@container">
@@ -98,7 +112,7 @@ const formOpen = ref(false)
 				:class="dragging ? 'cursor-grabbing' : 'pointer-fine:cursor-grab'"
 				role="region"
 				aria-roledescription="carousel"
-				aria-label="Testimonials"
+				:aria-label="t('testimonials.carousel')"
 				tabindex="0"
 				data-lenis-prevent-touch
 				@pointerdown="onPointerDown"
@@ -119,7 +133,9 @@ const formOpen = ref(false)
 						class="w-[min(86cqw,26rem)] shrink-0 @2xl:w-[calc((100cqw-var(--gap))/2)] @5xl:w-[calc((100cqw-2*var(--gap))/3)]"
 						role="group"
 						aria-roledescription="slide"
-						:aria-label="`${index + 1} of ${testimonials.length}`"
+						:aria-label="
+							t('testimonials.slide', { current: index + 1, total: testimonials.length })
+						"
 					>
 						<AboutTestimonialsCard
 							:testimonial="testimonial"
@@ -136,10 +152,10 @@ const formOpen = ref(false)
 			>
 				<button
 					v-for="arrow in arrows"
-					:key="arrow.label"
+					:key="arrow.key"
 					class="font-vg5000 focus-visible:outline-lime grid size-11 place-items-center text-2xl leading-none text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30"
 					type="button"
-					:aria-label="arrow.label"
+					:aria-label="t(arrow.key)"
 					:disabled="arrow.direction < 0 ? !canBack : !canForward"
 					@click="go(arrow.direction)"
 				>

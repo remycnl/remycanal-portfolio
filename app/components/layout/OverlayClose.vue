@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 const props = defineProps<{
-	/** Color of the text of the page: black on a light page, white on a dark one. */
 	tone: "white" | "black"
 }>()
 
+const { t } = useI18n()
+const localePath = useLocalePath()
 const { overlay, close } = useOverlay()
 const { gsap } = useGsap()
 const route = useRoute()
@@ -16,7 +17,7 @@ const colors = computed(() =>
 		: "border-black-light bg-black text-white focus-visible:shadow-[0_0_0_2px_var(--color-black-light),0_0_0_4px_var(--color-white)]"
 )
 
-const parent = computed(() => route.meta.overlay?.parent ?? "/")
+const parent = computed(() => localePath(route.meta.overlay?.parent ?? "/"))
 
 const target = computed(() => (inSheet && overlay.background?.fullPath) || parent.value)
 
@@ -95,7 +96,7 @@ function onRelease(event: PointerEvent) {
 			v-roll-hover="{ host: 'a' }"
 			class="sr-only sm:not-sr-only [@media(hover:hover)_and_(pointer:fine)]:not-sr-only"
 		>
-			Close
+			{{ t("overlay.close") }}
 		</span>
 
 		<span

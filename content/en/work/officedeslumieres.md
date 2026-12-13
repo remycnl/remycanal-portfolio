@@ -1,14 +1,14 @@
 ---
 title: "Office des lumières — Website"
-description: "Brand identity and website for a Lyon notary office that was changing its name and its image."
+description: "Website for a Lyon notary office that was changing its name and its image."
 date: "2023-10"
 tone: "#FFEA8D"
 featured: false
-tags: ["Identity", "Website", "UI/UX", "Development"]
+tags: ["Website", "UI/UX", "Development"]
 image: "/works/officedeslumieres/og_image.png"
 # video: /works/officedeslumieres/demo.mp4
 client: Office des lumières
-role: Brand identity, UI/UX design, development
+role: UI/UX design, development
 url: https://www.officedeslumieres.com/
 ---
 

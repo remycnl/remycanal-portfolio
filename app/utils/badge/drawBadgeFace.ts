@@ -1,4 +1,4 @@
-import type { BadgeData } from "@/types/badge"
+import type { BadgeData, BadgeLabels } from "@/types/badge"
 import { withAlpha } from "@/utils/theme/readThemeColor"
 
 export const BADGE_TEXTURE_WIDTH = 1024
@@ -10,6 +10,16 @@ const BARCODE_BARS = [
 ]
 const MARGIN = 56
 const CONTENT_WIDTH = BADGE_TEXTURE_WIDTH - MARGIN * 2
+
+const DEFAULT_LABELS: BadgeLabels = {
+	scan: "SCAN TO SAY HI",
+	email: "EMAIL",
+	portfolio: "PORTFOLIO",
+	details: "DETAILS",
+	badge: "BADGE",
+}
+
+const labelsOf = (data: BadgeData): BadgeLabels => data.labels ?? DEFAULT_LABELS
 
 function roundRect(
 	ctx: CanvasRenderingContext2D,
@@ -317,7 +327,11 @@ function drawBackHeader(ctx: CanvasRenderingContext2D, data: BadgeData) {
 	ctx.fillStyle = data.colors.roleColor
 	ctx.font = '400 28px "VG5000", ui-monospace, monospace'
 	ctx.textAlign = "right"
-	ctx.fillText(`${data.eventCode} / BADGE`, BADGE_TEXTURE_WIDTH - MARGIN, centerY + 1)
+	ctx.fillText(
+		`${data.eventCode} / ${labelsOf(data).badge}`,
+		BADGE_TEXTURE_WIDTH - MARGIN,
+		centerY + 1
+	)
 }
 
 function drawQrBlock(
@@ -350,7 +364,7 @@ function drawQrBlock(
 	ctx.textAlign = "left"
 	ctx.fillStyle = data.colors.metaColor
 	ctx.font = '400 28px "VG5000", ui-monospace, monospace'
-	ctx.fillText("SCAN TO SAY HI", textX, qrY + 34)
+	ctx.fillText(labelsOf(data).scan, textX, qrY + 34, textWidth)
 	ctx.fillStyle = data.colors.accentColor
 	ctx.font = valueFont
 	ctx.fillText(linkedinText, textX, qrY + 80, textWidth)
@@ -358,7 +372,7 @@ function drawQrBlock(
 	if (data.email) {
 		ctx.fillStyle = data.colors.metaColor
 		ctx.font = '400 26px "VG5000", ui-monospace, monospace'
-		ctx.fillText("EMAIL", textX, qrY + 150)
+		ctx.fillText(labelsOf(data).email, textX, qrY + 150, textWidth)
 		ctx.fillStyle = data.colors.roleColor
 		ctx.font = valueFont
 		ctx.fillText(data.email, textX, qrY + 192, textWidth)
@@ -367,7 +381,7 @@ function drawQrBlock(
 	if (data.website) {
 		ctx.fillStyle = data.colors.metaColor
 		ctx.font = '400 26px "VG5000", ui-monospace, monospace'
-		ctx.fillText("PORTFOLIO", textX, qrY + 256)
+		ctx.fillText(labelsOf(data).portfolio, textX, qrY + 256, textWidth)
 		ctx.fillStyle = data.colors.roleColor
 		ctx.font = valueFont
 		ctx.fillText(data.website, textX, qrY + 298, textWidth)
@@ -381,7 +395,7 @@ function drawAddressBlock(ctx: CanvasRenderingContext2D, data: BadgeData) {
 	ctx.fillStyle = data.colors.metaColor
 	ctx.font = '400 28px "VG5000", ui-monospace, monospace'
 	ctx.textAlign = "left"
-	ctx.fillText("DETAILS", MARGIN, y + 50)
+	ctx.fillText(labelsOf(data).details, MARGIN, y + 50, CONTENT_WIDTH)
 	ctx.fillStyle = data.colors.roleColor
 	ctx.font = '400 32px "VG5000", ui-monospace, monospace'
 	ctx.fillText(data.venue, MARGIN, y + 104, CONTENT_WIDTH)

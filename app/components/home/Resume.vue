@@ -5,7 +5,7 @@
 		>
 			<div
 				ref="zoneIntro"
-				class="p-edge bg-grid-black border-gray-dark/50 @container relative flex min-h-70 flex-col justify-end overflow-hidden border-r border-b bg-black sm:col-span-2 sm:min-h-80 lg:col-span-3 lg:row-span-2 lg:min-h-0"
+				class="p-edge bg-grid-black border-gray-dark/50 relative flex min-h-70 flex-col justify-end overflow-hidden border-r border-b bg-black sm:col-span-2 sm:min-h-80 lg:col-span-3 lg:row-span-2 lg:min-h-0"
 			>
 				<span class="bg-lime absolute top-3 left-3 z-20 h-2 w-2" aria-hidden="true" />
 
@@ -14,39 +14,39 @@
 						v-text-reveal="{ singlePhrase: true }"
 						class="font-vg5000 text-fit text-[10px] tracking-[0.15em] uppercase sm:text-xs"
 					>
-						(<span class="text-white">resume</span>)
+						(<span class="text-white">{{ t("home.resume.tag") }}</span
+						>)
 					</span>
 				</div>
 
 				<UiGridBeams theme="black" />
 
-				<!-- Gros texte déstructuré, centré dans la case -->
-				<div class="absolute inset-0 z-10 flex items-center justify-center">
+				<div
+					class="absolute inset-x-4 inset-y-10 z-10 flex items-center justify-center @container-size"
+				>
 					<h2
 						v-text-reveal="{ singlePhrase: true }"
-						class="font-lineal-bold flex w-fit flex-col gap-[0.3em] text-[17cqw] tracking-tighter text-white md:text-[10cqw] lg:text-[17cqw] 2xl:text-[15cqw]"
+						class="font-lineal-bold flex w-fit max-w-full flex-col items-center gap-[0.3em] text-[min(165cqw/var(--title-chars),17cqw,30cqh)] tracking-tighter text-white"
+						:style="{ '--title-chars': t('home.resume.previously').length }"
 					>
-						<!-- Ligne 1 : « Previously » donne la largeur de tout le bloc -->
-						<span class="text-fit block">Previously</span>
+						<span class="text-fit block">{{ t("home.resume.previously") }}</span>
 
-						<!-- Ligne 2 : label centré dans le vide entre « on » et « Rémy » -->
-						<span class="flex items-center">
-							<span class="text-fit block">on</span>
+						<span class="flex items-center gap-[0.3em]">
+							<span class="text-fit block">{{ t("home.resume.on") }}</span>
 							<span
-								class="font-vg5000 text-fit text-gray-light block flex-1 px-[5cqw] text-center text-[9px] font-normal tracking-[0.15em] sm:text-[10px]"
+								class="font-vg5000 text-fit text-gray-light block text-center text-[9px] font-normal tracking-[0.15em] text-balance sm:text-[10px]"
 							>
-								Episode 01
+								{{ t("home.resume.episode") }}
 							</span>
 							<span class="text-fit block">Rémy</span>
 						</span>
 
-						<!-- Ligne 3 : label centré dans le vide à droite de « Canal » -->
-						<span class="flex items-center pl-[14%]">
+						<span class="flex items-center gap-[0.3em]">
 							<span class="text-fit block">Canal</span>
 							<span
-								class="font-vg5000 text-fit text-gray-light block flex-1 px-[5cqw] text-center text-[9px] font-normal tracking-[0.15em] sm:text-[10px]"
+								class="font-vg5000 text-fit text-gray-light block text-center text-[9px] font-normal tracking-[0.15em] text-balance sm:text-[10px]"
 							>
-								Here&apos;s what <br />happened.
+								{{ t("home.resume.whatLine1") }} <br />{{ t("home.resume.whatLine2") }}
 							</span>
 						</span>
 					</h2>
@@ -97,13 +97,13 @@
 					<h3 class="font-lineal-bold text-fit text-2xl text-black uppercase lg:text-3xl">
 						<span
 							class="from-lime to-lime box-fit bg-linear-to-r [box-decoration-break:clone] bg-size-[0%_100%] bg-bottom-left bg-no-repeat transition-[background-size] delay-200 duration-500 ease-out [--fit-x:0.25rem] [--fit-y:0.2rem] [-webkit-box-decoration-break:clone] group-hover:bg-size-[100%_100%] group-data-[active=true]:bg-size-[100%_100%]"
-							>The beginning.</span
+							>{{ t("home.resume.chapter01.title") }}</span
 						>
 					</h3>
 					<p class="font-lineal-light text-fit text-sm text-black/60">
 						<span
 							class="from-lime to-lime box-fit bg-linear-to-r [box-decoration-break:clone] bg-size-[0%_100%] bg-bottom-left bg-no-repeat transition-[background-size] delay-300 duration-500 ease-out [--fit-x:0.25rem] [--fit-y:0.2rem] [-webkit-box-decoration-break:clone] group-hover:bg-size-[100%_100%] group-data-[active=true]:bg-size-[100%_100%]"
-							>My first line of code...</span
+							>{{ t("home.resume.chapter01.text") }}</span
 						>
 					</p>
 				</div>
@@ -163,13 +163,13 @@
 					<h3 class="font-lineal-bold text-fit text-2xl text-black uppercase lg:text-3xl">
 						<span
 							class="from-lime to-lime box-fit bg-linear-to-r [box-decoration-break:clone] bg-size-[0%_100%] bg-bottom-left bg-no-repeat transition-[background-size] delay-200 duration-500 ease-out [--fit-x:0.25rem] [--fit-y:0.2rem] [-webkit-box-decoration-break:clone] group-hover:bg-size-[100%_100%] group-data-[active=true]:bg-size-[100%_100%]"
-							>Epitech.</span
+							>{{ t("home.resume.chapter02.title") }}</span
 						>
 					</h3>
 					<p class="font-lineal-light text-fit text-sm text-black/60">
 						<span
 							class="from-lime to-lime box-fit bg-linear-to-r [box-decoration-break:clone] bg-size-[0%_100%] bg-bottom-left bg-no-repeat transition-[background-size] delay-300 duration-500 ease-out [--fit-x:0.25rem] [--fit-y:0.2rem] [-webkit-box-decoration-break:clone] group-hover:bg-size-[100%_100%] group-data-[active=true]:bg-size-[100%_100%]"
-							>Learning to build. Learning to think.</span
+							>{{ t("home.resume.chapter02.text") }}</span
 						>
 					</p>
 				</div>
@@ -215,13 +215,13 @@
 					<h3 class="font-lineal-bold text-fit text-2xl text-black uppercase lg:text-3xl">
 						<span
 							class="box-fit bg-linear-to-r from-white to-white [box-decoration-break:clone] bg-size-[0%_100%] bg-bottom-left bg-no-repeat transition-[background-size] delay-200 duration-500 ease-out [--fit-x:0.25rem] [--fit-y:0.2rem] [-webkit-box-decoration-break:clone] group-hover:bg-size-[100%_100%] group-data-[active=true]:bg-size-[100%_100%]"
-							>Dublin, Ireland.</span
+							>{{ t("home.resume.dublin.title") }}</span
 						>
 					</h3>
 					<p class="font-lineal-light text-fit text-sm text-black/70">
 						<span
 							class="box-fit bg-linear-to-r from-white to-white [box-decoration-break:clone] bg-size-[0%_100%] bg-bottom-left bg-no-repeat transition-[background-size] delay-300 duration-500 ease-out [--fit-x:0.25rem] [--fit-y:0.2rem] [-webkit-box-decoration-break:clone] group-hover:bg-size-[100%_100%] group-data-[active=true]:bg-size-[100%_100%]"
-							>A year abroad. A double diploma. A slightly bigger world.</span
+							>{{ t("home.resume.dublin.text") }}</span
 						>
 					</p>
 				</div>
@@ -264,20 +264,20 @@
 					>
 					<span
 						class="font-vg5000 from-lime to-lime box-fit order-2 bg-linear-to-r [box-decoration-break:clone] bg-size-[0%_100%] bg-bottom-left bg-no-repeat text-[11px] tracking-[0.2em] text-black/60 uppercase transition-[background-size] delay-100 duration-500 ease-out [--fit-x:0.25rem] [--fit-y:0.2rem] [-webkit-box-decoration-break:clone] group-hover:bg-size-[100%_100%] group-data-[active=true]:bg-size-[100%_100%] lg:order-1"
-						>Now</span
+						>{{ t("home.resume.now") }}</span
 					>
 				</div>
 				<div class="relative z-10 space-y-4">
 					<h3 class="font-lineal-bold text-fit text-2xl text-black uppercase lg:text-3xl">
 						<span
 							class="from-lime to-lime box-fit bg-linear-to-r [box-decoration-break:clone] bg-size-[0%_100%] bg-bottom-left bg-no-repeat transition-[background-size] delay-200 duration-500 ease-out [--fit-x:0.25rem] [--fit-y:0.2rem] [-webkit-box-decoration-break:clone] group-hover:bg-size-[100%_100%] group-data-[active=true]:bg-size-[100%_100%]"
-							>Freelance.</span
+							>{{ t("home.resume.freelance.title") }}</span
 						>
 					</h3>
 					<p class="font-lineal-light text-fit text-sm text-black/60">
 						<span
 							class="from-lime to-lime box-fit bg-linear-to-r [box-decoration-break:clone] bg-size-[0%_100%] bg-bottom-left bg-no-repeat transition-[background-size] delay-300 duration-500 ease-out [--fit-x:0.25rem] [--fit-y:0.2rem] [-webkit-box-decoration-break:clone] group-hover:bg-size-[100%_100%] group-data-[active=true]:bg-size-[100%_100%]"
-							>Turning ideas into digital experiences.</span
+							>{{ t("home.resume.freelance.text") }}</span
 						>
 					</p>
 				</div>
@@ -306,10 +306,9 @@
 
 				<UiGridBeams theme="black" />
 
-				<!-- Marquee "Resume" en bas, sans fond -->
 				<div class="pointer-events-none absolute inset-x-0 bottom-0 z-0">
 					<UiInfiniteHorizontalLoop
-						text="Resume"
+						:text="t('home.resume.tag')"
 						fit
 						fit-padding="0.12em"
 						:repeat-count="{ mobile: 6, desktop: 8 }"
@@ -318,8 +317,8 @@
 				</div>
 
 				<UiAnimatedButton
-					label="See the full story"
-					to="/resume"
+					:label="t('home.resume.button')"
+					:to="localePath('/resume')"
 					pill="white"
 					bubble="lime"
 					text="black"
@@ -333,22 +332,29 @@
 </template>
 
 <script lang="ts" setup>
+const { t } = useI18n()
+const localePath = useLocalePath()
+
 const LG_BREAKPOINT = 1024
 const CARD_CHILD_STAGGER = 0.3
 
 const cardReveal = { childStagger: CARD_CHILD_STAGGER }
 const cardRevealWhite = { ...cardReveal, theme: "white" }
 
-/** Couleur des bulles du chat selon le fond de la case sur laquelle il se trouve. */
 const ON_LIGHT = { textColorClass: "text-black" }
 const ON_DARK = { textColorClass: "text-white" }
 
-const INTRO_LINES = ["Previously on this portfolio...", "Episode one. Popcorn ready?"]
-const CHAPTER01_LINES = ["Where it all started.", "Hello, world!"]
-const CHAPTER02_LINES = ["Learning to build.", "So. Many. Projects."]
-const DUBLIN_LINES = ["Dublin! Rain included.", "A slightly bigger world."]
-const FREELANCE_LINES = ["Freelance mode: on.", "Ideas in, pixels out."]
-const CTA_LINES = ["Go on, press the button!", "The full story is one click away."]
+const catLines = (id: string) => [
+	t(`home.resume.cat.${id}1`),
+	t(`home.resume.cat.${id}2`),
+]
+
+const INTRO_LINES = catLines("intro")
+const CHAPTER01_LINES = catLines("chapter01")
+const CHAPTER02_LINES = catLines("chapter02")
+const DUBLIN_LINES = catLines("dublin")
+const FREELANCE_LINES = catLines("freelance")
+const CTA_LINES = catLines("cta")
 
 const zoneIntro = useTemplateRef<HTMLElement>("zoneIntro")
 const zoneChapter01 = useTemplateRef<HTMLElement>("zoneChapter01")

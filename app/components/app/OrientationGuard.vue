@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useI18n()
+
 const isLandscapePhone = ref(false)
 
 function check() {
@@ -60,14 +62,15 @@ onBeforeUnmount(() => {
 			id="orientation-guard-title"
 			class="font-vg5000 text-lime text-fit text-[10px] tracking-[0.25em] uppercase"
 		>
-			(<span class="text-white">rotate</span>)
+			(<span class="text-white">{{ t("orientation.rotate") }}</span
+			>)
 		</p>
 
 		<p
 			id="orientation-guard-desc"
 			class="font-lineal-bold text-fit max-w-xs text-xl text-white"
 		>
-			For a better experience, please rotate your device to portrait.
+			{{ t("orientation.message") }}
 		</p>
 	</div>
 </template>

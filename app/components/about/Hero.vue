@@ -15,18 +15,18 @@
 			<p
 				class="font-lineal-heavy text-black-light text-[clamp(4.5rem,14vw,15rem)] leading-[0.76] whitespace-nowrap uppercase"
 			>
-				CLICK TO
+				{{ t("about.hero.flipLine1") }}
 				<br />
-				FLIP IT !
+				{{ t("about.hero.flipLine2") }}
 			</p>
 		</div>
 		<div
 			class="p-edge pointer-events-none absolute top-25 left-0 flex items-center lg:inset-0"
 		>
 			<h1 v-text-reveal="{ immediate: true, theme: 'lime' }" class="pointer-events-auto">
-				Bonjour!
+				{{ t("about.hero.greeting") }}
 				<br />
-				I'm a French creative developer and designer.
+				{{ t("about.hero.title") }}
 			</h1>
 		</div>
 	</section>
@@ -37,6 +37,7 @@ import type { BadgeData } from "@/types/badge"
 import { CONTACT_EMAIL } from "@/constants/contact"
 import { readThemeColor, withAlpha } from "@/utils/theme/readThemeColor"
 
+const { t } = useI18n()
 const pageTransitionActive = usePageTransitionActive()
 
 if (import.meta.client) {
@@ -54,18 +55,25 @@ const themeLime = readThemeColor("--color-lime", "oklch(0.928 0.2202 125)")
 
 const myBadgeData: BadgeData = {
 	name: "Rémy",
-	roleType: "FULL-STACK DEV / UI-UX Designer",
+	roleType: t("about.hero.badge.role"),
 	eventCode: formatEventCode(new Date()),
 	barcodeCode: "REMY02062004",
-	date: "AVAILABLE NOW",
+	date: t("about.hero.badge.available"),
 	location: "LYON, FRANCE",
-	venue: "Open to work",
-	address: "Web · Product · Design · Dev · Branding",
+	venue: t("about.hero.badge.venue"),
+	address: t("about.hero.badge.skills"),
 	website: "www.remycanal.me",
 	email: CONTACT_EMAIL,
 	linkedin: "https://www.linkedin.com/in/remy-canal",
 	company: "Rémy Canal",
-	tagline: "Awwwards Young Jury Member",
+	tagline: t("about.hero.badge.tagline"),
+	labels: {
+		scan: t("about.hero.badge.scan"),
+		email: t("about.hero.badge.email"),
+		portfolio: t("about.hero.badge.portfolio"),
+		details: t("about.hero.badge.details"),
+		badge: t("about.hero.badge.badge"),
+	},
 	colors: {
 		cardBg: "#000000",
 		accentColor: themeLime,

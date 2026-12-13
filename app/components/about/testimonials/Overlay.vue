@@ -46,7 +46,7 @@
 						v-roll-hover="{ host: 'button' }"
 						class="sr-only sm:not-sr-only [@media(hover:hover)_and_(pointer:fine)]:not-sr-only"
 					>
-						Close
+						{{ t("overlay.close") }}
 					</span>
 
 					<span
@@ -90,7 +90,7 @@
 								:id="titleId"
 								class="font-lineal-black selection:text-lime shrink-0 text-[min(20vw,11rem)] leading-[0.82] font-normal tracking-[-0.035em] text-black uppercase selection:bg-black lg:text-[min(12vw,17vh)]"
 							>
-								<template v-for="(word, index) in words" :key="word">
+								<template v-for="(word, index) in words" :key="`${word}-${index}`">
 									<span :class="WORD_MASK_CLASS"
 										><span class="inline-block" data-rise>{{ word }}</span></span
 									>
@@ -113,6 +113,7 @@ import type UiStickerPattern from "@/components/ui/StickerPattern.vue"
 
 const open = defineModel<boolean>({ default: false })
 
+const { t } = useI18n()
 const gsap = useNuxtApp().$gsap
 
 const REVEAL_IN = 620
@@ -148,7 +149,7 @@ const interactive = ref(false)
 const stickerScale = ref(1)
 
 const done = ref(false)
-const words = computed(() => (done.value ? ["Thank", "you"] : ["Leave", "a", "note"]))
+const words = computed(() => t(done.value ? "note.thanks" : "note.title").split(" "))
 
 const rootRef = useTemplateRef<HTMLElement>("rootRef")
 const scrollRef = useTemplateRef<HTMLElement>("scrollRef")
@@ -393,7 +394,7 @@ function introContent() {
 		return
 	}
 
-	const t = INTRO_DELAY / 1000
+	const start = INTRO_DELAY / 1000
 	const rises = scroll.querySelectorAll<HTMLElement>("[data-rise]")
 	const footer = scroll.querySelector<HTMLElement>("[data-footer]")
 	const bar = footer && getComputedStyle(footer).position === "sticky" ? footer : null
@@ -414,7 +415,7 @@ function introContent() {
 			force3D: true,
 			clearProps: "transform",
 		},
-		t
+		start
 	)
 
 	if (btn) {
@@ -429,7 +430,7 @@ function introContent() {
 				force3D: true,
 				clearProps: "transform,opacity",
 			},
-			t + 0.1
+			start + 0.1
 		)
 	}
 
@@ -445,7 +446,7 @@ function introContent() {
 			force3D: true,
 			clearProps: "opacity,transform",
 		},
-		t + 0.2
+		start + 0.2
 	)
 
 	if (bar) {
@@ -459,7 +460,7 @@ function introContent() {
 				force3D: true,
 				clearProps: "transform",
 			},
-			t + 0.2
+			start + 0.2
 		)
 	}
 

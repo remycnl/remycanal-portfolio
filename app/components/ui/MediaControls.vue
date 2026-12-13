@@ -8,6 +8,8 @@ interface Props {
 
 const props = defineProps<Props>()
 
+const { t } = useI18n()
+
 const SEEK_STEP = 5
 const IDLE_DELAY = 2400
 
@@ -290,7 +292,7 @@ onBeforeUnmount(() => {
 <template>
 	<span
 		role="group"
-		aria-label="Video controls"
+		:aria-label="t('video.controls')"
 		tabindex="0"
 		:class="[
 			'group/player @container absolute inset-0 block outline-0 select-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white/70',
@@ -335,7 +337,7 @@ onBeforeUnmount(() => {
 			<button
 				type="button"
 				:class="button"
-				:aria-label="showPaused ? 'Play' : 'Pause'"
+				:aria-label="showPaused ? t('video.play') : t('video.pause')"
 				@click="togglePlay"
 			>
 				<span class="grid size-5 place-items-center">
@@ -379,7 +381,7 @@ onBeforeUnmount(() => {
 				ref="track"
 				role="slider"
 				tabindex="0"
-				aria-label="Seek"
+				:aria-label="t('video.seek')"
 				aria-valuemin="0"
 				:aria-valuemax="Math.round(duration)"
 				:aria-valuenow="second"
@@ -415,7 +417,7 @@ onBeforeUnmount(() => {
 			<button
 				type="button"
 				:class="button"
-				:aria-label="muted ? 'Unmute' : 'Mute'"
+				:aria-label="muted ? t('video.unmute') : t('video.mute')"
 				@click="toggleMute"
 			>
 				<svg
@@ -444,7 +446,7 @@ onBeforeUnmount(() => {
 			<button
 				type="button"
 				:class="button"
-				:aria-label="fullscreen ? 'Exit fullscreen' : 'Fullscreen'"
+				:aria-label="fullscreen ? t('video.exitFullscreen') : t('video.fullscreen')"
 				@click="toggleFullscreen"
 			>
 				<svg

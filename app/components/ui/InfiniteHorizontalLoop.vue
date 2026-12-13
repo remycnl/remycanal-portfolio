@@ -5,6 +5,7 @@ defineOptions({ inheritAttrs: false })
 
 const DESKTOP_MIN = 1024
 const TILT_OVERSCAN_VW = 5
+const ACCENT_SPACE = "0.3em"
 
 function nextFrames(count = 2) {
 	return new Promise<void>((resolve) => {
@@ -47,7 +48,10 @@ interface Props {
 	bg?: string
 	/** Inclinaison de la bande en degrés. Négatif : elle monte vers la droite ; positif : elle descend. */
 	rotate?: number
-	/** Trims each item to cap height and baseline so the spacing above and below the text is exactly `fitPadding`. */
+	/**
+	 * Trims each item to cap height and baseline so the spacing above and below the text is exactly `fitPadding`.
+	 * Si le texte porte des accents, l'espace du haut est d'au moins `ACCENT_SPACE`.
+	 */
 	fit?: boolean
 	/** Vertical padding applied on each side of a `fit` item. Use `em` so it scales with the font size. */
 	fitPadding?: string
@@ -74,6 +78,9 @@ const nuxtApp = useNuxtApp()
 const hasLogos = computed(() => !!props.logos?.length)
 const label = computed(() =>
 	hasLogos.value ? props.logos!.map((logo) => logo.alt).join(", ") : props.text
+)
+const hasAccent = computed(
+	() => !hasLogos.value && /[\u0300-\u030C]/.test(props.text?.normalize("NFD") ?? "")
 )
 
 const bandStyle = computed(() => {
@@ -115,11 +122,16 @@ const repeat = computed(() => {
 
 const baseDir = computed(() => (props.defaultDirection === "right" ? -1 : 1))
 
-const itemStyle = computed(() => ({
-	marginInlineEnd: props.gap,
-	paddingBlock: props.fit ? props.fitPadding : undefined,
-	gap: hasLogos.value ? props.gap : undefined,
-}))
+const itemStyle = computed(() => {
+	const padding = props.fit ? props.fitPadding : undefined
+
+	return {
+		marginInlineEnd: props.gap,
+		gap: hasLogos.value ? props.gap : undefined,
+		paddingTop: hasAccent.value ? `max(${padding ?? "0px"}, ${ACCENT_SPACE})` : padding,
+		paddingBottom: padding,
+	}
+})
 
 const { useGsapContext } = useGsap()
 

@@ -2,6 +2,8 @@
 import type { Drawing } from "~/utils/drawing"
 
 defineProps<{ strokes: Drawing; label?: string }>()
+
+const { t } = useI18n()
 </script>
 
 <template>
@@ -9,7 +11,7 @@ defineProps<{ strokes: Drawing; label?: string }>()
 		class="dv"
 		viewBox="0 0 1000 1000"
 		role="img"
-		:aria-label="label ?? 'Drawing left by a visitor'"
+		:aria-label="label ?? t('testimonials.drawingLeft')"
 	>
 		<path
 			v-for="(stroke, i) in strokes"

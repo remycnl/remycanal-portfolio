@@ -1,6 +1,8 @@
 <script setup lang="ts">
 defineProps<{ label: string }>()
 
+const { t } = useI18n()
+
 const FADE =
 	"[mask-image:linear-gradient(to_bottom,transparent,black_var(--fade-top),black_calc(100%_-_var(--fade-bottom)),transparent)]"
 
@@ -91,7 +93,7 @@ onBeforeUnmount(() => {
 			:class="canDown ? 'opacity-60' : 'opacity-0'"
 			aria-hidden="true"
 		>
-			Scroll
+			{{ t("testimonials.scroll") }}
 			<svg
 				class="size-3.5 motion-safe:animate-[testimonial-hint_1.8s_ease-in-out_infinite]"
 				viewBox="0 0 24 24"

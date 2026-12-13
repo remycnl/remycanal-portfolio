@@ -12,6 +12,8 @@ interface Testimonial {
 	avatar_url: string | null
 	approved: boolean
 	created_at: string
+	source_locale: "fr" | "en" | null
+	translations: Partial<Record<"fr" | "en", { message: string; role: string }>>
 }
 
 interface CredentialField {
@@ -25,8 +27,8 @@ interface CredentialField {
 type AdminView = "checking" | "signed-out" | "loading" | "dashboard"
 type TestimonialFilter = "pending" | "published" | "all"
 type AdminRequestOptions = {
-	method?: "PATCH" | "DELETE"
-	body?: { approved: boolean }
+	method?: "POST" | "PATCH" | "DELETE"
+	body?: object
 }
 
 definePageMeta({
@@ -35,7 +37,8 @@ definePageMeta({
 	clickEffectTheme: "lime",
 	loaderTheme: "light",
 })
-useSeoMeta({ title: "Testimonials admin", robots: "noindex, nofollow" })
+const { t, locale, setLocale } = useI18n()
+useSeoMeta({ title: () => t("admin.title"), robots: "noindex, nofollow" })
 
 const FILTERS: readonly { value: TestimonialFilter; label: string }[] = [
 	{ value: "pending", label: "To review" },
@@ -133,6 +136,7 @@ const errorMessage = ref("")
 const shownError = ref("")
 const actionId = ref<string | null>(null)
 const refreshing = ref(false)
+const editing = ref<Testimonial | null>(null)
 const pendingDelete = ref<Testimonial | null>(null)
 const deleteDialog = ref<HTMLDialogElement | null>(null)
 
@@ -202,9 +206,7 @@ async function handleRequestError(error: unknown, fallback: string) {
 		pendingDelete.value = null
 		view.value = "signed-out"
 		errorMessage.value =
-			statusCode === 403
-				? "This account no longer has access to moderation."
-				: "Your session has expired. Sign in again."
+			statusCode === 403 ? "admin.errors.access" : "admin.errors.expired"
 		return
 	}
 	errorMessage.value = fallback
@@ -217,7 +219,7 @@ async function restoreSession() {
 	const { data, error } = await client.auth.getSession()
 	if (error) {
 		view.value = "signed-out"
-		errorMessage.value = "Your session could not be restored. Please sign in again."
+		errorMessage.value = "admin.errors.restore"
 		return
 	}
 	if (!data.session) {
@@ -236,9 +238,7 @@ async function restoreSession() {
 		adminEmail.value = ""
 		view.value = "signed-out"
 		errorMessage.value =
-			statusCode === 403
-				? "This account is not allowed to administer testimonials."
-				: "The admin could not load. Check Supabase configuration and try again."
+			statusCode === 403 ? "admin.errors.forbidden" : "admin.errors.load"
 	}
 }
 
@@ -247,8 +247,7 @@ onMounted(async () => {
 	const key = config.public.supabasePublishableKey
 	if (!url || !key) {
 		view.value = "signed-out"
-		errorMessage.value =
-			"Supabase is not configured. Add the public URL and publishable key."
+		errorMessage.value = "admin.errors.config"
 		return
 	}
 
@@ -284,9 +283,7 @@ async function signIn() {
 		await client.auth.signOut()
 		adminEmail.value = ""
 		errorMessage.value =
-			getStatusCode(error) === 403
-				? "This account is not on the admin allowlist."
-				: "Sign-in failed. Check your credentials and Supabase Auth."
+			getStatusCode(error) === 403 ? "admin.errors.forbidden" : "admin.errors.signIn"
 	} finally {
 		signingIn.value = false
 	}
@@ -295,7 +292,7 @@ async function signIn() {
 async function signOut() {
 	const { error } = (await supabase.value?.auth.signOut()) ?? {}
 	if (error) {
-		errorMessage.value = "Could not sign out. Please try again."
+		errorMessage.value = "admin.errors.signOut"
 		return
 	}
 	adminEmail.value = ""
@@ -310,7 +307,7 @@ async function refreshTestimonials() {
 	try {
 		await loadTestimonials()
 	} catch (error) {
-		await handleRequestError(error, "Could not refresh testimonials. Please try again.")
+		await handleRequestError(error, "admin.errors.refresh")
 	} finally {
 		refreshing.value = false
 	}
@@ -327,7 +324,7 @@ async function setApproved(item: Testimonial, approved: boolean) {
 		item.approved = updated.approved
 		item.avatar_url = updated.avatar_url
 	} catch (error) {
-		await handleRequestError(error, "Could not update this note. Please try again.")
+		await handleRequestError(error, "admin.errors.update")
 	} finally {
 		actionId.value = null
 	}
@@ -355,7 +352,7 @@ async function deleteTestimonial() {
 		)
 		closeDeleteDialog()
 	} catch (error) {
-		await handleRequestError(error, "Could not remove this note. Please try again.")
+		await handleRequestError(error, "admin.errors.remove")
 	} finally {
 		actionId.value = null
 	}
@@ -374,7 +371,9 @@ function initials(name: string) {
 }
 
 function formatDate(value: string) {
-	return new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(value))
+	return new Intl.DateTimeFormat(locale.value, { dateStyle: "medium" }).format(
+		new Date(value)
+	)
 }
 </script>
 
@@ -389,7 +388,7 @@ function formatDate(value: string) {
 			class="font-vg5000 relative z-10 grid flex-1 place-content-center text-sm text-white/50"
 			aria-live="polite"
 		>
-			{{ view === "checking" ? "Checking session…" : "Loading…" }}
+			{{ t(view === "checking" ? "admin.checking" : "admin.loading") }}
 		</section>
 
 		<!-- Sign in -->
@@ -403,13 +402,13 @@ function formatDate(value: string) {
 				@submit.prevent="signIn"
 			>
 				<div class="flex flex-col gap-2">
-					<h1 class="font-lineal text-3xl leading-none">Sign in</h1>
-					<p class="text-sm text-white/50">Use your Supabase administrator account.</p>
+					<h1 class="font-lineal text-3xl leading-none">{{ t("admin.signIn") }}</h1>
+					<p class="text-sm text-white/50">{{ t("admin.hint") }}</p>
 				</div>
 
 				<div v-for="field in FIELDS" :key="field.name" class="group flex flex-col">
 					<label :for="inputId(field.name)" :class="LABEL_CLASS" class="mb-2.5 pl-5">
-						{{ field.label }}
+						{{ t(`admin.${field.name}`) }}
 					</label>
 					<input
 						:id="inputId(field.name)"
@@ -417,7 +416,9 @@ function formatDate(value: string) {
 						:type="field.type"
 						:name="field.name"
 						:autocomplete="field.autocomplete"
-						:placeholder="field.placeholder"
+						:placeholder="
+							field.name === 'password' ? t('admin.password') : field.placeholder
+						"
 						:disabled="signingIn"
 						:class="FIELD_CLASS"
 						required
@@ -432,7 +433,7 @@ function formatDate(value: string) {
 					>
 						<div class="min-h-0 overflow-hidden">
 							<p role="alert" :aria-hidden="!errorMessage" :class="ERROR_TEXT_CLASS">
-								{{ shownError }}
+								{{ shownError && t(shownError) }}
 							</p>
 						</div>
 					</div>
@@ -443,11 +444,11 @@ function formatDate(value: string) {
 					:class="[BUTTON_WIDE, BUTTON_PRIMARY]"
 					:disabled="signingIn"
 				>
-					{{ signingIn ? "Signing in…" : "Sign in" }}
+					{{ t(signingIn ? "admin.loading" : "admin.signIn") }}
 				</button>
 			</form>
 
-			<NuxtLink to="/" :class="LINK_CLASS">Back to portfolio</NuxtLink>
+			<NuxtLink to="/" :class="LINK_CLASS">{{ t("admin.back") }}</NuxtLink>
 		</section>
 
 		<!-- Dashboard -->
@@ -458,7 +459,9 @@ function formatDate(value: string) {
 			<div class="flex flex-col">
 				<div class="flex flex-wrap items-center justify-between gap-4">
 					<div class="min-w-0">
-						<h1 class="font-lineal text-3xl leading-none sm:text-4xl">Testimonials</h1>
+						<h1 class="font-lineal text-3xl leading-none sm:text-4xl">
+							{{ t("admin.heading") }}
+						</h1>
 						<p class="font-vg5000 mt-2 truncate text-xs text-white/50">
 							{{ adminEmail }}
 						</p>
@@ -474,14 +477,21 @@ function formatDate(value: string) {
 							:disabled="refreshing"
 							@click="refreshTestimonials"
 						>
-							{{ refreshing ? "Refreshing…" : "Refresh" }}
+							{{ t(refreshing ? "admin.loading" : "admin.refresh") }}
 						</button>
 						<button
 							type="button"
 							:class="[BUTTON_COMPACT, BUTTON_TOOLBAR]"
 							@click="signOut"
 						>
-							Sign out
+							{{ t("admin.signOut") }}
+						</button>
+						<button
+							type="button"
+							:class="[BUTTON_COMPACT, BUTTON_TOOLBAR]"
+							@click="setLocale(locale === 'fr' ? 'en' : 'fr')"
+						>
+							{{ locale === "fr" ? "EN" : "FR" }}
 						</button>
 					</div>
 				</div>
@@ -494,7 +504,7 @@ function formatDate(value: string) {
 				>
 					<div class="min-h-0 overflow-hidden">
 						<p role="alert" :aria-hidden="!errorMessage" :class="ERROR_TEXT_CLASS">
-							{{ shownError }}
+							{{ shownError && t(shownError) }}
 						</p>
 					</div>
 				</div>
@@ -503,7 +513,7 @@ function formatDate(value: string) {
 			<!-- Filtres -->
 			<nav
 				class="bg-black-light relative grid w-full grid-cols-3 rounded-xl p-1 sm:inline-grid sm:w-fit"
-				aria-label="Filter testimonials"
+				:aria-label="t('admin.filter')"
 			>
 				<span
 					class="pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-lg bg-white/10 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
@@ -521,7 +531,7 @@ function formatDate(value: string) {
 					:aria-pressed="filter === tab.value"
 					@click="filter = tab.value"
 				>
-					{{ tab.label }}
+					{{ t(`admin.${tab.value}`) }}
 					<span class="ml-1 tabular-nums opacity-50">{{ filterCount(tab.value) }}</span>
 				</button>
 			</nav>
@@ -580,12 +590,14 @@ function formatDate(value: string) {
 								aria-hidden="true"
 							/>
 							<span class="text-fit">{{
-								item.approved ? "Published" : "To review"
+								t(item.approved ? "admin.published" : "admin.pending")
 							}}</span>
 						</span>
 					</header>
 
-					<TestimonialScroll :label="`Testimonial from ${item.name}`">
+					<TestimonialScroll
+						:label="t('testimonials.card.noteFrom', { name: item.name })"
+					>
 						<div class="flex shrink-0 flex-col gap-4">
 							<p
 								v-if="item.message"
@@ -596,7 +608,7 @@ function formatDate(value: string) {
 							<AboutTestimonialsDrawingView
 								v-if="item.drawing?.length"
 								:strokes="item.drawing"
-								label="Drawing submitted with this testimonial"
+								:label="t('testimonials.card.drawingFrom', { name: item.name })"
 								class="text-lime w-full rounded-lg bg-black p-3"
 							/>
 						</div>
@@ -604,13 +616,21 @@ function formatDate(value: string) {
 
 					<footer class="flex flex-wrap gap-2">
 						<button
+							type="button"
+							:class="[BUTTON_COMPACT, BUTTON_GHOST]"
+							:disabled="!!actionId"
+							@click="editing = item"
+						>
+							{{ t("admin.edit") }}
+						</button>
+						<button
 							v-if="!item.approved"
 							type="button"
 							:class="[BUTTON_COMPACT, BUTTON_PRIMARY]"
 							:disabled="!!actionId"
 							@click="setApproved(item, true)"
 						>
-							{{ actionId === item.id ? "Saving…" : "Approve" }}
+							{{ t(actionId === item.id ? "admin.loading" : "admin.approve") }}
 						</button>
 						<button
 							v-else
@@ -619,7 +639,7 @@ function formatDate(value: string) {
 							:disabled="!!actionId"
 							@click="setApproved(item, false)"
 						>
-							{{ actionId === item.id ? "Saving…" : "Unpublish" }}
+							{{ t(actionId === item.id ? "admin.loading" : "admin.unpublish") }}
 						</button>
 						<button
 							type="button"
@@ -627,7 +647,7 @@ function formatDate(value: string) {
 							:disabled="!!actionId"
 							@click="askToDelete(item)"
 						>
-							{{ item.approved ? "Delete" : "Reject" }}
+							{{ t(item.approved ? "admin.delete" : "admin.reject") }}
 						</button>
 					</footer>
 				</article>
@@ -637,9 +657,7 @@ function formatDate(value: string) {
 				class="bg-black-light font-vg5000 rounded-xl py-16 text-center text-sm text-white/50"
 				aria-live="polite"
 			>
-				{{
-					filter === "pending" ? "Nothing to review." : "No testimonials in this view."
-				}}
+				{{ t(filter === "pending" ? "admin.nothing" : "admin.empty") }}
 			</p>
 
 			<dialog
@@ -650,11 +668,10 @@ function formatDate(value: string) {
 				@click.self="closeDeleteDialog"
 			>
 				<h2 id="delete-title" class="font-lineal text-2xl">
-					{{ pendingDelete?.approved ? "Delete this note?" : "Reject this note?" }}
+					{{ t(pendingDelete?.approved ? "admin.delete" : "admin.reject") + " ?" }}
 				</h2>
 				<p class="mt-3 text-sm leading-relaxed text-white/60">
-					The note from {{ pendingDelete?.name }} and its photo will be permanently
-					removed.
+					{{ t("admin.confirm", { name: pendingDelete?.name }) }}
 				</p>
 				<div class="mt-6 flex justify-end gap-2">
 					<button
@@ -662,7 +679,7 @@ function formatDate(value: string) {
 						:class="[BUTTON_COMPACT, BUTTON_GHOST]"
 						@click="closeDeleteDialog"
 					>
-						Cancel
+						{{ t("admin.cancel") }}
 					</button>
 					<button
 						type="button"
@@ -671,15 +688,24 @@ function formatDate(value: string) {
 						@click="deleteTestimonial"
 					>
 						{{
-							actionId === pendingDelete?.id
-								? "Removing…"
-								: pendingDelete?.approved
-									? "Delete"
-									: "Reject"
+							t(
+								actionId === pendingDelete?.id
+									? "admin.loading"
+									: pendingDelete?.approved
+										? "admin.delete"
+										: "admin.reject"
+							)
 						}}
 					</button>
 				</div>
 			</dialog>
+			<AdminTestimonialsEditor
+				v-if="editing"
+				:key="editing.id"
+				:item="editing"
+				:request="requestAdmin"
+				@close="editing = null"
+			/>
 		</section>
 	</main>
 </template>

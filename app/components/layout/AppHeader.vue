@@ -24,7 +24,7 @@
 		<div
 			ref="mobileOverlayRef"
 			:style="mobileOverlayStyle"
-			class="pointer-events-auto fixed inset-x-0 top-0 z-0 h-screen overflow-hidden overscroll-contain md:hidden"
+			class="pointer-events-auto fixed inset-x-0 top-0 z-0 h-screen overflow-hidden overscroll-contain lg:hidden"
 		>
 			<UiPixelReveal
 				:active="overlayActive"
@@ -47,7 +47,7 @@
 					v-for="(link, index) in links"
 					:key="link.to"
 					:ref="(el) => setMobileLinkRef(el, index)"
-					:to="link.to"
+					:to="localePath(link.to)"
 					class="pointer-events-none relative z-10 inline-block uppercase opacity-0"
 					@pointerdown="onMobileLinkPress(index)"
 					@pointerup="onMobileLinkRelease(index, $event)"
@@ -56,7 +56,7 @@
 					@click="onMobileLinkClick"
 				>
 					<UiOutlineText
-						:text="link.label"
+						:text="t(link.key)"
 						:active="isActive(link)"
 						font-class="font-lineal-heavy text-4xl leading-none text-white sm:text-5xl"
 					/>
@@ -67,6 +67,12 @@
 						{{ String(index + 1).padStart(2, "0") }}
 					</span>
 				</NuxtLink>
+				<UiLangSwitcher
+					:ref="(el) => setMobileLinkRef(el, links.length)"
+					variant="mobile"
+					class="pointer-events-none relative z-10 mt-4 opacity-0"
+					@navigate="onMobileLinkClick"
+				/>
 			</div>
 		</div>
 
@@ -80,9 +86,9 @@
 			"
 			class="pointer-events-auto relative z-10 flex flex-col overflow-hidden rounded-lg border px-6 py-2.5 transition-[background-color,border-color,color,padding-left,padding-right] duration-400 lg:hover:px-10"
 		>
-			<div class="flex items-center justify-between gap-10 md:justify-start">
+			<div class="flex items-center justify-between gap-10 lg:justify-start">
 				<NuxtLink
-					to="/"
+					:to="localePath('/')"
 					class="flex max-h-8 max-w-8 shrink-0 items-center justify-center select-none"
 					@contextmenu.prevent
 					@click="closeMenu"
@@ -123,12 +129,12 @@
 				</NuxtLink>
 
 				<nav
-					class="font-lineal-bold hidden shrink-0 items-center gap-7 tracking-wide text-white uppercase md:flex"
+					class="font-lineal-bold hidden shrink-0 items-center gap-7 tracking-wide text-white uppercase lg:flex"
 				>
 					<NuxtLink
 						v-for="link in links"
 						:key="link.to"
-						:to="link.to"
+						:to="localePath(link.to)"
 						v-roll-hover
 						class="hover:text-lime lg:hover:text-gray-light focus-visible:text-lime relative block transition-colors duration-300"
 						:class="{ 'text-lime lg:hover:text-lime!': isActive(link) }"
@@ -137,15 +143,19 @@
 						@pointerleave="onLinkRelease"
 						@pointercancel="onLinkRelease"
 					>
-						{{ link.label }}
+						{{ t(link.key) }}
 					</NuxtLink>
 				</nav>
+
+				<div class="border-black-light hidden h-5 items-center border-l pl-6 lg:flex">
+					<UiLangSwitcher variant="desktop" />
+				</div>
 
 				<button
 					ref="menuBtnRef"
 					:class="open ? 'text-black-light' : 'text-white'"
-					class="relative flex h-8 w-8 items-center justify-center self-center md:hidden"
-					aria-label="Menu"
+					class="relative flex h-8 w-8 items-center justify-center self-center lg:hidden"
+					:aria-label="t('nav.menu')"
 					:aria-expanded="open"
 					@click="toggleMenu"
 					@pointerdown="onMenuIconPress"
@@ -175,15 +185,17 @@
 import type UiStickerPattern from "@/components/ui/StickerPattern.vue"
 
 const activePath = useActivePath()
+const { t } = useI18n()
+const localePath = useLocalePath()
 
 const links = [
-	{ to: "/", label: "Home" },
-	{ to: "/about", label: "About" },
-	{ to: "/work", label: "Work" },
-	{ to: "/playground", label: "Playground" },
-	{ to: "/resume", label: "Resume" },
-	{ to: "/blog", label: "Blog" },
-	{ to: "/contact", label: "Contact" },
+	{ to: "/", key: "nav.home" },
+	{ to: "/about", key: "nav.about" },
+	{ to: "/work", key: "nav.work" },
+	{ to: "/playground", key: "nav.playground" },
+	{ to: "/resume", key: "nav.resume" },
+	{ to: "/blog", key: "nav.blog" },
+	{ to: "/contact", key: "nav.contact" },
 ]
 
 const stickerSrcs = [
@@ -194,10 +206,13 @@ const stickerSrcs = [
 	"/stickers/computer_violet.svg",
 ]
 
+const trimSlash = (p: string) => (p.length > 1 ? p.replace(/\/$/, "") : p)
+
 function isActive(link: { to: string }) {
-	const path = activePath.value
-	if (link.to === "/") return path === "/"
-	return path === link.to || path.startsWith(`${link.to}/`)
+	const path = trimSlash(activePath.value)
+	const target = trimSlash(localePath(link.to))
+	if (link.to === "/") return path === target
+	return path === target || path.startsWith(`${target}/`)
 }
 
 const MOBILE_REVEAL_IN = 620

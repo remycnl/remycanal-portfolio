@@ -1,5 +1,10 @@
 <script lang="ts" setup>
 import { formatPostLabel } from "@/utils/content"
+import { useContentCollection } from "@/composables/useContentCollection"
+
+const { collection } = useContentCollection()
+const { t, locale } = useI18n()
+const localePath = useLocalePath()
 
 definePageMeta({
 	transitionBase: "var(--color-white)",
@@ -8,10 +13,15 @@ definePageMeta({
 	loaderTheme: "dark",
 })
 
+usePageSeo({
+	title: t("blog.seo.title"),
+	description: t("blog.seo.description"),
+})
+
 const { data: posts, error } = await useAsyncData(
-	"blog-posts",
+	`blog-posts-${locale.value}`,
 	() =>
-		queryCollection("blog")
+		queryCollection(collection("blog"))
 			.order("comingSoon", "DESC")
 			.order("date", "DESC")
 			.order("title", "ASC")
@@ -21,24 +31,15 @@ const { data: posts, error } = await useAsyncData(
 )
 
 const { loopRef, loopStyle } = useLoopHeight()
-const router = useRouter()
-const titleTag = computed(() =>
-	router.currentRoute.value.path.replace(/\/+$/, "") === "/blog" ? "h1" : "h2"
-)
 
-usePageSeo({
-	title: "Blog | Design, Development & Digital Products",
-	description:
-		"Notes from Rémy Canal on interface design, creative development, Nuxt, motion and the ideas shaping digital products.",
-	keywords: [
-		"web design articles",
-		"creative development",
-		"Nuxt",
-		"interface design",
-		"motion design",
-		"digital products",
-	],
-})
+const router = useRouter()
+const trimSlash = (path: string) => path.replace(/\/+$/, "") || "/"
+
+const titleTag = computed(() =>
+	trimSlash(router.currentRoute.value.path) === trimSlash(localePath("/blog"))
+		? "h1"
+		: "h2"
+)
 </script>
 
 <template>
@@ -55,16 +56,20 @@ usePageSeo({
 				'/stickers/computer_violet.svg',
 			]"
 		>
-			<template #title>Welcome to my blog.<br />Side quests included.</template>
+			<template #title>
+				{{ t("blog.header.titleLine1") }}<br />{{ t("blog.header.titleLine2") }}
+			</template>
 			<template #description>
-				I also have thoughts...<br />Occasionally, I write them down.
+				{{ t("blog.header.descriptionLine1") }}<br />{{
+					t("blog.header.descriptionLine2")
+				}}
 			</template>
 		</UiPageHeader>
 
 		<div class="relative z-10 flex flex-1 flex-col bg-white">
 			<UiInfiniteHorizontalLoop
 				:ref="loopRef"
-				text="Blog"
+				:text="t('nav.blog')"
 				class="text-gray-light relative z-10 pt-4 [word-spacing:1em]"
 			/>
 			<UiCardGrid
@@ -73,16 +78,16 @@ usePageSeo({
 				:error="Boolean(error)"
 				theme="white"
 				tint="violet"
-				label="Read article"
-				press-label="Open article"
-				error-title="The articles could not be loaded."
-				empty-text="No articles published yet."
+				:label="t('blog.grid.label')"
+				:press-label="t('blog.grid.pressLabel')"
+				:error-title="t('blog.grid.error')"
+				:empty-text="t('blog.grid.empty')"
 			>
 				<UiCard
 					:title="item.title"
 					title-tag="h2"
 					:image="item.image"
-					:date="formatPostLabel(item)"
+					:date="formatPostLabel(item, t('blog.comingSoon'))"
 					:href="item.path"
 					overlay
 					:class="cellClass"

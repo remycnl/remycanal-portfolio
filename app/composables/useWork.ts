@@ -1,8 +1,10 @@
 export function useWork() {
+	const { t } = useI18n()
+
 	const interaction = useBadgeInteraction({
-		label: "See more",
-		pressLabel: "Open project",
-		loadingLabel: "Opening...",
+		label: () => t("featured.view"),
+		pressLabel: () => t("featured.press"),
+		loadingLabel: () => t("featured.loading"),
 		loadingOnOpen: false,
 	})
 

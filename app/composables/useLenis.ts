@@ -1,6 +1,6 @@
 import type Lenis from "lenis"
 
-export function useLenis() {
+export function useLenis(): Lenis {
 	const { $lenis } = useNuxtApp()
-	return $lenis as Lenis | undefined
+	return $lenis
 }

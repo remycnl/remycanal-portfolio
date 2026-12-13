@@ -1,4 +1,10 @@
 <script lang="ts" setup>
+import { useContentCollection } from "@/composables/useContentCollection"
+
+const { collection } = useContentCollection()
+const { t, locale } = useI18n()
+const localePath = useLocalePath()
+
 interface PlaygroundCard {
 	path: string
 	title: string
@@ -17,15 +23,20 @@ definePageMeta({
 	loaderTheme: "light",
 })
 
+usePageSeo({
+	title: t("playground.seo.title"),
+	description: t("playground.seo.description"),
+})
+
 function toDimension(value: unknown): number | undefined {
 	const number = Number(value)
 	return Number.isFinite(number) && number > 0 ? number : undefined
 }
 
 const { data: items, error } = await useAsyncData<PlaygroundCard[]>(
-	"playground",
+	`playground-${locale.value}`,
 	async () => {
-		const entries = await queryCollection("playground")
+		const entries = await queryCollection(collection("playground"))
 			.order("date", "DESC")
 			.select("path", "title", "date", "image", "width", "height")
 			.all()
@@ -43,31 +54,29 @@ const { data: items, error } = await useAsyncData<PlaygroundCard[]>(
 )
 
 const { loopRef, loopStyle } = useLoopHeight()
+
 const router = useRouter()
+const trimSlash = (path: string) => path.replace(/\/+$/, "") || "/"
+
 const titleTag = computed(() =>
-	router.currentRoute.value.path.replace(/\/+$/, "") === "/playground" ? "h1" : "h2"
+	trimSlash(router.currentRoute.value.path) === trimSlash(localePath("/playground"))
+		? "h1"
+		: "h2"
 )
 
-const dateFormatter = new Intl.DateTimeFormat("en", { month: "short", year: "numeric" })
-const formatDate = (date: string) => dateFormatter.format(new Date(date))
+const dateFormatter = computed(
+	() =>
+		new Intl.DateTimeFormat(locale.value, {
+			month: "short",
+			year: "numeric",
+			timeZone: "UTC",
+		})
+)
+const formatDate = (date: string) => dateFormatter.value.format(new Date(date))
 
 function ratioOf(item: PlaygroundCard) {
 	return item.width && item.height ? item.width / item.height : undefined
 }
-
-usePageSeo({
-	title: "Playground | Design Experiments & Creative Coding",
-	description:
-		"Visual experiments, logo studies, posters and side projects by Rémy Canal exploring art direction, design and creative coding.",
-	keywords: [
-		"creative coding",
-		"design experiments",
-		"logo design",
-		"poster design",
-		"art direction",
-		"visual design",
-	],
-})
 </script>
 
 <template>
@@ -88,16 +97,22 @@ usePageSeo({
 				'/stickers/computer_lime.svg',
 			]"
 		>
-			<template #title>Just things<br />I make.</template>
+			<template #title>
+				{{ t("playground.header.titleLine1") }}<br />{{
+					t("playground.header.titleLine2")
+				}}
+			</template>
 			<template #description>
-				Experiments, sketches <br />and everything in between.
+				{{ t("playground.header.descriptionLine1") }}<br />{{
+					t("playground.header.descriptionLine2")
+				}}
 			</template>
 		</UiPageHeader>
 
 		<div class="relative z-10 flex flex-1 flex-col bg-black">
 			<UiInfiniteHorizontalLoop
 				:ref="loopRef"
-				text="Playground"
+				:text="t('nav.playground')"
 				class="text-black-light relative z-10 pt-4 [word-spacing:1em]"
 			/>
 			<UiCardGrid
@@ -107,10 +122,10 @@ usePageSeo({
 				:error="Boolean(error)"
 				theme="black"
 				tint="lime"
-				label="See more"
-				press-label="Open"
-				error-title="The playground could not be loaded."
-				empty-text="Nothing here yet."
+				:label="t('playground.grid.label')"
+				:press-label="t('playground.grid.pressLabel')"
+				:error-title="t('playground.grid.error')"
+				:empty-text="t('playground.grid.empty')"
 			>
 				<UiCard
 					:title="item.title"

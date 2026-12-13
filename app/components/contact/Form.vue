@@ -5,14 +5,14 @@ type FieldName = TextFieldName | "message" | "consent"
 
 interface TextField {
 	name: TextFieldName
-	label: string
 	type: "text" | "email"
-	placeholder: string
 	autocomplete: string
 	autocapitalize: "words" | "sentences" | "off"
 	maxlength: number
 	wide?: boolean
 }
+
+const { t } = useI18n()
 
 const MESSAGE_MIN = 10
 const MESSAGE_MAX = 5000
@@ -34,27 +34,21 @@ const errorId = (name: FieldName) => `contact-${name}-error`
 const FIELDS: readonly TextField[] = [
 	{
 		name: "name",
-		label: "Name",
 		type: "text",
-		placeholder: "What should I call you?",
 		autocomplete: "name",
 		autocapitalize: "words",
 		maxlength: 100,
 	},
 	{
 		name: "email",
-		label: "Email",
 		type: "email",
-		placeholder: "Where can I reach you?",
 		autocomplete: "email",
 		autocapitalize: "off",
 		maxlength: 200,
 	},
 	{
 		name: "subject",
-		label: "Subject",
 		type: "text",
-		placeholder: "What's on your mind?",
 		autocomplete: "off",
 		autocapitalize: "sentences",
 		maxlength: 150,
@@ -96,12 +90,11 @@ const ERROR_BASE_CLASS =
 	"font-vg5000 box-fit w-fit rounded-sm bg-black text-xs text-white"
 const ERROR_TEXT_CLASS = `${ERROR_BASE_CLASS} mt-3`
 
-const ERROR_DEFAULT =
-	"Your message didn't go through. Check your connection and try again."
+const ERROR_DEFAULT_KEY = "contact.form.errors.default"
 
-const ERROR_MESSAGES: Partial<Record<number, string>> = {
-	400: "Something looks off in the form. Check your fields and try again.",
-	429: "Too many attempts. Please wait a few minutes and try again.",
+const ERROR_KEYS: Partial<Record<number, string>> = {
+	400: "contact.form.errors.badRequest",
+	429: "contact.form.errors.tooMany",
 }
 
 const createForm = () => ({ name: "", email: "", subject: "", message: "", website: "" })
@@ -111,25 +104,25 @@ const consent = ref(false)
 const submitted = ref(false)
 const status = ref<Status>("idle")
 const sentName = ref("")
-const errorMessage = ref(ERROR_DEFAULT)
+const errorKey = ref(ERROR_DEFAULT_KEY)
 const lockedHeight = ref<string>()
 
 const isLoading = computed(() => status.value === "loading")
 
 function emailError(value: string) {
-	if (!value) return "I need an email to write back."
-	return EMAIL_RE.test(value) ? "" : "That email doesn't look right."
+	if (!value) return t("contact.form.errors.emailRequired")
+	return EMAIL_RE.test(value) ? "" : t("contact.form.errors.emailInvalid")
 }
 
 const errors = computed<Record<FieldName, string>>(() => ({
-	name: form.name.trim() ? "" : "Even a nickname works.",
+	name: form.name.trim() ? "" : t("contact.form.errors.name"),
 	email: emailError(form.email.trim()),
-	subject: form.subject.trim() ? "" : "Give it a short title.",
+	subject: form.subject.trim() ? "" : t("contact.form.errors.subject"),
 	message:
 		form.message.trim().length >= MESSAGE_MIN
 			? ""
-			: `A little more, please. ${MESSAGE_MIN} characters minimum.`,
-	consent: consent.value ? "" : "I need your OK to reply to you.",
+			: t("contact.form.errors.messageMin", { min: MESSAGE_MIN }),
+	consent: consent.value ? "" : t("contact.form.errors.consent"),
 }))
 
 const errorOf = (name: FieldName) => (submitted.value ? errors.value[name] : "")
@@ -193,7 +186,7 @@ async function submit() {
 	} catch (error) {
 		const code = (error as { statusCode?: number }).statusCode ?? 0
 
-		errorMessage.value = ERROR_MESSAGES[code] ?? ERROR_DEFAULT
+		errorKey.value = ERROR_KEYS[code] ?? ERROR_DEFAULT_KEY
 		status.value = "error"
 	}
 }
@@ -239,7 +232,7 @@ function onAfterEnter() {
 					tabindex="-1"
 					class="font-lineal text-4xl text-white outline-none sm:text-5xl"
 				>
-					Message sent!
+					{{ t("contact.form.success.title") }}
 				</h2>
 
 				<p
@@ -247,8 +240,11 @@ function onAfterEnter() {
 					data-motion="self"
 					class="font-vg5000 text-sm text-white/70"
 				>
-					Thanks{{ sentName ? ` ${sentName}` : "" }}, I'll get back to you by email as
-					soon as possible.
+					{{
+						sentName
+							? t("contact.form.success.withName", { name: sentName })
+							: t("contact.form.success.withoutName")
+					}}
 				</p>
 
 				<button
@@ -258,7 +254,7 @@ function onAfterEnter() {
 					class="font-vg5000 text-sm text-white/70 underline underline-offset-4 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
 					@click="status = 'idle'"
 				>
-					Send another message
+					{{ t("contact.form.success.again") }}
 				</button>
 			</div>
 
@@ -266,7 +262,7 @@ function onAfterEnter() {
 				v-else
 				key="form"
 				novalidate
-				aria-label="Contact form"
+				:aria-label="t('contact.form.aria')"
 				:aria-busy="isLoading"
 				class="flex flex-col gap-8"
 				@submit.prevent="submit"
@@ -280,7 +276,7 @@ function onAfterEnter() {
 						class="group flex flex-col"
 					>
 						<label :for="inputId(field.name)" :class="LABEL_CLASS" class="mb-2.5 pl-5">
-							{{ field.label }}
+							{{ t(`contact.form.${field.name}.label`) }}
 						</label>
 						<input
 							:id="inputId(field.name)"
@@ -290,7 +286,7 @@ function onAfterEnter() {
 							:autocomplete="field.autocomplete"
 							:autocapitalize="field.autocapitalize"
 							:spellcheck="field.type !== 'email'"
-							:placeholder="field.placeholder"
+							:placeholder="t(`contact.form.${field.name}.placeholder`)"
 							:maxlength="field.maxlength"
 							:aria-invalid="invalidOf(field.name)"
 							:aria-describedby="describedBy(field.name)"
@@ -318,7 +314,9 @@ function onAfterEnter() {
 
 					<div data-motion class="group flex flex-col sm:col-span-2">
 						<div class="mb-2.5 flex items-baseline justify-between gap-4 px-5">
-							<label :for="inputId('message')" :class="LABEL_CLASS">Message</label>
+							<label :for="inputId('message')" :class="LABEL_CLASS">{{
+								t("contact.form.message.label")
+							}}</label>
 							<span
 								v-if="form.message.length >= COUNTER_THRESHOLD"
 								class="font-vg5000 text-xs text-white/70 tabular-nums"
@@ -330,7 +328,7 @@ function onAfterEnter() {
 							:id="inputId('message')"
 							v-model="form.message"
 							name="message"
-							placeholder="Sell me your dream!"
+							:placeholder="t('contact.form.message.placeholder')"
 							rows="6"
 							autocomplete="off"
 							autocapitalize="sentences"
@@ -405,7 +403,7 @@ function onAfterEnter() {
 								/>
 							</svg>
 						</span>
-						I agree to the use of my personal data to process my inquiry.
+						{{ t("contact.form.consent") }}
 					</label>
 
 					<div
@@ -437,7 +435,7 @@ function onAfterEnter() {
 							text="violet"
 							icon="violet"
 							:nuxtlink="false"
-							:label="isLoading ? 'Sending…' : 'Send message'"
+							:label="isLoading ? t('contact.form.sending') : t('contact.form.send')"
 							:aria-disabled="isLoading"
 							class="aria-disabled:cursor-wait aria-disabled:opacity-60"
 						/>
@@ -456,7 +454,7 @@ function onAfterEnter() {
 						:class="ERROR_BASE_CLASS"
 						class="origin-left"
 					>
-						{{ errorMessage }}
+						{{ t(errorKey) }}
 					</p>
 				</Transition>
 			</form>

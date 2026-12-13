@@ -11,7 +11,7 @@
 					}"
 					class="text-base/relaxed text-pretty"
 				>
-					Here's what "crafting" looks like in practice.
+					{{ t("work.intro.title") }}
 				</component>
 
 				<div
@@ -21,28 +21,24 @@
 					}"
 					class="text-gray-dark flex max-w-[44ch] flex-col gap-4 text-base/relaxed text-pretty"
 				>
-					<p>
-						A selection of client builds, web platforms, and full-stack projects designed
-						and engineered for production.
-					</p>
-					<p>Scroll down and click on whatever catches your eye.</p>
-					<p>
-						For raw visual ideas, UI explorations, and smaller side projects, jump over to
-						the
-						<NuxtLink
-							to="/playground"
-							class="decoration-gray-dark text-white underline underline-offset-4 transition-colors hover:decoration-current"
-							>Playground</NuxtLink
-						>.
-					</p>
-					<p>
-						Every project starts somehow.
-						<NuxtLink
-							to="/contact"
-							class="decoration-gray-dark text-white underline underline-offset-4 transition-colors hover:decoration-current"
-							>Let's connect</NuxtLink
-						>.
-					</p>
+					<p>{{ t("work.intro.lead") }}</p>
+					<p>{{ t("work.intro.scroll") }}</p>
+
+					<i18n-t keypath="work.intro.playground" tag="p">
+						<template #link>
+							<NuxtLink :to="localePath('/playground')" :class="INLINE_LINK">
+								{{ t("nav.playground") }}
+							</NuxtLink>
+						</template>
+					</i18n-t>
+
+					<i18n-t keypath="work.intro.contact" tag="p">
+						<template #link>
+							<NuxtLink :to="localePath('/contact')" :class="INLINE_LINK">
+								{{ t("work.intro.contactLink") }}
+							</NuxtLink>
+						</template>
+					</i18n-t>
 				</div>
 
 				<p
@@ -51,7 +47,7 @@
 					}"
 					class="text-gray-dark text-sm"
 				>
-					{{ items.length }} projects for now, and counting.
+					{{ t("work.count", items.length) }}
 				</p>
 			</aside>
 
@@ -151,12 +147,17 @@
 </template>
 
 <script lang="ts" setup>
-import type { WorkCollectionItem } from "@nuxt/content"
+import type { WorkEnCollectionItem } from "@nuxt/content"
 import { workToneText } from "@/utils/work.ts"
 import { isPlainClick } from "@/utils/isPlainClick"
+import { useContentCollection } from "@/composables/useContentCollection"
+
+const { collection } = useContentCollection()
+const { t, locale } = useI18n()
+const localePath = useLocalePath()
 
 type Project = Pick<
-	WorkCollectionItem,
+	WorkEnCollectionItem,
 	"path" | "title" | "date" | "tone" | "image" | "tags"
 >
 type RowSize = 1 | 2 | 3
@@ -180,23 +181,14 @@ definePageMeta({
 })
 
 usePageSeo({
-	title: "Selected Work | Web Design & Development",
-	description:
-		"Selected web design and development by Rémy Canal, spanning digital products, e-commerce and distinctive brand-led websites.",
-	keywords: [
-		"web design portfolio",
-		"web development portfolio",
-		"digital product design",
-		"e-commerce design",
-		"UI/UX design",
-		"creative developer Lyon",
-	],
+	title: t("work.seo.title"),
+	description: t("work.seo.description"),
 })
 
 const { data: projects } = await useAsyncData(
-	"work-projects",
+	`work-projects-${locale.value}`,
 	() =>
-		queryCollection("work")
+		queryCollection(collection("work"))
 			.order("date", "DESC")
 			.select("path", "title", "date", "tone", "image", "tags")
 			.all(),
@@ -204,9 +196,16 @@ const { data: projects } = await useAsyncData(
 )
 
 const router = useRouter()
+const trimSlash = (path: string) => path.replace(/\/+$/, "") || "/"
+
 const titleTag = computed(() =>
-	router.currentRoute.value.path.replace(/\/+$/, "") === "/work" ? "h1" : "h2"
+	trimSlash(router.currentRoute.value.path) === trimSlash(localePath("/work"))
+		? "h1"
+		: "h2"
 )
+
+const INLINE_LINK =
+	"decoration-gray-dark text-white underline underline-offset-4 transition-colors hover:decoration-current"
 
 const {
 	badge: workBadge,

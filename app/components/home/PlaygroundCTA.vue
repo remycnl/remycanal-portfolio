@@ -9,7 +9,7 @@
 
 		<NuxtLink
 			v-text-reveal="{ childStagger: 0.15, theme: 'violet' }"
-			:to="TARGET"
+			:to="target"
 			class="group relative z-10 inline-flex w-fit flex-col items-start gap-[0.2em] text-[clamp(1.75rem,8.5vw,4.5rem)] text-black"
 			@pointerenter="onEnter"
 			@pointerleave="onLeave"
@@ -24,7 +24,7 @@
 				data-text-reveal-block
 				class="font-lineal-heavy text-fit tracking-tight will-change-transform"
 			>
-				And a few
+				{{ t("home.playground.lead") }}
 			</span>
 
 			<span
@@ -36,7 +36,7 @@
 					data-text-reveal-block
 					class="font-lineal-heavy text-fit tracking-tight will-change-transform"
 				>
-					more things...
+					{{ t("home.playground.text") }}
 				</span>
 
 				<span
@@ -71,7 +71,10 @@
 <script setup lang="ts">
 type Tl = gsap.core.Timeline
 
-const TARGET = "/playground"
+const { t } = useI18n()
+const localePath = useLocalePath()
+
+const target = localePath("/playground")
 
 const leadRef = ref<HTMLElement | null>(null)
 const rowRef = ref<HTMLElement | null>(null)
@@ -250,7 +253,7 @@ function onClick(e: MouseEvent) {
 		release?.()
 		return
 	}
-	if (click?.(() => navigateTo(TARGET))) {
+	if (click?.(() => navigateTo(target))) {
 		e.preventDefault()
 		e.stopImmediatePropagation()
 	}

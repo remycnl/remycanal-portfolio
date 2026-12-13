@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import { CHARACTER_SLOT_CLASSES } from "@/constants/character"
+import { useContentCollection } from "@/composables/useContentCollection"
+
+const { collection } = useContentCollection()
+const { t, locale } = useI18n()
+const localePath = useLocalePath()
 
 const MASCOT = "/stickers/characterFull_lime.svg"
 
@@ -55,7 +60,9 @@ onMounted(() => {
 	today.value = currentMonth()
 })
 
-const { data } = await useAsyncData("resume-cv", () => queryCollection("resume").first())
+const { data } = await useAsyncData(`resume-cv-${locale.value}`, () =>
+	queryCollection(collection("resume")).first()
+)
 
 if (!data.value) {
 	throw createError({
@@ -76,7 +83,7 @@ const resume = computed(() => {
 		education: cv?.education ?? [],
 		experience: (cv?.experience ?? []).map((job) => ({
 			...job,
-			period: describePeriod(job.period, today.value),
+			period: describePeriod(job.period, today.value, locale.value),
 		})),
 		toolbox: {
 			featured: cv?.toolbox.featured ?? [],
@@ -141,12 +148,12 @@ const resume = computed(() => {
 					v-text-reveal
 					class="font-lineal-black text-[clamp(2.5rem,11.5vw,6.5rem)] leading-none tracking-[-0.01em] uppercase lg:text-[clamp(3.5rem,7.4vw,9rem)]"
 				>
-					My Resume
+					{{ t("resume.cv.title") }}
 				</h2>
 			</div>
 		</header>
 
-		<ResumeCvSection v-if="resume.education.length" title="Education">
+		<ResumeCvSection v-if="resume.education.length" :title="t('resume.cv.education')">
 			<ul class="flex flex-col gap-8 sm:gap-12">
 				<li v-for="item in resume.education" :key="item.logo">
 					<ResumeCvEntry
@@ -174,7 +181,7 @@ const resume = computed(() => {
 			</ul>
 		</ResumeCvSection>
 
-		<ResumeCvSection v-if="resume.experience.length" title="Experience">
+		<ResumeCvSection v-if="resume.experience.length" :title="t('resume.cv.experience')">
 			<ul class="flex flex-col gap-8 sm:gap-12">
 				<li v-for="job in resume.experience" :key="job.logo">
 					<ResumeCvEntry
@@ -192,8 +199,11 @@ const resume = computed(() => {
 
 						<template #meta>
 							<span
-								>{{ job.period.start }} - <em v-if="!job.period.end">Now</em
-								><template v-else>{{ job.period.end }}</template></span
+								>{{ job.period.start }} -
+								<em v-if="!job.period.end">{{ t("resume.cv.now") }}</em><template
+									v-else
+									>{{ job.period.end }}</template
+								></span
 							>
 							<span aria-hidden="true" class="font-vg5000 text-[0.7em]">•</span>
 							<span>{{ job.period.duration }}</span>
@@ -207,11 +217,11 @@ const resume = computed(() => {
 			</ul>
 		</ResumeCvSection>
 
-		<ResumeCvSection title="Toolbox">
+		<ResumeCvSection :title="t('resume.cv.toolbox')">
 			<ResumeCvToolbox :featured="resume.toolbox.featured" :more="resume.toolbox.more" />
 		</ResumeCvSection>
 
-		<ResumeCvSection v-if="resume.awards.length" title="Awards">
+		<ResumeCvSection v-if="resume.awards.length" :title="t('resume.cv.awards')">
 			<ul class="flex flex-col gap-8 sm:gap-12">
 				<li v-for="award in resume.awards" :key="award.title + award.date">
 					<ResumeCvEntry
@@ -226,25 +236,25 @@ const resume = computed(() => {
 						</template>
 
 						<template #meta>
-							<span>{{ formatMonth(award.date, "long") }}</span>
+							<span>{{ formatMonth(award.date, "long", locale) }}</span>
 						</template>
 					</ResumeCvEntry>
 				</li>
 			</ul>
 		</ResumeCvSection>
 
-		<ResumeCvSection v-if="resume.languages" title="Languages">
+		<ResumeCvSection v-if="resume.languages" :title="t('resume.cv.languages')">
 			<p class="text-gray-dark/60 text-sm italic sm:text-xl">{{ resume.languages }}</p>
 		</ResumeCvSection>
 
 		<ResumeCvSection>
 			<UiAnimatedButton
-				label="Have a spot for me on your team?"
+				:label="t('resume.cv.cta')"
 				bubble="lime"
 				pill="black"
 				text="white"
 				icon="black"
-				to="/contact"
+				:to="localePath('/contact')"
 			/>
 		</ResumeCvSection>
 	</div>

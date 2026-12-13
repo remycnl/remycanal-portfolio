@@ -74,6 +74,8 @@ defineProps<{
 	awards: Award[]
 }>()
 
+const { t } = useI18n()
+
 const TOUCH_HOLD = 0.18
 
 const layers = [{ clone: false }, { clone: true }]
@@ -88,7 +90,7 @@ const badge = computed<BadgeProps>(() => ({
 	textColor: "var(--color-black)",
 	active: badgeActive.value,
 	state: badgePressed.value ? "press" : "view",
-	labels: { press: "View" },
+	labels: { press: t("about.awards.view") },
 }))
 
 useGsapContext(({ gsap }) => {

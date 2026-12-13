@@ -1,5 +1,9 @@
 <script lang="ts" setup>
 import type { MetaItem } from "@/components/layout/OverlayMeta.vue"
+import { useContentCollection } from "@/composables/useContentCollection"
+
+const { collection } = useContentCollection()
+const { t, locale } = useI18n()
 
 definePageMeta({
 	footerTheme: "lime",
@@ -14,19 +18,19 @@ definePageMeta({
 const route = useRoute()
 
 const { data: item, error } = await useAsyncData(`playground-${route.path}`, () =>
-	queryCollection("playground").path(route.path).first()
+	queryCollection(collection("playground")).path(route.path).first()
 )
 
 if (error.value || !item.value) throw notFound()
 
-const next = await useNextEntry("playground")
+const next = await useNextEntry(collection("playground"))
 
 const date = new Date(item.value.date)
 
 const meta: MetaItem[] = [
 	{
-		label: "Date",
-		value: new Intl.DateTimeFormat("en", {
+		label: t("meta.date"),
+		value: new Intl.DateTimeFormat(locale.value, {
 			day: "numeric",
 			month: "long",
 			year: "numeric",

@@ -19,6 +19,14 @@ export interface ResumeTool {
 	background?: string
 }
 
+const DURATION_UNITS: Record<
+	string,
+	{ year: [string, string]; month: [string, string] }
+> = {
+	en: { year: ["yr", "yrs"], month: ["mo", "mos"] },
+	fr: { year: ["an", "ans"], month: ["mois", "mois"] },
+}
+
 const toMonthIndex = (month: string) => {
 	const [year = 0, m = 1] = month.split("-").map(Number)
 
@@ -28,38 +36,43 @@ const toMonthIndex = (month: string) => {
 export const currentMonth = (date = new Date()) =>
 	`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`
 
-export const formatMonth = (month: string, style: "short" | "long" = "short") => {
+export const formatMonth = (
+	month: string,
+	style: "short" | "long" = "short",
+	locale = "en"
+) => {
 	const [year = 0, m = 1] = month.split("-").map(Number)
 
-	return new Intl.DateTimeFormat("en-US", {
+	return new Intl.DateTimeFormat(locale, {
 		month: style,
 		year: "numeric",
 		timeZone: "UTC",
 	}).format(new Date(Date.UTC(year, m - 1, 1)))
 }
 
-export const formatDuration = (period: ResumePeriod, today: string) => {
+export const formatDuration = (period: ResumePeriod, today: string, locale = "en") => {
 	const total = toMonthIndex(period.end ?? today) - toMonthIndex(period.start) + 1
 
 	if (total < 1) {
 		return ""
 	}
 
+	const units = DURATION_UNITS[locale] ?? DURATION_UNITS.en!
 	const years = Math.floor(total / 12)
 	const months = total % 12
 
 	return [
-		years > 0 ? `${years} ${years > 1 ? "yrs" : "yr"}` : "",
-		months > 0 ? `${months} ${months > 1 ? "mos" : "mo"}` : "",
+		years > 0 ? `${years} ${units.year[years > 1 ? 1 : 0]}` : "",
+		months > 0 ? `${months} ${units.month[months > 1 ? 1 : 0]}` : "",
 	]
 		.filter(Boolean)
 		.join(" ")
 }
 
-export const describePeriod = (period: ResumePeriod, today: string) => ({
-	start: formatMonth(period.start),
-	end: period.end ? formatMonth(period.end) : null,
-	duration: formatDuration(period, today),
+export const describePeriod = (period: ResumePeriod, today: string, locale = "en") => ({
+	start: formatMonth(period.start, "short", locale),
+	end: period.end ? formatMonth(period.end, "short", locale) : null,
+	duration: formatDuration(period, today, locale),
 })
 
 export const fileExtension = (href: string) => {

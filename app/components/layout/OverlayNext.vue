@@ -299,10 +299,11 @@ import type { NextEntry } from "@/composables/useNextEntry"
 
 const props = defineProps<{ next: NextEntry }>()
 
+const { t } = useI18n()
+
 const { overlay } = useOverlay()
 const inSheet = inject(OVERLAY_SHEET_KEY, false)
 const arrival = useOverlayArrival()
-const isDesktopPointer = useDesktopPointer()
 const rootEl = useTemplateRef<HTMLElement>("rootEl")
 
 const fadeStyle = { "--leave-fade": `${FEEL.leaveFade}ms` }
@@ -639,7 +640,7 @@ onBeforeUnmount(() => teardown?.())
 <template>
 	<section
 		ref="rootEl"
-		aria-label="Next"
+		:aria-label="t('overlay.next')"
 		:data-leaving="leavingNow || undefined"
 		:style="fadeStyle"
 		class="next-panel group relative isolate mt-20 grid min-h-svh place-items-center bg-(--overlay-content-color) text-(--overlay-surface) lg:mt-32"
@@ -654,7 +655,7 @@ onBeforeUnmount(() => teardown?.())
 		>
 			<span data-part="stage" class="grid justify-items-center gap-10 text-center">
 				<span class="font-vg5000 flex gap-8 text-xs tracking-widest uppercase opacity-55">
-					<span>Next</span>
+					<span>{{ t("overlay.next") }}</span>
 					<span>{{ pad(next.index) }} / {{ pad(next.total) }}</span>
 				</span>
 
@@ -680,7 +681,7 @@ onBeforeUnmount(() => teardown?.())
 					<span
 						class="opacity-55 transition-opacity duration-300 group-hover:opacity-100"
 					>
-						{{ isDesktopPointer ? "Keep scrolling" : "Keep swiping" }}
+						{{ t("overlay.keepScrolling") }}
 					</span>
 				</span>
 			</span>

@@ -8,19 +8,19 @@
 			class="font-vg5000 box-fit bg-black-light text-lime mb-6 inline-block w-fit rounded-sm text-xs [--fit-x:1em] [--fit-y:0.6em] sm:text-sm"
 			v-text-reveal="{ theme: 'white' }"
 		>
-			Services
+			{{ t("about.services.tag") }}
 		</span>
 		<h2
 			id="services-title"
 			class="font-lineal-black text-[clamp(2.25rem,8.5vw,10rem)] leading-[0.82] font-normal tracking-[-0.035em] uppercase"
 		>
-			What I do
+			{{ t("about.services.title") }}
 		</h2>
 		<p
 			v-text-reveal
 			class="mt-6 max-w-[30ch] text-lg leading-snug text-white/60 md:text-xl lg:ml-auto"
 		>
-			Take one, or stack them.
+			{{ t("about.services.subtitle") }}
 		</p>
 
 		<ul
@@ -30,7 +30,7 @@
 		>
 			<li
 				v-for="(service, index) in services"
-				:key="service.title"
+				:key="service.id"
 				ref="cards"
 				class="sticky top-[calc(var(--stack-top)+var(--i)*var(--stack-step))] mt-[10svh] mb-[calc((var(--last)-var(--i))*var(--stack-step))] origin-[50%_0%] first:mt-0 lg:relative lg:top-auto lg:mt-0 lg:mb-0 lg:-ml-(--overlap) lg:flex lg:min-w-0 lg:flex-1 lg:origin-[50%_85%] lg:will-change-transform lg:first:ml-0 lg:even:top-[6vh]"
 				:style="cardStyle(service, index)"
@@ -62,14 +62,14 @@
 
 					<!-- Titre : haut gauche -->
 					<h3 :class="[TITLE, 'top-(--pad) left-(--pad)']">
-						{{ service.title }}
+						{{ t(`about.services.items.${service.id}.title`) }}
 					</h3>
 
 					<!-- Texte centré sur la carte entière -->
 					<p
 						class="max-w-[20ch] text-center text-lg leading-snug text-balance lg:text-[clamp(0.9375rem,1.15vw,1.25rem)]"
 					>
-						{{ service.lead }}
+						{{ t(`about.services.items.${service.id}.lead`) }}
 					</p>
 
 					<!-- Titre : bas droite, retourné -->
@@ -77,7 +77,7 @@
 						:class="[TITLE, 'right-(--pad) bottom-(--pad) rotate-180']"
 						aria-hidden="true"
 					>
-						{{ service.title }}
+						{{ t(`about.services.items.${service.id}.title`) }}
 					</h3>
 
 					<span
@@ -94,39 +94,37 @@
 
 <script lang="ts" setup>
 interface Service {
-	title: string
-	lead: string
+	/** Sert de clé et de chemin i18n : `about.services.items.<id>`. */
+	id: "design" | "code" | "motion" | "consulting"
 	bg: string
 	fg: string
 	/** Flottement desktop : durée, décalage, amplitude (px), inclinaison (deg). */
 	float: { dur: string; delay: string; amp: string; tilt: string }
 }
 
+const { t } = useI18n()
+
 const services: Service[] = [
 	{
-		title: "Design",
-		lead: "Interfaces with a point of view. Every page designed, not just the homepage.",
+		id: "design",
 		bg: "bg-lime",
 		fg: "text-black",
 		float: { dur: "7s", delay: "-1s", amp: "5px", tilt: "0.4deg" },
 	},
 	{
-		title: "Code",
-		lead: "Fast, accessible and built to last. Clean code your team will actually enjoy.",
+		id: "code",
 		bg: "bg-violet",
 		fg: "text-white",
 		float: { dur: "9s", delay: "-4s", amp: "7px", tilt: "0.3deg" },
 	},
 	{
-		title: "Motion",
-		lead: "Scroll, hover and transitions that make the site feel alive. Subtle, unless you want loud.",
+		id: "motion",
 		bg: "bg-white",
 		fg: "text-black",
 		float: { dur: "6.5s", delay: "-2.5s", amp: "4px", tilt: "0.5deg" },
 	},
 	{
-		title: "Consulting",
-		lead: "A fresh pair of eyes on your project. Honest feedback, sharp ideas, a clear next move.",
+		id: "consulting",
 		bg: "bg-black-light",
 		fg: "text-white",
 		float: { dur: "8s", delay: "-6s", amp: "6px", tilt: "0.35deg" },

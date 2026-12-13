@@ -5,11 +5,11 @@ interface PageSeoOptions {
 	imageWidth?: number
 	imageHeight?: number
 	type?: "article" | "website"
-	keywords?: string[]
 	robots?: string
-	canonical?: string
-	pageSchema?: boolean
 }
+
+const DEFAULT_OG_IMAGE = "/seo/metaImg.png"
+const DEFAULT_OG_SIZE = { width: 1200, height: 630 }
 
 export function usePageSeo({
 	title,
@@ -18,49 +18,25 @@ export function usePageSeo({
 	imageWidth,
 	imageHeight,
 	type = "website",
-	keywords,
 	robots,
-	canonical,
-	pageSchema = true,
 }: PageSeoOptions) {
-	const route = useRoute()
 	const site = useSiteConfig()
-	const canonicalUrl = computed(
-		() => canonical ?? new URL(route.path, `${site.url}/`).href
-	)
-	const imageUrl = computed(
-		() => new URL(image ?? "/seo/metaImg.png", `${site.url}/`).href
-	)
 
-	if (pageSchema) {
-		useSchemaOrg([
-			{
-				"@type": "WebPage",
-				"@id": computed(() => `${canonicalUrl.value}#webpage`),
-				url: canonicalUrl,
-				name: title,
-				description,
-				inLanguage: "en",
-			},
-		])
-	}
+	const imageUrl = new URL(image ?? DEFAULT_OG_IMAGE, `${site.url}/`).href
 
-	useHead({
-		link: [{ rel: "canonical", href: canonicalUrl }],
-	})
+	const width = image ? imageWidth : DEFAULT_OG_SIZE.width
+	const height = image ? imageHeight : DEFAULT_OG_SIZE.height
 
 	useSeoMeta({
 		title,
 		description,
-		...(keywords?.length ? { keywords: keywords.join(", ") } : {}),
-		...(robots ? { robots } : {}),
-		ogTitle: title,
-		ogDescription: description,
-		ogUrl: canonicalUrl,
 		ogType: type,
 		ogImage: imageUrl,
 		ogImageAlt: title,
-		ogImageWidth: imageWidth ?? 1200,
-		ogImageHeight: imageHeight ?? 630,
+		...(width && height ? { ogImageWidth: width, ogImageHeight: height } : {}),
+		twitterCard: "summary_large_image",
+		twitterImage: imageUrl,
+		twitterImageAlt: title,
+		...(robots ? { robots } : {}),
 	})
 }

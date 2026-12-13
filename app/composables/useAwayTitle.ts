@@ -1,22 +1,20 @@
-const AWAY_MESSAGES = [
-	"Come back soon 👀",
-	"I miss you already...",
-	"Still here, waiting 🥺",
-	"Psst, come back",
-	"It's empty without you",
-] as const
+const AWAY_COUNT = 5
 
-function pickRandom<T>(items: readonly T[]): T {
-	return items[Math.floor(Math.random() * items.length)]!
-}
-
-export function useAwayTitle(messages: readonly string[] = AWAY_MESSAGES) {
+export function useAwayTitle(messages?: readonly string[]) {
+	const { t } = useI18n()
 	const originalTitle = ref("")
+
+	function pickMessage() {
+		if (messages?.length) {
+			return messages[Math.floor(Math.random() * messages.length)]!
+		}
+		return t(`away.m${1 + Math.floor(Math.random() * AWAY_COUNT)}`)
+	}
 
 	function handleVisibilityChange() {
 		if (document.hidden) {
 			originalTitle.value = document.title
-			document.title = pickRandom(messages)
+			document.title = pickMessage()
 		} else {
 			document.title = originalTitle.value
 		}

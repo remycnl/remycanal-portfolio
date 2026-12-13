@@ -1,6 +1,10 @@
 <script lang="ts" setup>
 import type { MetaItem } from "@/components/layout/OverlayMeta.vue"
 import { workToneText } from "@/utils/work.ts"
+import { useContentCollection } from "@/composables/useContentCollection"
+
+const { collection } = useContentCollection()
+const { t, locale } = useI18n()
 
 definePageMeta({
 	footerTheme: "lime",
@@ -15,17 +19,17 @@ definePageMeta({
 const route = useRoute()
 
 const { data: item, error } = await useAsyncData(`work-${route.path}`, () =>
-	queryCollection("work").path(route.path).first()
+	queryCollection(collection("work")).path(route.path).first()
 )
 
 if (error.value || !item.value) throw notFound()
 
-const next = await useNextEntry("work")
+const next = await useNextEntry(collection("work"))
 
 const meta: MetaItem[] = [
 	{
-		label: "Date",
-		value: new Intl.DateTimeFormat("en", {
+		label: t("meta.date"),
+		value: new Intl.DateTimeFormat(locale.value, {
 			month: "long",
 			year: "numeric",
 			timeZone: "UTC",
@@ -34,11 +38,11 @@ const meta: MetaItem[] = [
 	},
 ]
 
-if (item.value.client) meta.push({ label: "Client", value: item.value.client })
-if (item.value.role) meta.push({ label: "Role", value: item.value.role })
+if (item.value.client) meta.push({ label: t("meta.client"), value: item.value.client })
+if (item.value.role) meta.push({ label: t("meta.role"), value: item.value.role })
 if (item.value.url) {
 	meta.push({
-		label: "Link",
+		label: t("meta.link"),
 		value: new URL(item.value.url).hostname.replace(/^www\./, ""),
 		href: item.value.url,
 	})

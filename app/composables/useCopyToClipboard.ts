@@ -1,5 +1,7 @@
 const RESET_DELAY_MS = 1800
 
+type LegacyDocument = { execCommand: (command: string) => boolean }
+
 function legacyCopy(text: string) {
 	const field = document.createElement("textarea")
 	field.value = text
@@ -8,9 +10,10 @@ function legacyCopy(text: string) {
 	field.style.opacity = "0"
 	document.body.append(field)
 	field.select()
+	field.setSelectionRange(0, text.length)
 
 	try {
-		return document.execCommand("copy")
+		return (document as unknown as LegacyDocument).execCommand("copy")
 	} catch {
 		return false
 	} finally {

@@ -6,7 +6,9 @@ export default defineEventHandler(async (event) => {
 
 	const { data, error } = await useSupabaseAdmin()
 		.from("testimonials")
-		.select("id, name, role, message, drawing, avatar_url, approved, created_at")
+		.select(
+			"id, name, role, message, drawing, avatar_url, source_locale, translations, approved, created_at"
+		)
 		.order("created_at", { ascending: false })
 		.limit(200)
 

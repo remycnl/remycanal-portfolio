@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import type { WorkCollectionItem } from "@nuxt/content"
+import type { WorkEnCollectionItem } from "@nuxt/content"
+import { useContentCollection } from "@/composables/useContentCollection"
 
-type FeaturedProject = Pick<WorkCollectionItem, "path" | "title" | "date" | "image">
+const { collection } = useContentCollection()
+const { t, locale } = useI18n()
+const localePath = useLocalePath()
+
+type FeaturedProject = Pick<WorkEnCollectionItem, "path" | "title" | "date" | "image">
 
 interface Corner {
 	id: string
@@ -16,9 +21,9 @@ interface Stack {
 }
 
 const { data: projects } = await useAsyncData(
-	"featured-projects",
+	`featured-projects-${locale.value}`,
 	() =>
-		queryCollection("work")
+		queryCollection(collection("work"))
 			.where("featured", "=", true)
 			.order("date", "DESC")
 			.select("path", "title", "date", "image")
@@ -78,9 +83,9 @@ const NAV_ARROW =
 	"text-fit text-black-light relative block cursor-pointer transition-opacity duration-300 after:absolute after:-inset-2 disabled:cursor-default disabled:opacity-30 lg:hidden"
 
 const BADGE_LABELS = {
-	view: "View project",
-	press: "Open project",
-	loading: "Opening...",
+	view: t("featured.view"),
+	press: t("featured.press"),
+	loading: t("featured.loading"),
 }
 
 const sectionRef = useTemplateRef<HTMLElement>("section")
@@ -203,7 +208,7 @@ const pad = (n: number) => String(n).padStart(2, "0")
 					>
 						<button
 							type="button"
-							aria-label="Previous project"
+							:aria-label="t('featured.prev')"
 							:class="[NAV_ARROW, 'mr-3']"
 							:disabled="!canPrev"
 							@click="prev"
@@ -231,7 +236,7 @@ const pad = (n: number) => String(n).padStart(2, "0")
 
 						<button
 							type="button"
-							aria-label="Next project"
+							:aria-label="t('featured.next')"
 							:class="[NAV_ARROW, 'ml-3']"
 							:disabled="!canNext"
 							@click="next"
@@ -290,14 +295,14 @@ const pad = (n: number) => String(n).padStart(2, "0")
 						v-text-reveal
 						class="text-fit font-lineal-bold text-shadow-lime text-3xl text-black text-shadow-sm lg:text-4xl"
 					>
-						Some projects...
+						{{ t("featured.title") }}
 					</h2>
 				</div>
 
 				<div class="right-edge bottom-edge absolute z-20">
 					<UiAnimatedButton
-						label="All projects"
-						to="/work"
+						:label="t('featured.all')"
+						:to="localePath('/work')"
 						pill="gray-light"
 						bubble="lime"
 						text="black"

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const { t } = useI18n()
+
 definePageMeta({
 	transitionBase: "var(--color-white)",
 	transitionAccent: "var(--color-lime)",
@@ -7,16 +9,8 @@ definePageMeta({
 })
 
 usePageSeo({
-	title: "Creative Developer & Designer in Lyon",
-	description:
-		"Rémy Canal is a creative developer and designer in Lyon, France, crafting distinctive websites and digital products through thoughtful UI/UX and interaction design.",
-	keywords: [
-		"creative developer Lyon",
-		"web designer Lyon",
-		"web development",
-		"UI/UX design",
-		"creative coding",
-	],
+	title: t("home.seo.title"),
+	description: t("home.seo.description"),
 })
 </script>
 

@@ -1,3 +1,5 @@
+import type { CollectionName } from "@/utils/content-collection"
+
 export interface NextEntry {
 	path: string
 	title: string
@@ -5,8 +7,7 @@ export interface NextEntry {
 	total: number
 }
 
-type Collection = "blog" | "playground" | "work"
-type Entry = { path: string; title: string }
+type EntryCollection = CollectionName<"blog" | "playground" | "work">
 
 const clean = (path: string) => (path.length > 1 ? path.replace(/\/+$/, "") : path)
 
@@ -17,17 +18,13 @@ const clean = (path: string) => (path.length > 1 ? path.replace(/\/+$/, "") : pa
  * La collection n'est interrogée qu'une fois, avec une clé commune à toutes ses pages : la
  * suivante s'en déduit, sans nouvelle requête à chaque navigation.
  */
-export async function useNextEntry(collection: Collection) {
+export async function useNextEntry(collection: EntryCollection) {
 	const route = useRoute()
 
 	const request = useAsyncData(
 		`entries-${collection}`,
-		async () =>
-			(await queryCollection(collection)
-				.order("date", "DESC")
-				.select("path", "title")
-				.all()) as Entry[],
-		{ default: () => [] as Entry[] }
+		() => queryCollection(collection).order("date", "DESC").select("path", "title").all(),
+		{ default: () => [] }
 	)
 
 	const next = computed<NextEntry | null>(() => {

@@ -73,6 +73,8 @@ const STICKERS: readonly StickerSpec[] = [
 	},
 ]
 
+const { t } = useI18n()
+
 const sectionRef = useTemplateRef<HTMLElement>("sectionRef")
 const quoteWrapRef = useTemplateRef<HTMLElement>("quoteWrapRef")
 const stickerLayerRef = useTemplateRef<HTMLElement>("stickerLayerRef")
@@ -81,11 +83,6 @@ const fontsReady = useFontsReady()
 
 const { useGsapContext } = useGsap()
 const { refreshImmediate } = useScrollRefresh()
-
-const SEGMENT_1 = '"Simplicity'
-const SEGMENT_2 = "is the ultimate"
-const SEGMENT_3 = 'sophistication."'
-const AUTHOR = "by Leonardo Da Vinci"
 
 const QUOTE_SIZE = "text-[clamp(2.5rem,11vw,14rem)]"
 const STICKER_SIZE = "text-[clamp(2.5rem,calc(9vw_+_1.6rem),min(14rem,18svh))]"
@@ -444,7 +441,7 @@ useGsapContext(({ gsap, ScrollTrigger, SplitText }) => {
 
 <template>
 	<section ref="sectionRef" class="relative -mt-80 md:-mt-200 lg:-mt-30 2xl:-mt-80">
-		<p class="sr-only">Simplicity is the ultimate sophistication — Leonardo da Vinci</p>
+		<p class="sr-only">{{ t("home.quote.sr") }}</p>
 
 		<div class="relative h-svh">
 			<div class="absolute inset-0 overflow-hidden">
@@ -457,7 +454,7 @@ useGsapContext(({ gsap, ScrollTrigger, SplitText }) => {
 						:class="QUOTE_SIZE"
 						class="table-cell w-full text-center align-middle leading-none whitespace-nowrap [word-spacing:0.2em] [&_.path-char]:inline-block"
 					>
-						<span>{{ SEGMENT_1 }}</span><span
+						<span>{{ t("home.quote.segment1") }}</span><span
 							class="path-word-img inline-block px-[0.4em] align-middle"
 						>
 							<NuxtImg
@@ -466,7 +463,7 @@ useGsapContext(({ gsap, ScrollTrigger, SplitText }) => {
 								class="border-violet block aspect-3/2 h-auto w-[clamp(6rem,18vw,15rem)] rounded-xl border-2 object-cover lg:rounded-4xl"
 								loading="eager"
 								decoding="async" /></span
-						><span>{{ SEGMENT_2 }}</span
+						><span>{{ t("home.quote.segment2") }}</span
 						><span class="path-word-img inline-block px-[0.4em] align-middle">
 							<NuxtImg
 								src="/quote/simplicity-logo-lime.png"
@@ -474,12 +471,12 @@ useGsapContext(({ gsap, ScrollTrigger, SplitText }) => {
 								class="border-lime block aspect-3/2 h-auto w-[clamp(6rem,18vw,15rem)] rounded-xl border-2 object-cover lg:rounded-4xl"
 								loading="eager"
 								decoding="async" /></span
-						><span>{{ SEGMENT_3 }}</span>
+						><span>{{ t("home.quote.segment3") }}</span>
 
 						<span
 							class="path-author mt-[0.6em] mr-[-3em] block text-right text-[0.3em] [word-spacing:0.2em]"
 						>
-							{{ AUTHOR }}
+							{{ t("home.quote.author") }}
 						</span>
 					</div>
 				</div>

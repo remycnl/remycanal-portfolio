@@ -4,10 +4,13 @@ export function formatPostDate(date: string | Date) {
 	return `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`
 }
 
-export function formatPostLabel(post: {
-	date?: string | Date | null
-	comingSoon?: boolean
-}) {
-	if (post.comingSoon || !post.date) return "Coming soon"
+export function formatPostLabel(
+	post: {
+		date?: string | Date | null
+		comingSoon?: boolean
+	},
+	comingSoonLabel: string
+) {
+	if (post.comingSoon || !post.date) return comingSoonLabel
 	return formatPostDate(post.date)
 }

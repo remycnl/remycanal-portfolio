@@ -3,6 +3,8 @@ import type { Drawing } from "~/utils/drawing"
 
 const emit = defineEmits<{ close: []; done: [] }>()
 
+const { t } = useI18n()
+
 const MAX_AVATAR_SIZE = 15 * 1024 * 1024
 const MESSAGE_MAX = 500
 const COUNTER_THRESHOLD = MESSAGE_MAX * 0.8
@@ -66,14 +68,14 @@ async function onAvatarChange(event: Event) {
 
 	errorMessage.value = ""
 	if (!file.type.startsWith("image/") || file.size > MAX_AVATAR_SIZE) {
-		errorMessage.value = "Choose an image smaller than 15 MB."
+		errorMessage.value = t("note.form.errorAvatarSize")
 		return
 	}
 
 	try {
 		avatar.value = await resizeAvatar(file)
 	} catch {
-		errorMessage.value = "This image could not be read. Try a JPG or PNG."
+		errorMessage.value = t("note.form.errorAvatarRead")
 	}
 }
 
@@ -110,7 +112,7 @@ async function submit() {
 		emit("done")
 	} catch {
 		status.value = "idle"
-		errorMessage.value = "Your note could not be sent. Please try again in a moment."
+		errorMessage.value = t("note.form.errorSend")
 	}
 }
 </script>
@@ -126,10 +128,10 @@ async function submit() {
 				class="font-lineal max-w-[18ch] text-[clamp(1.75rem,4.5vw,4rem)] leading-[1.05] text-balance text-black"
 				role="status"
 			>
-				It will appear on the page once I've had a look.
+				{{ t("note.form.done") }}
 			</p>
 			<UiAnimatedButton
-				label="Back to the page"
+				:label="t('note.form.back')"
 				pill="black"
 				bubble="black"
 				text="white"
@@ -171,7 +173,7 @@ async function submit() {
 										v-if="avatarPreview"
 										class="size-full object-cover"
 										:src="avatarPreview"
-										alt="Profile photo preview"
+										:alt="t('note.form.avatarPreview')"
 									/>
 									<svg
 										v-else
@@ -190,7 +192,7 @@ async function submit() {
 										<circle cx="12" cy="13" r="3.25" />
 									</svg>
 									<span class="sr-only">{{
-										avatar ? "Change profile photo" : "Add a profile photo (optional)"
+										avatar ? t("note.form.avatarChange") : t("note.form.avatarAdd")
 									}}</span>
 									<input
 										class="sr-only"
@@ -205,7 +207,7 @@ async function submit() {
 									v-if="avatar"
 									class="absolute -top-1 -right-1 grid size-6 place-items-center rounded-full bg-white text-black shadow-sm transition-[opacity,transform] duration-150 after:absolute after:-inset-2 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black motion-reduce:transition-none pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100"
 									type="button"
-									aria-label="Remove photo"
+									:aria-label="t('note.form.avatarRemove')"
 									:disabled="isSending"
 									@click="avatar = null"
 								>
@@ -224,7 +226,7 @@ async function submit() {
 							</div>
 
 							<label class="group flex min-w-0 flex-1 flex-col">
-								<span :class="LABEL_CLASS">Your name</span>
+								<span :class="LABEL_CLASS">{{ t("note.form.nameLabel") }}</span>
 								<input
 									v-model="name"
 									:class="INPUT_CLASS"
@@ -234,7 +236,7 @@ async function submit() {
 									autocomplete="name"
 									autocapitalize="words"
 									enterkeyhint="next"
-									placeholder="What should I call you?"
+									:placeholder="t('note.form.namePlaceholder')"
 									:disabled="isSending"
 									required
 									@keydown.enter.prevent="focusNext"
@@ -245,7 +247,8 @@ async function submit() {
 						<!-- Rôle -->
 						<label class="group flex flex-col">
 							<span :class="LABEL_CLASS">
-								Your role <span class="text-black/40">— optional</span>
+								{{ t("note.form.roleLabel") }}
+								<span class="text-black/40">{{ t("note.form.optional") }}</span>
 							</span>
 							<input
 								v-model="role"
@@ -256,7 +259,7 @@ async function submit() {
 								autocomplete="organization-title"
 								autocapitalize="sentences"
 								enterkeyhint="next"
-								placeholder="What do you do?"
+								:placeholder="t('note.form.rolePlaceholder')"
 								:disabled="isSending"
 								@keydown.enter.prevent="focusNext"
 							/>
@@ -266,7 +269,7 @@ async function submit() {
 					<!-- Message -->
 					<label class="group flex flex-1 flex-col" data-pop>
 						<span class="mb-2.5 flex shrink-0 items-baseline justify-between gap-4 pr-5">
-							<span :class="LABEL_TEXT_CLASS">Your message</span>
+							<span :class="LABEL_TEXT_CLASS">{{ t("note.form.messageLabel") }}</span>
 							<span
 								v-if="message.length >= COUNTER_THRESHOLD"
 								class="font-vg5000 text-xs text-black/70 tabular-nums"
@@ -280,7 +283,7 @@ async function submit() {
 							name="message"
 							autocapitalize="sentences"
 							:maxlength="MESSAGE_MAX"
-							placeholder="Got something nice to say?"
+							:placeholder="t('note.form.messagePlaceholder')"
 							:disabled="isSending"
 						/>
 					</label>
@@ -289,7 +292,8 @@ async function submit() {
 				<!-- le pad de dessin -->
 				<div class="flex min-w-0 flex-col" data-pop>
 					<span :class="`${LABEL_TEXT_CLASS} mb-2.5 shrink-0`">
-						Your drawing <span class="text-black/40">— optional</span>
+						{{ t("note.form.drawingLabel") }}
+						<span class="text-black/40">{{ t("note.form.optional") }}</span>
 					</span>
 
 					<AboutTestimonialsDrawingPad v-model="strokes" class="flex-1 lg:min-h-64" />
@@ -326,12 +330,12 @@ async function submit() {
 						v-else
 						class="font-vg5000 text-xs leading-snug text-black/70 max-md:group-data-keyboard/overlay:hidden"
 					>
-						Words, a drawing or both. Nothing goes live before I approve it.
+						{{ t("note.form.hint") }}
 					</p>
 				</div>
 				<UiAnimatedButton
 					type="submit"
-					:label="isSending ? 'Sending…' : 'Send for review'"
+					:label="isSending ? t('note.form.sending') : t('note.form.send')"
 					pill="black"
 					bubble="black"
 					text="white"

@@ -9,6 +9,14 @@ export interface BadgeColors {
 	footerText: string
 }
 
+export interface BadgeLabels {
+	scan: string
+	email: string
+	portfolio: string
+	details: string
+	badge: string
+}
+
 export interface BadgeData {
 	name: string
 	roleType: string
@@ -24,6 +32,7 @@ export interface BadgeData {
 	company: string
 	tagline: string
 	colors: BadgeColors
+	labels?: BadgeLabels
 }
 
 const themeWhite = readThemeColor("--color-white", "oklch(0.9672 0 0)")

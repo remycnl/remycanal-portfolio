@@ -7,6 +7,8 @@ export interface MetaItem {
 	datetime?: string
 }
 
+const { t } = useI18n()
+
 withDefaults(
 	defineProps<{
 		items?: readonly MetaItem[]
@@ -41,7 +43,9 @@ withDefaults(
 		</div>
 
 		<div v-if="tags.length" class="min-w-48 flex-[2_1_16rem]">
-			<dt class="font-vg5000 text-xs tracking-widest uppercase opacity-55">Tags</dt>
+			<dt class="font-vg5000 text-xs tracking-widest uppercase opacity-55">
+				{{ t("meta.tags") }}
+			</dt>
 			<dd class="mt-3 text-sm">
 				<ul>
 					<li v-for="(tag, i) in tags" :key="tag" class="inline">

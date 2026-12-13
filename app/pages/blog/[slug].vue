@@ -1,6 +1,10 @@
 <script lang="ts" setup>
 import type { MetaItem } from "@/components/layout/OverlayMeta.vue"
 import { formatPostLabel } from "@/utils/content"
+import { useContentCollection } from "@/composables/useContentCollection"
+
+const { collection } = useContentCollection()
+const { t } = useI18n()
 
 definePageMeta({
 	overlay: { theme: "white", parent: "/blog" },
@@ -13,23 +17,23 @@ definePageMeta({
 const route = useRoute()
 
 const { data: post, error } = await useAsyncData(`blog-${route.path}`, () =>
-	queryCollection("blog").path(route.path).first()
+	queryCollection(collection("blog")).path(route.path).first()
 )
 
 if (error.value || !post.value) throw notFound()
 
-const next = await useNextEntry("blog")
+const next = await useNextEntry(collection("blog"))
 
 const meta: MetaItem[] = [
 	{
-		label: "Date",
-		value: formatPostLabel(post.value),
+		label: t("meta.date"),
+		value: formatPostLabel(post.value, t("blog.comingSoon")),
 		datetime:
 			post.value.comingSoon || !post.value.date
 				? undefined
 				: new Date(post.value.date).toISOString(),
 	},
-	{ label: "Author", value: post.value.author },
+	{ label: t("meta.author"), value: post.value.author },
 ]
 
 useEntrySeo(post.value)
@@ -40,9 +44,9 @@ useEntrySeo(post.value)
 		v-if="post"
 		:title="post.title"
 		:meta="meta"
-		:tags="post.tags"
 		:image="post.image"
 		:video="post.video"
+		:tags="post.tags"
 		ratio="16 / 9"
 		:doc="post"
 		:next="next"

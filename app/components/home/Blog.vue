@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from "vue"
 import type { BadgeState } from "@/components/ui/Badge.vue"
+import { useContentCollection } from "@/composables/useContentCollection"
+
+const { collection } = useContentCollection()
+const { t, locale } = useI18n()
+const localePath = useLocalePath()
 
 const { data: posts } = await useAsyncData(
-	"blog-wheel-posts",
+	`blog-wheel-posts-${locale.value}`,
 	() =>
-		queryCollection("blog")
+		queryCollection(collection("blog"))
 			.where("comingSoon", "=", false)
 			.order("date", "DESC")
 			.order("title", "ASC")
@@ -50,10 +55,10 @@ const DESKTOP_WHEEL_TOP_OFFSET_PX = 80
 const FOLLOW_SCROLL_DIRECTION = true
 
 const BADGE_LABELS = {
-	idle: "Drag",
-	press: "Hold",
-	drag: "Dragging",
-	loading: "Opening...",
+	idle: t("featured.blogWheel.drag"),
+	press: t("featured.blogWheel.press"),
+	drag: t("featured.blogWheel.dragging"),
+	loading: t("featured.loading"),
 }
 
 const RESIZE_DEBOUNCE_MS = 150
@@ -640,7 +645,8 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 						v-text-reveal="{ singlePhrase: true, theme: 'violet' }"
 						class="font-vg5000 box-fit relative inline-block text-[10px] tracking-[0.15em] text-black uppercase sm:text-xs"
 					>
-						<span class="text-violet">(</span>blog<span class="text-violet">) </span>
+						<span class="text-violet">(</span>{{ t("nav.blog")
+						}}<span class="text-violet">) </span>
 					</span>
 				</div>
 				<div
@@ -650,12 +656,12 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 					<h2
 						class="font-lineal-bold text-shadow-lime text-3xl text-black text-shadow-sm lg:text-4xl"
 					>
-						I also have thoughts...
+						{{ t("blog.header.descriptionLine1") }}
 					</h2>
 					<h3
 						class="font-lineal-bold text-shadow-lime text-3xl text-black text-shadow-sm lg:text-4xl"
 					>
-						Occasionally, I write them down.
+						{{ t("blog.header.descriptionLine2") }}
 					</h3>
 				</div>
 			</div>
@@ -706,8 +712,8 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 				>
 					<div class="pointer-events-auto" data-wheel-ignore>
 						<UiAnimatedButton
-							to="/blog"
-							label="Read the blog"
+							:to="localePath('/blog')"
+							:label="t('featured.blogWheel.button')"
 							size="medium"
 							pill="black"
 							bubble="lime"

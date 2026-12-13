@@ -54,6 +54,7 @@ const {
 } = defineProps<Props>()
 
 const grid = useCardGridContext()
+const { t } = useI18n()
 const isOpening = useOpening()
 
 const tones: Record<CardTheme, { title: string; text: string; date: string }> = {
@@ -231,7 +232,7 @@ function onClick(event: MouseEvent) {
 										teaserBadges[resolvedTheme],
 									]"
 								>
-									COMING SOON
+									{{ t("blog.comingSoon") }}
 								</span>
 							</div>
 						</div>

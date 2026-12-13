@@ -1,0 +1,648 @@
+{
+	"app": {
+		"defaultTitle": "Rémy Canal — Développeur créatif & designer"
+	},
+	"seo": {
+		"entryFallback": "{title} — un projet de Rémy Canal, développeur créatif et designer."
+	},
+	"loader": {
+		"label": "Chargement",
+		"role": "Développeur créatif",
+		"skills": "Développement web · Design UI/UX",
+		"freelance": "Freelance",
+		"tagline": "De l'idée à l'écran",
+		"loading": "Chargement",
+		"portfolio": "Portfolio",
+		"craft": "Artisanat digital",
+		"country": "France",
+		"available": "Disponible"
+	},
+	"nav": {
+		"menu": "Menu",
+		"home": "Accueil",
+		"about": "À propos",
+		"work": "Projets",
+		"playground": "Laboratoire",
+		"resume": "CV",
+		"blog": "Blog",
+		"contact": "Contact",
+		"language": "Langue"
+	},
+	"footer": {
+		"available": "Contactez-moi",
+		"copiedDesktop": "Copié, à bientôt\u00a0!",
+		"navAria": "Navigation du pied de page",
+		"rights": "© {year} Rémy Canal — Tous droits réservés",
+		"legal": {
+			"credits": "Crédits",
+			"legalNotice": "Mentions légales",
+			"privacy": "Politique de confidentialité",
+			"terms": "Conditions d'utilisation"
+		}
+	},
+	"ui": {
+		"open": "Ouvrir",
+		"retry": "Veuillez réessayer dans un instant.",
+		"loadError": "Le contenu n'a pas pu être chargé.",
+		"empty": "Rien de publié pour l'instant.",
+		"scrollToContent": "Aller au contenu"
+	},
+	"badge": {
+		"idle": "Explorer",
+		"press": "Maintenir",
+		"drag": "Wheee !",
+		"loading": "Chargement",
+		"view": "Voir plus"
+	},
+	"overlay": {
+		"close": "Fermer",
+		"next": "Suivant",
+		"keepScrolling": "Scrollez"
+	},
+	"meta": {
+		"date": "Date",
+		"client": "Client",
+		"role": "Rôle",
+		"link": "Lien",
+		"author": "Auteur",
+		"tags": "Tags"
+	},
+	"video": {
+		"controls": "Commandes de la vidéo",
+		"play": "Lecture",
+		"pause": "Pause",
+		"mute": "Couper le son",
+		"unmute": "Activer le son",
+		"fullscreen": "Plein écran",
+		"exitFullscreen": "Quitter le plein écran",
+		"seek": "Position de lecture"
+	},
+	"orientation": {
+		"rotate": "pivoter",
+		"message": "Pour une meilleure expérience, veuillez passer votre appareil en mode portrait."
+	},
+	"away": {
+		"m1": "Revenez vite 👀",
+		"m2": "Tu me manques déjà...",
+		"m3": "Toujours là, j'attends 🥺",
+		"m4": "Psst, reviens",
+		"m5": "C'est vide sans toi 😢"
+	},
+	"home": {
+		"seo": {
+			"title": "Développeur créatif et designer à Lyon",
+			"description": "Rémy Canal est développeur créatif et designer à Lyon. Il crée des sites web grâce à un UI/UX et un design d'interaction soignés."
+		},
+		"hero": {
+			"message": "Coucou, je cherche un stage ☺️",
+			"hoverMessage": "Créons quelque chose ensemble\u00a0!",
+			"srTitle": "Développeur créatif et designer UI/UX — Des sites web qui ont de l'allure. (Awwwards Young Jury)",
+			"line1": "Je crée des sites qui font du bien.",
+			"line2": "Développeur créatif & designer",
+			"line3": "Rémy Canal",
+			"line4": "Young Jury \\@ Awwwards",
+			"marquee": "Simplement agréable."
+		},
+		"about": {
+			"location": "Basé en France / Remote.",
+			"intro": "Bonjour, je suis {name}. Je crée des sites web qui sont cools, qui font du bien, avec le souci du détail.",
+			"bring": "J'allie {design}, {code} et {motion} pour créer des expériences digitales qui vous ressemblent vraiment.",
+			"design": "design",
+			"code": "code",
+			"motion": "motion",
+			"button": "Rémy qui\u00a0?"
+		},
+		"playground": {
+			"lead": "Un peu plus ?",
+			"text": "Explore mon labo..."
+		},
+		"resume": {
+			"tag": "curriculum vitae",
+			"previously": "Précédemment",
+			"on": "sur",
+			"episode": "Épisode 01",
+			"whatLine1": "Voici ce qui",
+			"whatLine2": "s'est passé.",
+			"now": "Aujourd'hui",
+			"chapter01": {
+				"title": "Le début.",
+				"text": "Ma première ligne de code..."
+			},
+			"chapter02": {
+				"title": "Epitech.",
+				"text": "Apprendre à construire. Apprendre à réfléchir."
+			},
+			"dublin": {
+				"title": "Dublin, Irlande.",
+				"text": "Un an à l'étranger. Un double diplôme. Un monde un peu plus grand."
+			},
+			"freelance": {
+				"title": "Freelance.",
+				"text": "Transformer les idées en expériences digitales."
+			},
+			"button": "Voir toute l'histoire",
+			"cat": {
+				"intro1": "Précédemment dans ce portfolio...",
+				"intro2": "Épisode un. Le popcorn est prêt\u00a0?",
+				"chapter011": "Là où tout a commencé.",
+				"chapter012": "Hello, world\u00a0!",
+				"chapter021": "Apprendre à construire.",
+				"chapter022": "Tellement. De. Projets.",
+				"dublin1": "Dublin\u00a0! Pluie incluse.",
+				"dublin2": "Un monde un peu plus grand.",
+				"freelance1": "Mode freelance\u00a0: activé.",
+				"freelance2": "Des idées en entrée, des pixels en sortie.",
+				"cta1": "Allez, appuyez sur le bouton\u00a0!",
+				"cta2": "L'histoire complète est à un clic."
+			}
+		},
+		"quote": {
+			"segment1": "«\u00a0La simplicité",
+			"segment2": "est la sophistication",
+			"segment3": "suprême.\u00a0»",
+			"author": "par Léonard de Vinci",
+			"sr": "La simplicité est la sophistication suprême — Léonard de Vinci"
+		},
+		"contact": {
+			"title": "Chaque projet commence quelque part.",
+			"text": "Et suivez-moi sur les réseaux\u00a0!",
+			"label": "Me contacter"
+		}
+	},
+	"featured": {
+		"title": "Quelques projets...",
+		"all": "Tous les projets",
+		"view": "Voir le projet",
+		"press": "Ouvrir le projet",
+		"loading": "Ouverture...",
+		"prev": "Projet précédent",
+		"next": "Projet suivant",
+		"blogWheel": {
+			"drag": "Glisser",
+			"press": "Maintenir",
+			"dragging": "Wheee !",
+			"button": "Lire le blog"
+		}
+	},
+	"about": {
+		"seo": {
+			"title": "À propos | Développeur créatif et designer",
+			"description": "Découvrez Rémy Canal, développeur créatif et designer français basé à Lyon. Son approche du UI/UX, du développement web, du branding et du motion design."
+		},
+		"hero": {
+			"greeting": "Bonjour\u00a0!",
+			"title": "Je suis un développeur créatif et designer français.",
+			"flipLine1": "CLIQUE",
+			"flipLine2": "& FLIP\u00a0!",
+			"badge": {
+				"role": "DEV FULL-STACK / Designer UI-UX",
+				"available": "DISPONIBLE",
+				"venue": "Ouvert aux opportunités",
+				"skills": "Web · Produit · Design · Dev · Branding",
+				"tagline": "Membre du Young Jury Awwwards",
+				"scan": "SCANNEZ POUR DIRE BONJOUR",
+				"email": "E-MAIL",
+				"portfolio": "PORTFOLIO",
+				"details": "DÉTAILS",
+				"badge": "BADGE"
+			}
+		},
+		"who": {
+			"line1": "Je trouve",
+			"line2": "des idées,",
+			"line3": "et je les",
+			"line4": "fais exister.",
+			"alt": "Portrait de Rémy Canal, développeur créatif et designer",
+			"caption": "// Français",
+			"tag": "À propos de moi",
+			"p1": "Moi, c'est Rémy. Je design l'interface, j'écris le code qui va avec, puis je répare ce que le code a fait à mon design.",
+			"p2": "Basé à Lyon, membre du Young Jury d'Awwwards, et toujours ravi de rencontrer du monde et de travailler sur des projets sympas.",
+			"p3": "J'ai étudié à Epitech et passé un an à Dublin, deux expériences qui ont façonné ma manière de concevoir et de construire aujourd'hui. Je m'adapte à chaque projet, et ma priorité reste de créer quelque chose que vous et vos clients aimerez vraiment.",
+			"p4": "Oh, et j'aime y ajouter un peu de folie et de bonne humeur.",
+			"contact": "Me contacter"
+		},
+		"services": {
+			"tag": "Services",
+			"title": "Ce que je fais",
+			"subtitle": "Prenez-en un, ou cumulez-les.",
+			"items": {
+				"design": {
+					"title": "Design",
+					"lead": "Des interfaces qui ont du caractère. Chaque page pensée avec soin, jusque dans les moindres détails."
+				},
+				"code": {
+					"title": "Code",
+					"lead": "Rapide, accessible et fait pour durer. Un code propre que votre équipe aura plaisir à lire."
+				},
+				"motion": {
+					"title": "Motion",
+					"lead": "Scroll, survols et transitions qui donnent vie au site. Subtil, sauf si vous voulez que ça claque."
+				},
+				"consulting": {
+					"title": "Conseil",
+					"lead": "Un regard neuf sur votre projet. Des retours honnêtes, des idées affûtées, une prochaine étape claire."
+				}
+			}
+		},
+		"cta": {
+			"resume": { "lead": "Un peu plus sur moi,", "text": "mon CV," },
+			"contact": { "lead": "ou peut-être qu'on devrait", "text": "juste discuter\u00a0?" }
+		},
+		"awards": {
+			"view": "Voir"
+		}
+	},
+	"work": {
+		"seo": {
+			"title": "Projets | Design & développement web",
+			"description": "Sélection de projets de design et développement web par Rémy Canal : produits digitaux, e-commerce et sites distinctifs portés par leur marque."
+		},
+		"intro": {
+			"title": "Voici à quoi ressemble le « dev » en pratique.",
+			"lead": "Une sélection de projets clients, de plateformes web et d'applications full-stack, imaginés et développés pour le monde réel.",
+			"scroll": "Faites défiler et cliquez sur ce qui vous attire.",
+			"playground": "Pour les idées visuelles brutes, les explorations d'interface et les petits projets perso, direction le {link}.",
+			"contact": "Chaque projet commence quelque part. {link}.",
+			"contactLink": "Contactez-moi"
+		},
+		"count": "{count} projet pour l'instant, et ça continue. | {count} projets pour l'instant, et ça continue."
+	},
+	"playground": {
+		"seo": {
+			"title": "Laboratoire | Expériences de design et creative coding",
+			"description": "Expériences visuelles, études de logos, affiches et projets perso de Rémy Canal autour de la direction artistique, du design et du creative coding."
+		},
+		"header": {
+			"titleLine1": "Juste des choses",
+			"titleLine2": "que j'ai faites.",
+			"descriptionLine1": "Expériences, croquis",
+			"descriptionLine2": "et tout ce qu'il y a entre les deux."
+		},
+		"grid": {
+			"label": "Voir plus",
+			"pressLabel": "Ouvrir",
+			"error": "Le laboratoire n'a pas pu être chargé.",
+			"empty": "Rien ici pour l'instant."
+		}
+	},
+	"resume": {
+		"seo": {
+			"title": "Expérience & CV",
+			"description": "Découvrez l'expérience, la formation et les compétences de Rémy Canal, développeur créatif et designer basé à Lyon."
+		},
+		"hero": {
+			"titleLine1": "Mon parcours",
+			"titleLine2": "jusqu'ici.",
+			"subtitle": "Un retour sur les expériences qui m'ont façonné et sur le chemin que je construis.",
+			"status": "Actuellement à la recherche d'un stage de fin d'études.",
+			"download": "Télécharger mon CV",
+			"cat": {
+				"pattern1": "Que de stickers\u00a0!",
+				"pattern2": "Je suis presque un sticker moi aussi.",
+				"copy1": "Le parcours jusqu'ici...",
+				"copy2": "Psst. Le bouton du CV est juste là.",
+				"panel1": "Il cherche un stage.",
+				"panel2": "Embauchez-le. Je me porte garant.",
+				"strip1": "Rien à voir ici.",
+				"strip2": "Parfait pour une sieste."
+			}
+		},
+		"cv": {
+			"title": "Mon CV",
+			"education": "Formation",
+			"experience": "Expérience",
+			"toolbox": "Boîte à outils",
+			"awards": "Distinctions",
+			"languages": "Langues",
+			"now": "Aujourd'hui",
+			"cta": "Une place pour moi dans votre équipe\u00a0?"
+		},
+		"toolbox": {
+			"seeAll": "Voir toutes mes compétences…",
+			"seeLess": "Voir moins"
+		},
+		"preview": {
+			"enlarge": "Agrandir {label}",
+			"close": "Fermer l'aperçu",
+			"open": "Ouvrir le fichier"
+		}
+	},
+	"blog": {
+		"seo": {
+			"title": "Blog | Design, développement et produits digitaux",
+			"description": "Notes de Rémy Canal sur le design d'interface, le développement créatif et les idées qui façonnent les produits digitaux."
+		},
+		"header": {
+			"titleLine1": "Bienvenue sur mon blog.",
+			"titleLine2": "Quêtes secondaires incluses.",
+			"descriptionLine1": "J'ai aussi des idées...",
+			"descriptionLine2": "De temps en temps, je les écris."
+		},
+		"grid": {
+			"label": "Lire l'article",
+			"pressLabel": "Ouvrir l'article",
+			"error": "Les articles n'ont pas pu être chargés.",
+			"empty": "Aucun article publié pour l'instant."
+		},
+		"comingSoon": "Bientôt disponible"
+	},
+	"contact": {
+		"seo": {
+			"title": "Contact",
+			"description": "Contactez Rémy Canal à Lyon ou en remote pour du développement web, du design, de l'UI/UX ou une collaboration."
+		},
+		"titleLine1": "Chaque projet",
+		"titleLine2": "commence quelque part.",
+		"intro": "Une idée en tête\u00a0? Voyons où ça mène.",
+		"businessCard": "Obtenir ma carte de visite",
+		"emailLead": "Ou écrivez-moi simplement à",
+		"copyAria": "Copier {email} dans le presse-papiers",
+		"copiedStatus": "E-mail copié dans le presse-papiers",
+		"copiedTag": "E-mail copié\u00a0!",
+		"socials": "Réseaux sociaux",
+		"badge": {
+			"copy": "Copier l'e-mail",
+			"copied": "Dites bonjour"
+		},
+		"faq": {
+			"title": "Quelques réponses aux questions que vous pourriez vous poser\u00a0:",
+			"open": "Ouvrir",
+			"close": "Fermer",
+			"items": {
+				"freelance": {
+					"question": "Acceptez-vous des projets freelance\u00a0?",
+					"answer": "Oui\u00a0! Je suis ouvert aux missions freelance et je cherche aussi un poste. N'hésitez pas à me contacter\u00a0!"
+				},
+				"design": {
+					"question": "Pouvez-vous aussi gérer le design\u00a0?",
+					"answer": "Oui\u00a0! Je peux m'occuper à la fois du design et du développement."
+				},
+				"duration": {
+					"question": "Combien de temps dure un projet en général\u00a0?",
+					"answer": "Ça dépend du projet, mais un petit site demande généralement environ 200 heures, du début à la fin."
+				},
+				"rate": {
+					"question": "Quel est votre taux horaire\u00a0?",
+					"answer": "Mon tarif horaire est de 55 €, susceptible de varier selon la nature et la complexité du projet."
+				},
+				"international": {
+					"question": "Travaillez-vous à l'international\u00a0?",
+					"answer": "Oui 😊"
+				},
+				"cms": {
+					"question": "Puis-je modifier le site moi-même\u00a0?",
+					"answer": "Bien sûr\u00a0! Je peux intégrer un CMS comme Sanity pour que vous mettiez facilement à jour votre contenu vous-même."
+				},
+				"support": {
+					"question": "Proposez-vous du support après la fin du projet\u00a0?",
+					"answer": "Oui\u00a0! Je reste disponible après le lancement pour les mises à jour, les corrections et tout ce dont vous pourriez avoir besoin."
+				}
+			}
+		},
+		"form": {
+			"aria": "Formulaire de contact",
+			"name": { "label": "Nom", "placeholder": "Comment dois-je vous appeler\u00a0?" },
+			"email": { "label": "E-mail", "placeholder": "Où puis-je vous joindre\u00a0?" },
+			"subject": { "label": "Objet", "placeholder": "Qu'avez-vous en tête\u00a0?" },
+			"message": { "label": "Message", "placeholder": "Vendez-moi votre rêve\u00a0!" },
+			"consent": "J'accepte que mes données personnelles soient utilisées pour traiter ma demande.",
+			"send": "Envoyer le message",
+			"sending": "Envoi…",
+			"errors": {
+				"name": "Même un pseudo fait l'affaire.",
+				"emailRequired": "Il me faut un e-mail pour vous répondre.",
+				"emailInvalid": "Cet e-mail n'a pas l'air correct.",
+				"subject": "Donnez-lui un titre court.",
+				"messageMin": "Un peu plus, s'il vous plaît. {min} caractères minimum.",
+				"consent": "J'ai besoin de votre accord pour vous répondre.",
+				"default": "Votre message n'a pas été envoyé. Vérifiez votre connexion et réessayez.",
+				"badRequest": "Quelque chose cloche dans le formulaire. Vérifiez vos champs et réessayez.",
+				"tooMany": "Trop de tentatives. Patientez quelques minutes et réessayez."
+			},
+			"success": {
+				"title": "Message envoyé\u00a0!",
+				"withName": "Merci {name}, je reviens vers vous par e-mail dès que possible.",
+				"withoutName": "Merci, je reviens vers vous par e-mail dès que possible.",
+				"again": "Envoyer un autre message"
+			}
+		}
+	},
+	"testimonials": {
+		"tag": "Témoignages",
+		"title": "Ce que les gens disent de moi...",
+		"cta": "Laisser un mot",
+		"loading": "Chargement des témoignages…",
+		"unavailable": "Les témoignages sont temporairement indisponibles.",
+		"empty": "Aucun mot pour l'instant. Laissez le premier.",
+		"carousel": "Témoignages",
+		"slide": "{current} sur {total}",
+		"prev": "Témoignage précédent",
+		"next": "Témoignage suivant",
+		"scroll": "Défiler",
+		"drawingLeft": "Dessin laissé par un visiteur",
+		"badge": {
+			"drag": "Glisser",
+			"dragging": "Wheee !"
+		},
+		"card": {
+			"noteFrom": "Mot de {name}",
+			"drawingFrom": "Dessin de {name}"
+		}
+	},
+	"note": {
+		"title": "Laissez un mot",
+		"thanks": "Merci",
+		"form": {
+			"done": "Il apparaîtra sur la page une fois que je l'aurai relu.",
+			"back": "Retour à la page",
+			"avatarPreview": "Aperçu de la photo de profil",
+			"avatarChange": "Changer la photo de profil",
+			"avatarAdd": "Ajouter une photo de profil (facultatif)",
+			"avatarRemove": "Supprimer la photo",
+			"nameLabel": "Votre nom",
+			"namePlaceholder": "Comment dois-je vous appeler\u00a0?",
+			"roleLabel": "Votre rôle",
+			"optional": "— facultatif",
+			"rolePlaceholder": "Que faites-vous\u00a0?",
+			"messageLabel": "Votre message",
+			"messagePlaceholder": "Un petit mot sympa\u00a0?",
+			"drawingLabel": "Votre dessin",
+			"hint": "Des mots, un dessin ou les deux. Rien n'est publié avant que je valide.",
+			"sending": "Envoi…",
+			"send": "Envoyer pour relecture",
+			"errorAvatarSize": "Choisissez une image de moins de 15 Mo.",
+			"errorAvatarRead": "Cette image n'a pas pu être lue. Essayez un JPG ou un PNG.",
+			"errorSend": "Votre mot n'a pas pu être envoyé. Réessayez dans un instant."
+		},
+		"pad": {
+			"undo": "Annuler",
+			"clear": "Effacer",
+			"thickness": "Épaisseur",
+			"placeholder": "Dessinez quelque chose ici",
+			"full": "Le dessin est plein",
+			"area": "Zone de dessin. Dessinez avec la souris ou le doigt."
+		}
+	},
+	"admin": {
+		"title": "Administration des témoignages",
+		"heading": "Témoignages",
+		"checking": "Vérification de la session…",
+		"loading": "Chargement…",
+		"signIn": "Se connecter",
+		"signOut": "Se déconnecter",
+		"hint": "Utilisez votre compte administrateur Supabase.",
+		"email": "E-mail",
+		"password": "Mot de passe",
+		"back": "Retour au portfolio",
+		"refresh": "Actualiser",
+		"filter": "Filtrer les témoignages",
+		"pending": "À relire",
+		"published": "Publiés",
+		"all": "Tous",
+		"edit": "Modifier",
+		"approve": "Approuver",
+		"unpublish": "Dépublier",
+		"delete": "Supprimer",
+		"reject": "Refuser",
+		"cancel": "Annuler",
+		"nothing": "Rien à relire.",
+		"empty": "Aucun témoignage ici.",
+		"confirm": "Le mot de {name} et sa photo seront définitivement supprimés.",
+		"source": "Langue d'origine",
+		"auto": "Détection automatique",
+		"original": "Original",
+		"translation": "Traduction",
+		"name": "Nom",
+		"role": "Rôle",
+		"message": "Message",
+		"translate": "Traduire",
+		"save": "Enregistrer",
+		"errors": {
+			"access": "Ce compte n'a plus accès à la modération.",
+			"expired": "Votre session a expiré.",
+			"restore": "Impossible de restaurer la session.",
+			"forbidden": "Ce compte n'est pas autorisé.",
+			"load": "L'administration n'a pas pu se charger.",
+			"config": "Supabase n'est pas configuré.",
+			"signIn": "La connexion a échoué.",
+			"signOut": "Impossible de se déconnecter.",
+			"refresh": "Impossible d'actualiser.",
+			"update": "Impossible de modifier ce mot.",
+			"remove": "Impossible de supprimer ce mot.",
+			"translate": "La traduction a échoué."
+		}
+	},
+	"legal": {
+		"layout": {
+			"legal": "Légal",
+			"onThisPage": "Sur cette page",
+			"lastUpdated": "Dernière mise à jour",
+			"scrollToRead": "Faites défiler pour lire",
+			"sections": "{count} section | {count} sections",
+			"minRead": "{min} min de lecture"
+		},
+		"jurisdiction": {
+			"court": "les tribunaux de {court}",
+			"default": "les tribunaux territorialement compétents au lieu d'établissement du Prestataire"
+		},
+		"notice": {
+			"title": "Mentions légales",
+			"description": "Informations légales de remycanal.me : éditeur, hébergeur, propriété intellectuelle et responsabilité."
+		},
+		"privacy": {
+			"title": "Politique de confidentialité",
+			"description": "Comment remycanal.me traite les données personnelles : finalités, bases légales, destinataires, durées de conservation et vos droits."
+		},
+		"terms": {
+			"title": "Conditions générales",
+			"description": "Conditions d'utilisation de remycanal.me et conditions de service pour les clients professionnels de Rémy Canal."
+		},
+		"credits": {
+			"title": "Crédits",
+			"description": "Crédits de remycanal.me : conception et développement, polices, outils, technologies et inspirations derrière le site.",
+			"by": "par {name}",
+			"creationTitle": "Création",
+			"creation": "Design, développement, modèles 3D, illustrations, logos, stickers et photographie par {name}.",
+			"rights": "© {year} {name}. Tous droits réservés.",
+			"typefaces": "Polices de caractères",
+			"tools": "Outils créatifs",
+			"builtWith": "Réalisé avec",
+			"builtWithText": "Ce site repose sur des technologies open source et tierces, chacune sous sa propre licence :",
+			"inspirations": "Inspirations",
+			"inspirationsText": "Si vous figurez dans cette liste, vous avez été une grande source d'inspiration pour moi, et je vous remercie sincèrement.",
+			"corrections": "Corrections",
+			"correctionsText": "Si vous pensez qu'un crédit manque, qu'il est inexact, ou si vous préférez ne pas figurer ici, écrivez à {email} et je corrigerai rapidement."
+		}
+	},
+	"error": {
+		"e400": {
+			"title": "Requête invalide",
+			"text": "La requête n'a pas pu être comprise. Vérifiez-la et réessayez."
+		},
+		"e401": {
+			"title": "Authentification requise",
+			"text": "Vous devez être connecté pour voir cette page."
+		},
+		"e403": {
+			"title": "Accès refusé",
+			"text": "Vous n'avez pas l'autorisation de voir cette page."
+		},
+		"e404": {
+			"title": "Page introuvable",
+			"text": "Cette page n'existe pas, ou elle a été déplacée ou supprimée."
+		},
+		"e405": {
+			"title": "Méthode non autorisée",
+			"text": "Cette action n'est pas prise en charge ici."
+		},
+		"e408": {
+			"title": "Délai dépassé",
+			"text": "La requête a pris trop de temps. Veuillez réessayer."
+		},
+		"e410": {
+			"title": "Page supprimée",
+			"text": "Cette page a été définitivement supprimée."
+		},
+		"e429": {
+			"title": "Trop de requêtes",
+			"text": "Vous allez un peu vite. Patientez un instant et réessayez."
+		},
+		"e500": {
+			"title": "Une erreur est survenue",
+			"text": "Une erreur inattendue s'est produite de mon côté. Ce n'est pas de votre faute."
+		},
+		"e502": {
+			"title": "Mauvaise passerelle",
+			"text": "Un service dont dépend cette page ne répond pas correctement. Réessayez dans un instant."
+		},
+		"e503": {
+			"title": "Temporairement indisponible",
+			"text": "Le site est temporairement indisponible. Réessayez dans quelques minutes."
+		},
+		"e504": {
+			"title": "Délai de la passerelle dépassé",
+			"text": "Un service a mis trop de temps à répondre. Réessayez dans un instant."
+		},
+		"default": {
+			"title": "Erreur de requête",
+			"text": "Cette requête n'a pas pu aboutir."
+		},
+		"recovery": "Récupération après l'erreur",
+		"home": "Retour à l'accueil",
+		"retry": "Réessayer",
+		"back": "Retour",
+		"problem": "Est-ce un problème de mon côté\u00a0?",
+		"report": "Signaler ce problème",
+		"copyEmail": "Copier l'e-mail",
+		"emailCopied": "E-mail copié",
+		"emailCopiedStatus": "Adresse e-mail copiée dans le presse-papiers",
+		"mail": {
+			"hi": "Bonjour,",
+			"intro": "J'ai rencontré une erreur sur votre site.",
+			"error": "Erreur",
+			"page": "Page",
+			"what": "Ce que j'essayais de faire\u00a0:",
+			"thanks": "Merci\u00a0!"
+		}
+	}
+}

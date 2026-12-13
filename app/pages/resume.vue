@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { CHARACTER_MODEL_URL } from "@/constants/logo"
 
+const { t } = useI18n()
+
 definePageMeta({
 	transitionBase: "var(--color-lime)",
 	transitionAccent: "var(--color-black)",
@@ -9,16 +11,8 @@ definePageMeta({
 })
 
 usePageSeo({
-	title: "Experience & Resume",
-	description:
-		"Explore the experience, education, skills and selected achievements of Rémy Canal, a creative developer and designer based in Lyon, France.",
-	keywords: [
-		"Rémy Canal resume",
-		"creative developer experience",
-		"web developer Lyon",
-		"UI/UX designer",
-		"web development skills",
-	],
+	title: t("resume.seo.title"),
+	description: t("resume.seo.description"),
 })
 
 useLogoScenePreload(CHARACTER_MODEL_URL, { keepAlive: false })

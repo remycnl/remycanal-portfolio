@@ -5,61 +5,47 @@ import type Lenis from "lenis"
 const props = defineProps<{
 	title: string
 	description: string
-	/** Date affichée (ex. « March 12, 2026 »). */
-	updated?: string
-	/** Date de mise à jour au format ISO (YYYY-MM-DD) : <time>, JSON-LD. Déduite de `updated` si déjà ISO. */
+	/** Date de mise à jour au format ISO (YYYY-MM-DD) : affichée dans la langue courante, <time>, JSON-LD. */
 	updatedIso?: string
-	/** URL canonique absolue. Par défaut : URL du site + chemin courant, sans query ni hash. */
-	canonical?: string
-	/** Image Open Graph / Twitter (URL absolue). */
+	/** Image Open Graph / Twitter (chemin ou URL absolue). */
 	image?: string
 	/** false → indexable. Les pages légales sont noindex par défaut. */
 	noindex?: boolean
 }>()
 
-/* ───────── SEO ─────────
-   Tout est rendu côté serveur (SSR) : titre, description, canonical, Open Graph et JSON-LD. */
+const { t, locale } = useI18n()
+const localePath = useLocalePath()
 const route = useRoute()
 const site = useSiteConfig()
 
-const pageUrl = computed(
-	() => props.canonical ?? new URL(route.path, `${site.url}/`).href
+const isoDate = computed(() => props.updatedIso)
+const updated = computed(() =>
+	props.updatedIso
+		? new Intl.DateTimeFormat(locale.value, {
+				dateStyle: "long",
+				timeZone: "UTC",
+			}).format(new Date(props.updatedIso))
+		: ""
 )
-const isoDate = computed(() => {
-	if (props.updatedIso) return props.updatedIso
-	return props.updated && /^\d{4}-\d{2}-\d{2}/.test(props.updated)
-		? props.updated.slice(0, 10)
-		: undefined
-})
 
-const origin = new URL(site.url).origin
+const homeUrl = new URL(localePath("/"), `${site.url}/`).href
+const pageUrl = computed(() => new URL(route.path, `${site.url}/`).href)
 
 useSchemaOrg([
 	{
 		"@type": "WebPage",
-		"@id": computed(() => `${pageUrl.value}#webpage`),
-		url: pageUrl,
+		"@id": "#webpage",
 		name: () => props.title,
 		description: () => props.description,
-		breadcrumb: { "@id": computed(() => `${pageUrl.value}#breadcrumb`) },
-		...(isoDate.value ? { dateModified: isoDate.value } : {}),
+		breadcrumb: { "@id": "#breadcrumb" },
+		...(props.updatedIso ? { dateModified: props.updatedIso } : {}),
 	},
 	{
 		"@type": "BreadcrumbList",
-		"@id": computed(() => `${pageUrl.value}#breadcrumb`),
+		"@id": "#breadcrumb",
 		itemListElement: [
-			{
-				"@type": "ListItem",
-				position: 1,
-				name: "Home",
-				item: `${origin}/`,
-			},
-			{
-				"@type": "ListItem",
-				position: 2,
-				name: () => props.title,
-				item: pageUrl,
-			},
+			{ "@type": "ListItem", position: 1, name: t("nav.home"), item: homeUrl },
+			{ "@type": "ListItem", position: 2, name: () => props.title, item: pageUrl },
 		],
 	},
 ])
@@ -68,8 +54,6 @@ usePageSeo({
 	title: props.title,
 	description: props.description,
 	image: props.image,
-	canonical: props.canonical,
-	pageSchema: false,
 	robots:
 		props.noindex === false
 			? "index, follow, max-snippet:-1, max-image-preview:large"
@@ -94,7 +78,9 @@ const active = ref("")
 const tocOpen = ref(false)
 
 const activeLabel = computed(
-	() => sections.value.find((s) => s.id === active.value)?.label ?? "On this page"
+	() =>
+		sections.value.find((s) => s.id === active.value)?.label ??
+		t("legal.layout.onThisPage")
 )
 
 const readMinutes = ref(0)
@@ -102,8 +88,8 @@ const stats = computed(() => {
 	const count = sections.value.length
 	if (!readMinutes.value) return ""
 	const parts = []
-	if (count > 1) parts.push(`${count} sections`)
-	parts.push(`${readMinutes.value} min read`)
+	if (count > 1) parts.push(t("legal.layout.sections", count))
+	parts.push(t("legal.layout.minRead", { min: readMinutes.value }))
 	return parts.join(" · ")
 })
 
@@ -331,7 +317,9 @@ onBeforeUnmount(() => {
 				class="hero-inner mx-auto flex h-full max-w-7xl flex-col justify-between gap-8 will-change-[transform,opacity]"
 			>
 				<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-					<span class="fade" :class="metaText" style="--delay: 0.5s">Legal</span>
+					<span class="fade" :class="metaText" style="--delay: 0.5s">{{
+						t("legal.layout.legal")
+					}}</span>
 					<span v-if="stats" class="fade" :class="metaText" style="--delay: 0.65s">{{
 						stats
 					}}</span>
@@ -348,7 +336,7 @@ onBeforeUnmount(() => {
 						class="mt-[clamp(1.5rem,3.5vw,2.5rem)] flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-black/12 pt-5"
 					>
 						<p v-if="updated" class="fade" :class="metaText" style="--delay: 0.9s">
-							Last updated
+							{{ t("legal.layout.lastUpdated") }}
 							<time v-if="isoDate" :datetime="isoDate">{{ updated }}</time>
 							<template v-else>{{ updated }}</template>
 						</p>
@@ -360,7 +348,7 @@ onBeforeUnmount(() => {
 							style="--delay: 1.1s"
 							@click="scrollToContent"
 						>
-							Scroll to read
+							{{ t("legal.layout.scrollToRead") }}
 							<span
 								class="cue-line relative block h-9 w-px overflow-hidden bg-black/12"
 								aria-hidden="true"
@@ -414,10 +402,10 @@ onBeforeUnmount(() => {
 						id="legal-toc"
 						class="toc-nav"
 						:class="{ open: tocOpen }"
-						aria-label="On this page"
+						:aria-label="t('legal.layout.onThisPage')"
 						data-lenis-prevent
 					>
-						<p class="toc-label">On this page</p>
+						<p class="toc-label">{{ t("legal.layout.onThisPage") }}</p>
 						<div ref="tocList" class="toc-list">
 							<span ref="tocIndicator" class="toc-indicator" aria-hidden="true" />
 							<ol>
