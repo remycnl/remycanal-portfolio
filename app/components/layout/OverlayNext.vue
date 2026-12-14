@@ -1,21 +1,21 @@
 <script lang="ts">
 const FEEL = {
-	push: 1500, // effort de référence pour atteindre l'aimant (≈ 15 crans de molette sur un écran moyen)
-	hardness: 6, // la fin coûte 7× plus d'effort par pixel que le début
-	maxStep: 100, // plafond par événement, en px bruts : un coup de molette ne saute pas l'effort
-	keyStep: 60, // effort par événement clavier (↓, PageDown, End, Espace), répétition comprise
-	stiffness: 190, // raideur du ressort d'affichage
-	softening: 0.5, // le ressort s'assouplit de 50 % près de la fin
-	damping: 0.92, // ratio d'amortissement (1 = critique, pas de rebond)
-	idleDelay: 380, // ms sans geste avant que la jauge ne retombe
-	touchIdleDelay: 650, // ms : au tactile, on laisse le temps de reposer le doigt entre deux glissés
-	drainBase: 0.1, // retour par seconde, jauge presque vide
-	drainGain: 1.6, // + ce qui s'ajoute avec le carré de la tension
-	commit: 0.95, // au-delà, l'aimant prend et termine la course
-	commitStiffness: 320, // raideur pendant la fin de course
-	commitWatchdog: 1200, // ms : si la fin de course n'a pas abouti, on part quand même
-	preload: 0.2, // à partir de là, on précharge la page suivante
-	leaveFade: 260, // ms de fondu du contenu avant de changer de page
+	push: 1500,
+	hardness: 6,
+	maxStep: 100,
+	keyStep: 60,
+	stiffness: 190,
+	softening: 0.5,
+	damping: 0.92,
+	idleDelay: 380,
+	touchIdleDelay: 650,
+	drainBase: 0.1,
+	drainGain: 1.6,
+	commit: 0.95,
+	commitStiffness: 320,
+	commitWatchdog: 1200,
+	preload: 0.2,
+	leaveFade: 260,
 } as const
 
 const TRAVEL = {
@@ -23,13 +23,12 @@ const TRAVEL = {
 	touch: { ratio: 0.42, min: 240, max: 400 },
 } as const
 
-/** Retour haptique discret : des crans réguliers pendant le geste, un cran plus ferme à l'aimant. */
 const HAPTIC = {
-	detents: 12, // crans entre 0 et l'aimant (ils s'espacent vers la fin, avec la dureté de la jauge)
-	tick: 10, // ms de vibration par cran (Android) : en dessous, beaucoup de moteurs ne réagissent pas
-	commit: 25, // ms de vibration à l'aimant (Android)
-	minGap: 30, // ms minimum entre deux crans
-	doubleGap: 50, // ms entre les deux tics de l'aimant (iOS ne module pas l'intensité)
+	detents: 12,
+	tick: 10,
+	commit: 25,
+	minGap: 30,
+	doubleGap: 50,
 } as const
 
 type Haptics = { tick: () => void; commit: () => void }
@@ -86,14 +85,11 @@ function getHaptics(): Haptics | null {
 	return haptics
 }
 
-/** Numéro de cran d'une position de jauge : de 0 à `detents`, atteint à l'aimant. */
 const detentOf = (p: number) =>
 	Math.min(HAPTIC.detents, Math.floor((p / FEEL.commit) * HAPTIC.detents))
 
-/** Distance de base, déduite pour que atteindre `commit` coûte exactement `push` d'effort. */
 const DISTANCE = FEEL.push / (FEEL.commit + (FEEL.hardness * FEEL.commit ** 3) / 3)
 
-/** Tolérance en px pour considérer le bas de page atteint. */
 const REACHED = 1.5
 
 class Gauge {
@@ -190,10 +186,10 @@ class Gauge {
 }
 
 const GATE = {
-	waitMax: 2000, // ms d'attente max que l'ancienne page disparaisse
-	settle: 250, // ms minimum en haut une fois la page en place (polices, images, ancrage de scroll)
-	quiet: 120, // ms sans que rien ne pousse : l'élan du geste est consommé
-	holdMax: 1500, // ms max, une fois arrivé, avant de rendre la main quoi qu'il arrive
+	waitMax: 2000,
+	settle: 250,
+	quiet: 120,
+	holdMax: 1500,
 } as const
 
 function toTop(sheet: HTMLElement | null | undefined) {
@@ -369,11 +365,9 @@ function onClick(event: MouseEvent) {
 }
 
 function preloadNext() {
-	try {
-		Promise.resolve(preloadRouteComponents(props.next.path)).catch(() => {})
-	} catch {
-		/* le préchargement reste facultatif */
-	}
+	Promise.resolve()
+		.then(() => preloadRouteComponents(props.next.path))
+		.catch(() => {})
 }
 
 watch(
@@ -619,6 +613,7 @@ onMounted(() => {
 	teardown = () => {
 		cancelAnimationFrame(frame)
 		clearTimeout(watchdog)
+		if (gauge.committed && !leaving) gate.drop()
 		listen(false)
 		stopViewportResize()
 		resizeObserver.disconnect()
@@ -648,43 +643,47 @@ onBeforeUnmount(() => teardown?.())
 		<span data-part="corner-l" class="corner corner-l" aria-hidden="true" />
 		<span data-part="corner-r" class="corner corner-r" aria-hidden="true" />
 
-		<NuxtLink
-			:to="next.path"
-			class="px-edge py-[clamp(4rem,10vw,8rem)] outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-inset"
-			@click="onClick"
-		>
-			<span data-part="stage" class="grid justify-items-center gap-10 text-center">
-				<span class="font-vg5000 flex gap-8 text-xs tracking-widest uppercase opacity-55">
-					<span>{{ t("overlay.next") }}</span>
-					<span>{{ pad(next.index) }} / {{ pad(next.total) }}</span>
-				</span>
-
-				<span
-					class="font-lineal-bold relative block w-fit max-w-[14em] text-[clamp(2.5rem,1.3rem+4.8vw,6.5rem)] leading-none tracking-[-0.03em] text-balance"
-				>
+		<NuxtLink v-slot="{ href }" :to="next.path" custom>
+			<a
+				:href="href ?? undefined"
+				class="px-edge py-[clamp(4rem,10vw,8rem)] outline-none focus-visible:ring-2 focus-visible:ring-current focus-visible:ring-inset"
+				@click="onClick"
+			>
+				<span data-part="stage" class="grid justify-items-center gap-10 text-center">
 					<span
-						class="block opacity-25 transition-opacity duration-300 ease-out group-hover:opacity-40"
+						class="font-vg5000 flex gap-8 text-xs tracking-widest uppercase opacity-55"
 					>
-						{{ next.title }}
+						<span>{{ t("overlay.next") }}</span>
+						<span>{{ pad(next.index) }} / {{ pad(next.total) }}</span>
 					</span>
-					<span data-part="wrap" aria-hidden="true" class="wrap">
-						<span data-part="inner" class="inner block">{{ next.title }}</span>
-					</span>
-				</span>
 
-				<span
-					data-part="hint"
-					class="font-vg5000 grid justify-items-center gap-4 text-xs tracking-widest uppercase"
-					aria-hidden="true"
-				>
-					<span class="cue" />
 					<span
-						class="opacity-55 transition-opacity duration-300 group-hover:opacity-100"
+						class="font-lineal-bold relative block w-fit max-w-[14em] text-[clamp(2.5rem,1.3rem+4.8vw,6.5rem)] leading-none tracking-[-0.03em] text-balance"
 					>
-						{{ t("overlay.keepScrolling") }}
+						<span
+							class="block opacity-25 transition-opacity duration-300 ease-out group-hover:opacity-40"
+						>
+							{{ next.title }}
+						</span>
+						<span data-part="wrap" aria-hidden="true" class="wrap">
+							<span data-part="inner" class="inner block">{{ next.title }}</span>
+						</span>
+					</span>
+
+					<span
+						data-part="hint"
+						class="font-vg5000 grid justify-items-center gap-4 text-xs tracking-widest uppercase"
+						aria-hidden="true"
+					>
+						<span class="cue" />
+						<span
+							class="opacity-55 transition-opacity duration-300 group-hover:opacity-100"
+						>
+							{{ t("overlay.keepScrolling") }}
+						</span>
 					</span>
 				</span>
-			</span>
+			</a>
 		</NuxtLink>
 	</section>
 </template>
