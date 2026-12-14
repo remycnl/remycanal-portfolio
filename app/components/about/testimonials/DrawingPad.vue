@@ -287,7 +287,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 					</span>
 					<input
 						v-model.number="brushWidth"
-						class="accent-lime w-24 cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white lg:w-full"
+						class="accent-lime w-24 cursor-grab focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:cursor-grabbing lg:w-full"
 						type="range"
 						:min="MIN_STROKE_WIDTH"
 						:max="MAX_STROKE_WIDTH"

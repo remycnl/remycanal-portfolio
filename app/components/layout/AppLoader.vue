@@ -1,7 +1,7 @@
 <template>
 	<div
 		ref="rootRef"
-		class="fixed min-h-screen inset-0 z-9999 overflow-hidden"
+		class="fixed inset-0 z-9999 min-h-screen overflow-hidden"
 		:class="theme === 'light' ? 'app-loader--light' : 'app-loader--dark'"
 		role="status"
 		aria-live="polite"
@@ -18,60 +18,62 @@
 
 		<div
 			ref="trackRef"
-			class="p-edge pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2"
+			class="p-edge pointer-events-none absolute inset-x-0 top-[50dvh] -translate-y-1/2"
 		>
 			<div class="relative w-full">
-				<div
-					data-out
-					class="text-fit absolute bottom-full left-0 mb-4 flex flex-col gap-1.5 font-sans text-[7px] tracking-[0.14em] text-(--loader-muted) uppercase sm:mb-5 sm:text-[9px] sm:tracking-[0.16em]"
-				>
-					<div class="flex items-center gap-2 whitespace-nowrap">
-						<span class="text-fit text-(--loader-strong)"> Rémy Canal </span>
+				<div class="absolute inset-x-0 bottom-full mb-2">
+					<div
+						data-out
+						class="text-fit absolute bottom-full left-0 mb-4 flex flex-col gap-1.5 font-sans text-[7px] tracking-[0.14em] text-(--loader-muted) uppercase sm:mb-5 sm:text-[9px] sm:tracking-[0.16em]"
+					>
+						<div class="flex items-center gap-2 whitespace-nowrap">
+							<span class="text-fit text-(--loader-strong)"> Rémy Canal </span>
 
-						<span class="h-px w-2 shrink-0 bg-(--loader-rule) sm:w-3" />
+							<span class="h-px w-2 shrink-0 bg-(--loader-rule) sm:w-3" />
 
-						<span class="text-fit"> {{ t("loader.role") }} </span>
-					</div>
-
-					<span class="text-fit whitespace-nowrap text-(--loader-subtle)">
-						{{ t("loader.skills") }}
-					</span>
-				</div>
-
-				<div
-					data-out
-					class="absolute right-0 bottom-full mb-4 flex flex-col items-end gap-1.5 text-right font-sans text-[7px] tracking-[0.14em] text-(--loader-subtle) uppercase sm:mb-5 sm:text-[9px] sm:tracking-[0.16em]"
-				>
-					<span class="text-fit text-(--loader-secondary)">
-						{{ t("loader.freelance") }}
-					</span>
-
-					<span class="text-fit whitespace-nowrap"> {{ t("loader.tagline") }} </span>
-				</div>
-
-				<div
-					data-out
-					class="mb-2 flex w-full items-center justify-between font-sans text-[7px] tracking-[0.22em] text-(--loader-subtle) uppercase sm:text-[8px]"
-				>
-					<div class="flex items-center gap-2">
-						<div class="flex items-center gap-0.5">
-							<span
-								class="h-0.75 w-0.75 shrink-0 animate-pulse rounded-full bg-(--loader-accent) [animation-delay:-0.4s]"
-							/>
-							<span
-								class="h-0.75 w-0.75 shrink-0 animate-pulse rounded-full bg-(--loader-accent) [animation-delay:-0.2s]"
-							/>
-							<span
-								class="h-0.75 w-0.75 shrink-0 animate-pulse rounded-full bg-(--loader-accent)"
-							/>
+							<span class="text-fit"> {{ t("loader.role") }} </span>
 						</div>
 
-						<span class="text-fit"> {{ t("loader.loading") }} </span>
+						<span class="text-fit whitespace-nowrap text-(--loader-subtle)">
+							{{ t("loader.skills") }}
+						</span>
 					</div>
 
-					<span class="text-fit">
-						{{ currentYear }}
-					</span>
+					<div
+						data-out
+						class="absolute right-0 bottom-full mb-4 flex flex-col items-end gap-1.5 text-right font-sans text-[7px] tracking-[0.14em] text-(--loader-subtle) uppercase sm:mb-5 sm:text-[9px] sm:tracking-[0.16em]"
+					>
+						<span class="text-fit text-(--loader-secondary)">
+							{{ t("loader.freelance") }}
+						</span>
+
+						<span class="text-fit whitespace-nowrap"> {{ t("loader.tagline") }} </span>
+					</div>
+
+					<div
+						data-out
+						class="flex w-full items-center justify-between font-sans text-[7px] tracking-[0.22em] text-(--loader-subtle) uppercase sm:text-[8px]"
+					>
+						<div class="flex items-center gap-2">
+							<div class="flex items-center gap-0.5">
+								<span
+									class="h-0.75 w-0.75 shrink-0 animate-pulse rounded-full bg-(--loader-accent) [animation-delay:-0.4s]"
+								/>
+								<span
+									class="h-0.75 w-0.75 shrink-0 animate-pulse rounded-full bg-(--loader-accent) [animation-delay:-0.2s]"
+								/>
+								<span
+									class="h-0.75 w-0.75 shrink-0 animate-pulse rounded-full bg-(--loader-accent)"
+								/>
+							</div>
+
+							<span class="text-fit"> {{ t("loader.loading") }} </span>
+						</div>
+
+						<span class="text-fit">
+							{{ currentYear }}
+						</span>
+					</div>
 				</div>
 
 				<div ref="counterOutRef" class="will-change-transform">
@@ -113,13 +115,13 @@
 
 					<span class="absolute top-0 right-0 h-px w-8 bg-(--loader-rule-soft) sm:w-12" />
 				</div>
+
+				<div
+					data-out
+					class="pointer-events-none absolute top-full left-1/2 mt-12 hidden h-7 w-px -translate-x-1/2 bg-(--loader-rule-faint) sm:block"
+				/>
 			</div>
 		</div>
-
-		<div
-			data-out
-			class="pointer-events-none absolute top-[calc(50%+4.5rem)] left-1/2 hidden h-7 w-px -translate-x-1/2 bg-(--loader-rule-faint) sm:block"
-		/>
 
 		<div
 			data-out
