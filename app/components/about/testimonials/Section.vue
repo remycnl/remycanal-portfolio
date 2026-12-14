@@ -36,6 +36,25 @@ const {
 
 const isDesktopPointer = useDesktopPointer()
 
+const isTablet = shallowRef(false)
+const buttonSize = computed<"small" | "normal" | "medium">(() => {
+	if (isDesktopPointer.value) return "medium"
+	return isTablet.value ? "normal" : "small"
+})
+const mediaListeners = new AbortController()
+
+onMounted(() => {
+	const query = window.matchMedia("(min-width: 768px)")
+	const sync = () => {
+		isTablet.value = query.matches
+	}
+
+	sync()
+	query.addEventListener("change", sync, { signal: mediaListeners.signal })
+})
+
+onBeforeUnmount(() => mediaListeners.abort())
+
 const hovering = shallowRef(false)
 const badgeLabels = {
 	idle: t("testimonials.badge.drag"),
@@ -83,7 +102,7 @@ const formOpen = ref(false)
 			</div>
 			<UiAnimatedButton
 				:label="t('testimonials.cta')"
-				size="small"
+				:size="buttonSize"
 				pill="white"
 				bubble="white"
 				text="violet"
