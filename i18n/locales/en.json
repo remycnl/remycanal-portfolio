@@ -454,8 +454,8 @@
 		"card": {
 			"noteFrom": "Note from {name}",
 			"drawingFrom": "Drawing from {name}",
-			"translate": "Traduire",
-			"showOriginal": "Voir l'original"
+			"translate": "Translate",
+			"showOriginal": "Show original"
 		}
 	},
 	"note": {

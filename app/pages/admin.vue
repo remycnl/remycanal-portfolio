@@ -40,6 +40,8 @@ definePageMeta({
 const { t, locale, setLocale } = useI18n()
 useSeoMeta({ title: () => t("admin.title"), robots: "noindex, nofollow" })
 
+const localePath = useLocalePath()
+
 const FILTERS: readonly { value: TestimonialFilter; label: string }[] = [
 	{ value: "pending", label: "To review" },
 	{ value: "published", label: "Published" },
@@ -468,7 +470,7 @@ function formatDate(value: string) {
 				</button>
 			</form>
 
-			<NuxtLink to="/" :class="LINK_CLASS">{{ t("admin.back") }}</NuxtLink>
+			<NuxtLink :to="localePath('/')" :class="LINK_CLASS">{{ t("admin.back") }}</NuxtLink>
 		</section>
 
 		<!-- Dashboard -->
@@ -488,7 +490,7 @@ function formatDate(value: string) {
 					</div>
 
 					<div class="flex flex-wrap items-center gap-2">
-						<NuxtLink to="/" :class="[BUTTON_COMPACT, BUTTON_TOOLBAR]"
+						<NuxtLink :to="localePath('/')" :class="[BUTTON_COMPACT, BUTTON_TOOLBAR]"
 							>Portfolio</NuxtLink
 						>
 						<button

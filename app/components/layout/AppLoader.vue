@@ -1,7 +1,7 @@
 <template>
 	<div
 		ref="rootRef"
-		class="fixed inset-0 z-9999 overflow-hidden"
+		class="fixed min-h-screen inset-0 z-9999 overflow-hidden"
 		:class="theme === 'light' ? 'app-loader--light' : 'app-loader--dark'"
 		role="status"
 		aria-live="polite"

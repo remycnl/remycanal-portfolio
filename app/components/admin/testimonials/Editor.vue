@@ -105,8 +105,10 @@ const FOCUS =
 	"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
 const PRESS = `${FOCUS} transition duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none`
 const BUTTON = `${PRESS} font-vg5000 box-fit rounded-lg text-xs whitespace-nowrap [--fit-y:1.1em] [--fit-x:1.5em]`
+const BADGE =
+	"font-vg5000 box-fit block rounded-sm text-xs [--fit-x:0.66em] [--fit-y:0.66em]"
 const LABEL =
-	"font-vg5000 flex justify-between gap-3 px-1 text-xs text-white/50 group-focus-within:text-white"
+	"font-vg5000 flex justify-between gap-3 px-1 text-xs text-white/50 *:text-fit group-focus-within:text-white"
 const FIELD =
 	"font-lineal-regular block w-full rounded-xl bg-black px-4 text-base text-white caret-lime selection:bg-lime selection:text-black placeholder:text-white/30 outline-[3px] outline-offset-0 outline-transparent transition-[outline-color] duration-200 focus-visible:outline-lime disabled:opacity-40"
 const PANEL = "bg-black-light flex min-w-0 flex-col gap-4 rounded-2xl p-4 sm:p-5"
@@ -122,7 +124,7 @@ const PANEL = "bg-black-light flex min-w-0 flex-col gap-4 rounded-2xl p-4 sm:p-5
 	>
 		<form class="flex min-h-0 flex-col" @submit.prevent="save">
 			<header class="flex items-center justify-between gap-4 px-5 pt-5 sm:px-7 sm:pt-7">
-				<h2 id="editor-title" class="font-lineal text-3xl leading-none sm:text-4xl">
+				<h2 id="editor-title" class="font-lineal text-fit text-3xl sm:text-4xl">
 					{{ t("admin.edit") }}
 				</h2>
 				<button
@@ -151,7 +153,9 @@ const PANEL = "bg-black-light flex min-w-0 flex-col gap-4 rounded-2xl p-4 sm:p-5
 			>
 				<div class="grid items-end gap-4 md:grid-cols-2">
 					<label class="group flex flex-col gap-2">
-						<span :class="LABEL">{{ t("admin.name") }}</span>
+						<span :class="LABEL">
+							<span>{{ t("admin.name") }}</span>
+						</span>
 						<input
 							v-model="original.name"
 							:class="FIELD"
@@ -162,7 +166,9 @@ const PANEL = "bg-black-light flex min-w-0 flex-col gap-4 rounded-2xl p-4 sm:p-5
 					</label>
 
 					<fieldset class="flex min-w-0 flex-col gap-2">
-						<legend :class="LABEL" class="mb-2">{{ t("admin.source.label") }}</legend>
+						<legend :class="LABEL" class="mb-2">
+							<span>{{ t("admin.source.label") }}</span>
+						</legend>
 						<div class="bg-black-light relative grid h-12 grid-cols-3 rounded-xl p-1">
 							<span
 								class="pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-lg bg-white/10 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
@@ -179,12 +185,12 @@ const PANEL = "bg-black-light flex min-w-0 flex-col gap-4 rounded-2xl p-4 sm:p-5
 										? 'text-white'
 										: 'text-white/50 hover:text-white',
 								]"
-								class="font-vg5000 relative rounded-lg text-xs transition-colors"
+								class="font-vg5000 relative grid place-items-center rounded-lg text-xs transition-colors"
 								:aria-pressed="source === option.value"
 								:disabled="!!pending"
 								@click="selectSource(option.value)"
 							>
-								{{ option.label }}
+								<span class="text-fit">{{ option.label }}</span>
 							</button>
 						</div>
 					</fieldset>
@@ -193,20 +199,22 @@ const PANEL = "bg-black-light flex min-w-0 flex-col gap-4 rounded-2xl p-4 sm:p-5
 				<div class="grid gap-4 md:grid-cols-2">
 					<section :class="PANEL" aria-labelledby="original-title">
 						<div class="flex h-9 items-center gap-3">
-							<span class="font-vg5000 rounded-sm bg-white/10 px-2 py-1 text-xs">
+							<span :class="BADGE" class="bg-white/10">
 								{{ source?.toUpperCase() ?? "?" }}
 							</span>
-							<h3 id="original-title" class="font-lineal text-lg">
+							<h3 id="original-title" class="font-lineal text-fit text-lg">
 								{{ t("admin.original") }}
 							</h3>
 						</div>
 						<label class="group flex flex-col gap-2">
-							<span :class="LABEL">{{ t("admin.role") }}</span>
+							<span :class="LABEL">
+								<span>{{ t("admin.role") }}</span>
+							</span>
 							<input v-model="original.role" :class="FIELD" class="h-12" maxlength="80" />
 						</label>
 						<label class="group flex flex-col gap-2">
 							<span :class="LABEL">
-								{{ t("admin.message") }}
+								<span>{{ t("admin.message") }}</span>
 								<span class="tabular-nums">{{ original.message.length }}/500</span>
 							</span>
 							<textarea
@@ -225,10 +233,13 @@ const PANEL = "bg-black-light flex min-w-0 flex-col gap-4 rounded-2xl p-4 sm:p-5
 					>
 						<div class="flex h-9 items-center justify-between gap-3">
 							<div class="flex min-w-0 items-center gap-3">
-								<span class="font-vg5000 bg-lime rounded-sm px-2 py-1 text-xs text-black">
+								<span :class="BADGE" class="bg-lime text-black">
 									{{ source ? target.toUpperCase() : "?" }}
 								</span>
-								<h3 id="translation-title" class="font-lineal truncate text-lg">
+								<h3
+									id="translation-title"
+									class="font-lineal text-fit my-[-0.3em] truncate py-[0.3em] text-lg"
+								>
 									{{ t("admin.translation") }}
 								</h3>
 							</div>
@@ -247,7 +258,9 @@ const PANEL = "bg-black-light flex min-w-0 flex-col gap-4 rounded-2xl p-4 sm:p-5
 							:class="pending === 'translate' && 'motion-safe:animate-pulse'"
 						>
 							<label class="group flex flex-col gap-2">
-								<span :class="LABEL">{{ t("admin.role") }}</span>
+								<span :class="LABEL">
+									<span>{{ t("admin.role") }}</span>
+								</span>
 								<input
 									v-model="translated.role"
 									:class="FIELD"
@@ -258,7 +271,7 @@ const PANEL = "bg-black-light flex min-w-0 flex-col gap-4 rounded-2xl p-4 sm:p-5
 							</label>
 							<label class="group flex flex-col gap-2">
 								<span :class="LABEL">
-									{{ t("admin.message") }}
+									<span>{{ t("admin.message") }}</span>
 									<span class="tabular-nums">{{ translated.message.length }}/1000</span>
 								</span>
 								<textarea
@@ -280,7 +293,7 @@ const PANEL = "bg-black-light flex min-w-0 flex-col gap-4 rounded-2xl p-4 sm:p-5
 				<p
 					v-if="error"
 					role="alert"
-					class="font-vg5000 mr-auto rounded-sm bg-red-300/10 px-3 py-2 text-xs text-red-300"
+					class="font-vg5000 box-fit mr-auto rounded-sm bg-red-300/10 text-xs text-red-300 [--fit-x:1em] [--fit-y:1em]"
 				>
 					{{ t(error) }}
 				</p>

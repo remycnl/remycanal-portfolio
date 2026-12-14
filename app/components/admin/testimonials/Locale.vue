@@ -43,13 +43,13 @@ function guard(event: Event) {
 		<legend class="sr-only">{{ t("admin.source.label") }}</legend>
 
 		<div class="flex items-center justify-between gap-3">
-			<span class="font-vg5000 text-xs text-white/50" aria-hidden="true">
+			<span class="font-vg5000 text-fit text-xs text-white/50" aria-hidden="true">
 				{{ t("admin.source.label") }}
 			</span>
 
-			<div class="relative grid grid-cols-3 rounded-full bg-black p-1">
+			<div class="relative grid grid-cols-3 rounded-xl bg-black p-1">
 				<span
-					class="pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-full bg-white transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+					class="pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/3)] rounded-lg bg-white transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
 					:style="{ transform: `translateX(${activeIndex * 100}%)` }"
 					aria-hidden="true"
 				/>
@@ -69,14 +69,14 @@ function guard(event: Event) {
 						@click="guard"
 					/>
 					<span
-						class="font-vg5000 grid h-9 w-12 place-items-center rounded-full text-xs text-white/50 transition-colors duration-300 peer-checked:text-black peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white peer-not-checked:hover:text-white motion-reduce:transition-none"
+						class="font-vg5000 grid h-9 w-12 place-items-center rounded-lg text-xs text-white/50 transition-colors duration-300 peer-checked:text-black peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white peer-not-checked:hover:text-white motion-reduce:transition-none"
 					>
-						{{ option.label }}
+						<span class="text-fit">{{ option.label }}</span>
 					</span>
 				</label>
 			</div>
 		</div>
 
-		<p class="mt-2 text-xs text-white/40" role="status">{{ status }}</p>
+		<p class="text-fit mt-3 text-xs text-white/40" role="status">{{ status }}</p>
 	</fieldset>
 </template>
