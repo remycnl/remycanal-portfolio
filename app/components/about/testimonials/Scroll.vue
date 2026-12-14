@@ -16,6 +16,16 @@ let wheelAt = -Infinity
 let wheelOwner: HTMLElement | "page" = "page"
 let wheelUsers = 0
 
+watch([overflow, scroller], ([isOverflowing, el], _, onCleanup) => {
+	if (!el || !isOverflowing) return
+
+	el.addEventListener("wheel", onWheel, { passive: false })
+
+	onCleanup(() => {
+		el.removeEventListener("wheel", onWheel)
+	})
+})
+
 function claimWheel(e: WheelEvent): HTMLElement | "page" {
 	const el = (e.target as Element | null)?.closest<HTMLElement>("[data-scroll]")
 	if (!el || el.scrollHeight <= el.clientHeight + 1) return "page"
@@ -83,7 +93,6 @@ onBeforeUnmount(() => {
 			:tabindex="overflow ? 0 : undefined"
 			:aria-label="overflow ? label : undefined"
 			@scroll.passive="sync"
-			@wheel="onWheel"
 		>
 			<slot />
 		</div>

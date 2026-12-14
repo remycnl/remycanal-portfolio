@@ -110,6 +110,9 @@ export default defineNuxtConfig({
 				"https://www.linkedin.com/in/remy-canal",
 				"https://github.com/remycnl",
 				"https://www.awwwards.com/remy.cnl",
+				"https://dribbble.com/remycanal",
+				"https://www.behance.net/remycanal",
+				"https://www.instagram.com/madebyremycanal"
 			],
 			award: "Awwwards Young Jury Member",
 		},
