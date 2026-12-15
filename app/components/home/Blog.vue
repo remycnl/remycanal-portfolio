@@ -2,6 +2,7 @@
 import type { ComponentPublicInstance } from "vue"
 import type { BadgeState } from "@/components/ui/Badge.vue"
 import { useContentCollection } from "@/composables/useContentCollection"
+import { isPlainClick } from "@/utils/isPlainClick"
 
 const { collection } = useContentCollection()
 const { t, locale } = useI18n()
@@ -133,14 +134,16 @@ const isDraggingRef = ref(false)
 const isPressedRef = ref(false)
 const hasMovedRef = ref(false)
 const isOverWheelRef = ref(false)
-const isOpeningRef = useOpening()
+const { opening: isOpeningRef, open } = useBriefOpening()
 const guidePath = ref("")
 const guideViewBox = ref("0 0 100 100")
 
 const { overlay } = useOverlay()
 
 const isBadgeActive = computed(
-	() => isOverWheelRef.value || isDraggingRef.value || isOpeningRef.value
+	() =>
+		isOpeningRef.value ||
+		(!overlay.locked && (isOverWheelRef.value || isDraggingRef.value))
 )
 
 const badgeState = computed<BadgeState>(() => {
@@ -427,11 +430,12 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 	}
 
 	function onClickCapture(e: MouseEvent) {
-		// A drag must never open a card.
 		if (didDrag) {
 			e.preventDefault()
 			e.stopPropagation()
+			return
 		}
+		if (isPlainClick(e) && (e.target as Element).closest("[data-card]")) open()
 	}
 
 	function onDragStart(e: DragEvent) {

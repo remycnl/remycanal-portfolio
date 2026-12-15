@@ -38,12 +38,14 @@ export function useBadgeInteraction({
 }: BadgeInteractionOptions = {}) {
 	const { t } = useI18n()
 	const isOpening = useOpening()
+	const { opening, open } = useBriefOpening()
 	const isHovering = shallowRef(false)
 	const isPressed = shallowRef(false)
 
-	const active = computed(() => isHovering.value || isOpening.value)
+	const isLoading = computed(() => isOpening.value || opening.value)
+	const active = computed(() => isHovering.value || isLoading.value)
 	const state = computed<BadgeState>(() => {
-		if (isOpening.value) return "loading"
+		if (isLoading.value) return "loading"
 		return isPressed.value ? "press" : "view"
 	})
 
@@ -64,8 +66,10 @@ export function useBadgeInteraction({
 		isPressed.value = false
 	}
 
-	function onOpen() {
-		if (loadingOnOpen) isOpening.value = true
+	/** `brief`: the navigation is instant, so the opening state ends by itself. */
+	function onOpen(brief = !loadingOnOpen) {
+		if (brief) open()
+		else isOpening.value = true
 		isHovering.value = false
 		isPressed.value = false
 	}

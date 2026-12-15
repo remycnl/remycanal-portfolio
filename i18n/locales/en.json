@@ -77,6 +77,13 @@
 		"exitFullscreen": "Exit fullscreen",
 		"seek": "Seek"
 	},
+	"share": {
+		"label": "Share",
+		"copy": "Copy link",
+		"native": "Send link",
+		"copied": "Link copied",
+		"failed": "Copy failed"
+	},
 	"orientation": {
 		"rotate": "rotate",
 		"message": "For a better experience, please rotate your device to portrait."

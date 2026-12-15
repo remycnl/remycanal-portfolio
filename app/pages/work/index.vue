@@ -24,7 +24,7 @@
 					<p>{{ t("work.intro.lead") }}</p>
 					<p>{{ t("work.intro.scroll") }}</p>
 
-					<i18n-t keypath="work.intro.playground" tag="p">
+					<i18n-t scope="global" keypath="work.intro.playground" tag="p">
 						<template #link>
 							<NuxtLink :to="localePath('/playground')" :class="INLINE_LINK">
 								{{ t("nav.playground") }}
@@ -32,7 +32,7 @@
 						</template>
 					</i18n-t>
 
-					<i18n-t keypath="work.intro.contact" tag="p">
+					<i18n-t scope="global" keypath="work.intro.contact" tag="p">
 						<template #link>
 							<NuxtLink :to="localePath('/contact')" :class="INLINE_LINK">
 								{{ t("work.intro.contactLink") }}

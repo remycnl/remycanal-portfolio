@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MetaItem } from "@/components/layout/OverlayMeta.vue"
+import type { MetaItem } from "@/components/layout/Overlay/Meta.vue"
 import { useContentCollection } from "@/composables/useContentCollection"
 
 const { collection } = useContentCollection()

@@ -77,7 +77,7 @@ const STACK_WINDOW =
 	"box-fit text-black-light inline-grid overflow-hidden rounded-full text-sm transition-colors duration-300 [--stack-gap:calc(2_*_var(--fit-y,0.5em)_+_1em)] max-lg:rounded-none max-lg:pl-0!"
 
 const STACK_ITEM =
-	"text-fit col-start-1 row-start-1 block whitespace-nowrap will-change-[translate] translate-y-[calc((var(--idx)_-_var(--stack-pos,0))_*_(100%_+_var(--stack-gap)))]"
+	"text-fit col-start-1 row-start-1 block whitespace-nowrap will-change-[translate] translate-y-[calc((var(--idx)_-_var(--stack-pos,0))_*(100%_+_var(--stack-gap)))]"
 
 const NAV_ARROW =
 	"text-fit text-black-light relative block cursor-pointer transition-opacity duration-300 after:absolute after:-inset-2 disabled:cursor-default disabled:opacity-30 lg:hidden"
@@ -109,6 +109,7 @@ const {
 	onCardLeave,
 	onCardPress,
 	onCardRelease,
+	onCardClick,
 } = useFeaturedCarousel({
 	section: sectionRef,
 	viewport: viewportRef,
@@ -121,7 +122,10 @@ useStackRoll({ scope: stageRef, index: activeIndex })
 
 const { overlay } = useOverlay()
 
-const isBadgeVisible = computed(() => isBadgeActive.value && !overlay.locked)
+const isBadgeVisible = computed(
+	() => isBadgeActive.value && (badgeState.value === "loading" || !overlay.locked)
+)
+
 const badge = useBadgePresentation({
 	active: isBadgeVisible,
 	state: badgeState,
@@ -267,6 +271,7 @@ const pad = (n: number) => String(n).padStart(2, "0")
 								@pointerdown="onCardPress(i)"
 								@pointerup="onCardRelease(i)"
 								@pointercancel="onCardRelease(i)"
+								@click="onCardClick"
 							>
 								<div
 									class="bg-black-light isolate aspect-16/10 w-(--card-w) overflow-hidden rounded-xs"

@@ -25,14 +25,14 @@ const localePath = useLocalePath()
 		>
 			<div class="max-w-xl lg:max-w-6xl">
 				<h2 v-text-reveal="{ theme: 'violet', singlePhrase: true }">
-					<i18n-t keypath="home.about.intro" tag="span">
+					<i18n-t scope="global" keypath="home.about.intro" tag="span">
 						<template #name>
 							<span class="text-white">Rémy Canal</span>
 						</template>
 					</i18n-t>
 					<br />
 
-					<i18n-t keypath="home.about.bring" tag="span" class="mt-6 inline-block">
+					<i18n-t scope="global" keypath="home.about.bring" tag="span" class="mt-6 inline-block">
 						<template #design>
 							<span class="text-white">{{ t("home.about.design") }}</span>
 						</template>

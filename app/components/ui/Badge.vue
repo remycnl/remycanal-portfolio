@@ -366,7 +366,12 @@ function release() {
 
 watch(activeState, scalePill)
 
-watch(faceKey, async () => {
+let renderedKey = faceKey.value
+
+watch([faceKey, () => props.active], async ([key, active]) => {
+	if (active === false || key === renderedKey) return
+	renderedKey = key
+
 	const layer = createLayer()
 	if (!ready) {
 		layers.value = [layer]

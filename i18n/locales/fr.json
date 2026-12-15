@@ -77,6 +77,13 @@
 		"exitFullscreen": "Quitter le plein écran",
 		"seek": "Position de lecture"
 	},
+	"share": {
+		"label": "Partager",
+		"copy": "Copier le lien",
+		"native": "Envoyer le lien",
+		"copied": "Lien copié",
+		"failed": "Copie impossible"
+	},
 	"orientation": {
 		"rotate": "pivoter",
 		"message": "Pour une meilleure expérience, veuillez passer votre appareil en mode portrait."

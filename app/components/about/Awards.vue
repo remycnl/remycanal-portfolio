@@ -30,6 +30,7 @@
 								: undefined
 						"
 						class="block outline-none [-webkit-tap-highlight-color:transparent]"
+						@click="onAwardClick($event, award.url)"
 					>
 						<div
 							class="px-edge gap-x-edge grid grid-cols-[1fr_auto] items-baseline gap-y-3 py-6 md:grid-cols-[2fr_1fr_auto] md:py-10"
@@ -61,6 +62,7 @@
 
 <script lang="ts" setup>
 import type { BadgeProps } from "@/components/ui/Badge.vue"
+import { isPlainClick } from "@/utils/isPlainClick"
 
 interface Award {
 	title: string
@@ -84,14 +86,23 @@ const { useGsapContext } = useGsap()
 
 const badgeActive = shallowRef(false)
 const badgePressed = shallowRef(false)
+const { opening, open } = useBriefOpening()
 
 const badge = computed<BadgeProps>(() => ({
 	bgColor: "var(--color-white)",
 	textColor: "var(--color-black)",
-	active: badgeActive.value,
-	state: badgePressed.value ? "press" : "view",
-	labels: { press: t("about.awards.view") },
+	active: badgeActive.value || opening.value,
+	state: opening.value ? "loading" : badgePressed.value ? "press" : "view",
+	labels: {
+		view: t("about.awards.view"),
+		press: t("about.awards.view"),
+		loading: t("featured.loading"),
+	},
 }))
+
+function onAwardClick(event: MouseEvent, url?: string) {
+	if (url && isPlainClick(event)) open()
+}
 
 useGsapContext(({ gsap }) => {
 	const root = list.value

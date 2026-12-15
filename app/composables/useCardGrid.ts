@@ -25,7 +25,7 @@ interface CardGridContext {
 	onLeave: () => void
 	onPress: () => void
 	onRelease: () => void
-	onOpen: () => void
+	onOpen: (brief?: boolean) => void
 }
 
 const CARD_GRID_KEY: InjectionKey<CardGridContext> = Symbol("card-grid")

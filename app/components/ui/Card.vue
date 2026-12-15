@@ -19,7 +19,7 @@ interface Props {
 	width?: number
 	/** Intrinsic height of the image, in px. */
 	height?: number
-	/** The link opens an overlay above the current page, which stays where it is behind. The navigation is instant, so there is no "opening" state. */
+	/** The link opens an overlay above the current page, which stays where it is behind. The navigation is instant, so the "opening" state is only shown briefly. */
 	overlay?: boolean
 	/** Tint of the teaser overlay. Defaults to the tint of the surrounding card grid. */
 	teaserTint?: CardTint
@@ -147,9 +147,10 @@ function onPointerDown(event: PointerEvent) {
 }
 
 function onClick(event: MouseEvent) {
-	if (!isPlainClick(event)) return
+	if (!isPlainClick(event) || teaser) return
 
 	if (overlay) {
+		grid?.onOpen(true)
 		return
 	}
 

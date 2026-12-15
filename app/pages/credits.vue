@@ -20,7 +20,7 @@ definePageMeta({
 		:updated-iso="LEGAL.updatedIso"
 	>
 		<h2>{{ t("legal.credits.creationTitle") }}</h2>
-		<i18n-t keypath="legal.credits.creation" tag="p">
+		<i18n-t scope="global" keypath="legal.credits.creation" tag="p">
 			<template #name>
 				<strong>{{ LEGAL.name }}</strong>
 			</template>
@@ -52,7 +52,7 @@ definePageMeta({
 		</template>
 
 		<h2>{{ t("legal.credits.corrections") }}</h2>
-		<i18n-t keypath="legal.credits.correctionsText" tag="p">
+		<i18n-t scope="global" keypath="legal.credits.correctionsText" tag="p">
 			<template #email>
 				<a :href="`mailto:${LEGAL.email}`">{{ LEGAL.email }}</a>
 			</template>

@@ -30,7 +30,7 @@
 		"nuxt-security": "^2.7.0",
 		"pdfjs-dist": "^6.5.438",
 		"qrcode": "^1.5.4",
-		"resend": "^6.44.0",
+		"resend": "^6.45.0",
 		"tailwindcss": "^4.3.5",
 		"three": "^0.187.0",
 		"vue": "^3.5.47",
@@ -44,7 +44,7 @@
 		"@types/qrcode": "^1.5.6",
 		"@types/three": "^0.187.0",
 		"nuxtseo-devtools-host": "^1.0.4",
-		"prettier": "^3.10.2",
+		"prettier": "^3.10.3",
 		"prettier-plugin-tailwindcss": "^0.8.1",
 		"vue-tsc": "^3.4.1"
 	}

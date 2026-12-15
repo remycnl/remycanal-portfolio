@@ -1,4 +1,5 @@
 import type { CarouselElements, CarouselPointer } from "@/composables/useCarouselEngine"
+import { isPlainClick } from "@/utils/isPlainClick"
 
 type BadgeState = "view" | "press" | "loading"
 
@@ -18,7 +19,7 @@ export function useFeaturedCarousel({
 	const activeIndex = ref(0)
 	const hoveredIndex = ref<number | null>(null)
 	const pressedIndex = ref<number | null>(null)
-	const isOpening = useOpening()
+	const { opening: isOpening, open } = useBriefOpening()
 
 	const cardEls: HTMLElement[] = []
 	const pointer: CarouselPointer = { x: 0, y: 0, live: false }
@@ -77,6 +78,10 @@ export function useFeaturedCarousel({
 		if (pressedIndex.value === index) pressedIndex.value = null
 	}
 
+	function onCardClick(event: MouseEvent) {
+		if (isPlainClick(event)) open()
+	}
+
 	function cancelInteraction() {
 		pressedIndex.value = null
 		hoveredIndex.value = null
@@ -120,5 +125,6 @@ export function useFeaturedCarousel({
 		onCardLeave,
 		onCardPress,
 		onCardRelease,
+		onCardClick,
 	}
 }

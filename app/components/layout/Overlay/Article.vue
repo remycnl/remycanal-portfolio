@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MetaItem } from "@/components/layout/OverlayMeta.vue"
+import type { MetaItem } from "@/components/layout/Overlay/Meta.vue"
 import type { NextEntry } from "@/composables/useNextEntry"
 import { OVERLAY_REVEAL_THEME } from "@/composables/useOverlayReveal"
 import { OVERLAY_MOTION } from "@/utils/overlayMotion"
@@ -107,6 +107,8 @@ onMounted(() => overlay.scroller?.scrollTo({ top: 0, behavior: "instant" }))
 				:value="doc"
 				class="overlay-content mt-20 lg:mt-32"
 			/>
+
+			<LayoutOverlayShare :title="title" class="mt-20 lg:mt-32" />
 		</div>
 
 		<LayoutOverlayNext v-if="next" :next="next" />
