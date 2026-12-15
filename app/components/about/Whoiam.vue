@@ -30,7 +30,6 @@
 						height="2016"
 						sizes="75vw md:40vw"
 						format="webp"
-						:quality="85"
 						loading="lazy"
 						decoding="async"
 						class="who-photo-img size-full object-cover grayscale transition-[filter,scale] duration-700 ease-out group-hover:scale-[1.03] group-hover:grayscale-0"

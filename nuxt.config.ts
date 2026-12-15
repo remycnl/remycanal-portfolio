@@ -22,101 +22,36 @@ const privateRouteRules = Object.fromEntries(
 export default defineNuxtConfig({
 	compatibilityDate: "2025-07-15",
 	devtools: { enabled: true },
+
+	modules: [
+		"@nuxtjs/i18n",
+		"@nuxtjs/sitemap",
+		"@nuxt/content",
+		"@nuxtjs/seo",
+		"@nuxt/image",
+		"@vercel/analytics",
+		"@vercel/speed-insights",
+		"nuxt-security",
+	],
+
 	css: ["@/assets/css/main.css"],
 
-	site: {
-		url: SITE_URL,
-		name: "Rémy Canal",
-		description:
-			"Portfolio of Rémy Canal, a creative developer and designer in Lyon, France. Selected projects, design experiments and writing.",
-		defaultLocale: "en",
-	},
-
-	ogImage: { enabled: false },
-
-	sitemap: {
-		xsl: true,
-	},
-
-	robots: {
-		sitemap: "/sitemap_index.xml",
-		robotsDisabledValue: "noindex, follow",
-		disallow: [
-			"/admin",
-			"/clients/",
-			"/logos/",
-			"/models/",
-			"/resume/",
-			"/sprites/",
-			"/stickers/",
-		],
+	runtimeConfig: {
+		appSecret: "",
+		supabaseSecretKey: "",
+		adminEmail: "",
+		deeplApiKey: "",
+		resendApiKey: "",
+		resendFrom: "",
+		contactTo: "",
+		public: {
+			siteUrl: SITE_URL,
+			supabaseUrl: "",
+			supabasePublishableKey: "",
+		},
 	},
 
 	routeRules: privateRouteRules,
-
-	security: {
-		nonce: true,
-		rateLimiter: false,
-		removeLoggers: false,
-		headers: {
-			contentSecurityPolicy: {
-				"script-src": [
-					"'self'",
-					"https:",
-					"'unsafe-inline'",
-					"'strict-dynamic'",
-					"'nonce-{{nonce}}'",
-					"'wasm-unsafe-eval'",
-				],
-				"img-src": ["'self'", "data:", "blob:", "https://*.supabase.co"],
-				"worker-src": ["'self'", "blob:"],
-				"script-src-attr": [
-					"'unsafe-hashes'",
-					"'sha256-bwK6T5wZVTANitXbrTsel7kl/PyCjCd/Dq5Qoz3imjM='",
-				],
-			},
-			strictTransportSecurity: { maxAge: 63072000, includeSubdomains: true },
-			xFrameOptions: "SAMEORIGIN",
-			crossOriginOpenerPolicy: "same-origin",
-			crossOriginEmbedderPolicy: false,
-			permissionsPolicy: { fullscreen: ["self"] },
-		},
-	},
-
-	i18n: {
-		baseUrl: SITE_URL,
-		strategy: "prefix_except_default",
-		defaultLocale: "en",
-		locales: [
-			{ code: "en", language: "en-US", name: "English", file: "en.json" },
-			{ code: "fr", language: "fr-FR", name: "Français", file: "fr.json" },
-		],
-		detectBrowserLanguage: {
-			useCookie: true,
-			cookieKey: "i18n_redirected",
-			redirectOn: "root",
-			fallbackLocale: "en",
-		},
-	},
-
-	schemaOrg: {
-		identity: {
-			type: "Person",
-			name: "Rémy Canal",
-			jobTitle: ["Full-Stack Developer", "UI/UX Designer", "Creative Developer"],
-			url: SITE_URL,
-			image: `${SITE_URL}/img/pdp-remy.png`,
-			sameAs: [
-				"https://www.linkedin.com/in/remy-canal",
-				"https://github.com/remycnl",
-				"https://www.awwwards.com/remy.cnl",
-				"https://dribbble.com/remycanal",
-				"https://www.behance.net/remycanal",
-				"https://www.instagram.com/madebyremycanal",
-			],
-			award: "Awwwards Young Jury Member",
-		},
-	},
 
 	nitro: {
 		publicAssets: [
@@ -158,29 +93,99 @@ export default defineNuxtConfig({
 		},
 	},
 
-	runtimeConfig: {
-		appSecret: "",
-		supabaseSecretKey: "",
-		adminEmail: "",
-		deeplApiKey: "",
-		resendApiKey: "",
-		resendFrom: "",
-		contactTo: "",
-		public: {
-			siteUrl: SITE_URL,
-			supabaseUrl: "",
-			supabasePublishableKey: "",
+	i18n: {
+		baseUrl: SITE_URL,
+		strategy: "prefix_except_default",
+		defaultLocale: "en",
+		locales: [
+			{ code: "en", language: "en-US", name: "English", file: "en.json" },
+			{ code: "fr", language: "fr-FR", name: "Français", file: "fr.json" },
+		],
+		detectBrowserLanguage: {
+			useCookie: true,
+			cookieKey: "i18n_redirected",
+			redirectOn: "root",
+			fallbackLocale: "en",
 		},
 	},
 
-	modules: [
-		"@nuxtjs/i18n",
-		"@nuxtjs/sitemap",
-		"@nuxt/content",
-		"@nuxtjs/seo",
-		"@nuxt/image",
-		"@vercel/analytics",
-		"@vercel/speed-insights",
-		"nuxt-security",
-	],
+	image: {
+		quality: 80,
+	},
+
+	site: {
+		url: SITE_URL,
+		name: "Rémy Canal",
+		description:
+			"Portfolio of Rémy Canal, a creative developer and designer in Lyon, France. Selected projects, design experiments and writing.",
+		defaultLocale: "en",
+	},
+
+	sitemap: {
+		xsl: true,
+	},
+
+	robots: {
+		sitemap: "/sitemap_index.xml",
+		robotsDisabledValue: "noindex, follow",
+		disallow: [
+			"/admin",
+			"/clients/",
+			"/logos/",
+			"/models/",
+			"/resume/",
+			"/sprites/",
+			"/stickers/",
+		],
+	},
+
+	ogImage: { enabled: false },
+
+	schemaOrg: {
+		identity: {
+			type: "Person",
+			name: "Rémy Canal",
+			jobTitle: ["Full-Stack Developer", "UI/UX Designer", "Creative Developer"],
+			url: SITE_URL,
+			image: `${SITE_URL}/img/pdp-remy.png`,
+			sameAs: [
+				"https://www.linkedin.com/in/remy-canal",
+				"https://github.com/remycnl",
+				"https://www.awwwards.com/remy.cnl",
+				"https://dribbble.com/remycanal",
+				"https://www.behance.net/remycanal",
+				"https://www.instagram.com/madebyremycanal",
+			],
+			award: "Awwwards Young Jury Member",
+		},
+	},
+
+	security: {
+		nonce: true,
+		rateLimiter: false,
+		removeLoggers: false,
+		headers: {
+			contentSecurityPolicy: {
+				"script-src": [
+					"'self'",
+					"https:",
+					"'unsafe-inline'",
+					"'strict-dynamic'",
+					"'nonce-{{nonce}}'",
+					"'wasm-unsafe-eval'",
+				],
+				"img-src": ["'self'", "data:", "blob:", "https://*.supabase.co"],
+				"worker-src": ["'self'", "blob:"],
+				"script-src-attr": [
+					"'unsafe-hashes'",
+					"'sha256-bwK6T5wZVTANitXbrTsel7kl/PyCjCd/Dq5Qoz3imjM='",
+				],
+			},
+			strictTransportSecurity: { maxAge: 63072000, includeSubdomains: true },
+			xFrameOptions: "SAMEORIGIN",
+			crossOriginOpenerPolicy: "same-origin",
+			crossOriginEmbedderPolicy: false,
+			permissionsPolicy: { fullscreen: ["self"] },
+		},
+	},
 })

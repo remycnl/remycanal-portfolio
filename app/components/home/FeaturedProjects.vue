@@ -282,7 +282,6 @@ const pad = (n: number) => String(n).padStart(2, "0")
 										:alt="p.title"
 										sizes="80vw md:50vw"
 										format="webp"
-										:quality="85"
 										draggable="false"
 										decoding="async"
 										:loading="i === 0 ? 'eager' : 'lazy'"

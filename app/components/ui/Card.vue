@@ -210,7 +210,6 @@ function onClick(event: MouseEvent) {
 								:width="IMAGE_BASE_WIDTH"
 								:height="imageHeight"
 								format="webp"
-								:quality="70"
 								sizes="100vw md:60vw lg:50vw"
 								loading="lazy"
 								decoding="async"

@@ -103,7 +103,6 @@
 												:alt="item.title"
 												sizes="85vw md:40vw xl:25vw"
 												format="webp"
-												:quality="85"
 												:loading="index < EAGER_COUNT ? 'eager' : 'lazy'"
 												:fetchpriority="index === 0 ? 'high' : 'auto'"
 												:preload="index === 0"

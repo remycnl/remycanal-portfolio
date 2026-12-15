@@ -117,7 +117,6 @@ onBeforeUnmount(() => observer?.disconnect())
 					:height="height"
 					sizes="100vw sm:90vw lg:70vw"
 					format="webp"
-					:quality="85"
 					:loading="eager ? 'eager' : 'lazy'"
 					:fetchpriority="eager ? 'high' : undefined"
 					:preload="eager"

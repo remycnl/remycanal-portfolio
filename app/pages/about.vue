@@ -15,7 +15,7 @@
 			/>
 		</div>
 		<TestimonialsSection />
-		<AboutAwards
+		<!-- <AboutAwards
 			:awards="[
 				{
 					title: 'Site of the Day',
@@ -25,7 +25,7 @@
 					url: 'https://…',
 				},
 			]"
-		/>
+		/> -->
 		<AboutCta />
 	</div>
 </template>
