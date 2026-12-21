@@ -10,10 +10,11 @@
 		<NuxtLink
 			v-text-reveal="{ childStagger: 0.15, theme: 'violet' }"
 			:to="target"
-			class="group relative z-10 inline-flex w-fit flex-col items-start gap-[0.2em] text-[clamp(1.75rem,8.5vw,4.5rem)] text-black"
+			class="group relative z-10 inline-flex w-fit touch-manipulation flex-col items-start gap-[0.2em] text-[clamp(1.75rem,8.5vw,4.5rem)] text-black select-none [-webkit-tap-highlight-color:transparent] motion-reduce:active:opacity-60"
 			@pointerenter="onEnter"
 			@pointerleave="onLeave"
 			@pointerdown="onPress"
+			@pointerup="onRelease"
 			@pointercancel="onRelease"
 			@focus="onFocus"
 			@blur="onLeave"
@@ -117,9 +118,15 @@ useGsapContext(({ gsap }) => {
 	let navCall: ReturnType<typeof gsap.delayedCall> | null = null
 
 	gsap.set(arrowIn, { xPercent: -200, autoAlpha: 1 })
+	gsap.set(row, { transformOrigin: "0% 50%" })
 
 	const toViolet = () =>
-		gsap.to(text, { color: violet, duration: 0.2, ease: "power2.out", overwrite: "auto" })
+		gsap.to(text, {
+			color: violet,
+			duration: 0.25,
+			ease: "power2.out",
+			overwrite: "auto",
+		})
 
 	const toInk = () =>
 		gsap.to(text, { color: ink, duration: 0.3, ease: "power2.out", overwrite: "auto" })
@@ -131,11 +138,9 @@ useGsapContext(({ gsap }) => {
 
 	const startBounce = () => {
 		stopBounce()
-		const d = gap() * 0.6
 		bounce = gsap
-			.timeline({ repeat: -1 })
-			.to(bounceEl, { x: d, duration: 0.5, ease: "power3.in" })
-			.to(bounceEl, { x: 0, duration: 0.5, ease: "power2.out" })
+			.timeline({ repeat: -1, yoyo: true })
+			.to(bounceEl, { x: gap() * 0.3, duration: 0.65, ease: "sine.inOut" })
 	}
 
 	enter = () => {
@@ -164,15 +169,33 @@ useGsapContext(({ gsap }) => {
 			ease: "back.out(1.2)",
 			overwrite: true,
 			onComplete: () => {
-				if (hovered && !clicked) startBounce()
+				if (hovered && !pressed && !clicked) startBounce()
+			},
+		})
+	}
+
+	release = () => {
+		if (!pressed || clicked) return
+		pressed = false
+		toInk()
+
+		gsap.to(row, { scale: 1, duration: 0.55, ease: "back.out(1.4)", overwrite: true })
+		gsap.to(bounceEl, {
+			x: 0,
+			duration: 0.3,
+			ease: "power2.out",
+			overwrite: true,
+			onComplete: () => {
+				if (hovered && !pressed && !clicked) startBounce()
 			},
 		})
 	}
 
 	leave = () => {
-		if (!hovered || clicked) return
+		if (clicked) return
+		release?.()
+		if (!hovered) return
 		hovered = false
-		pressed = false
 		stopBounce()
 
 		gsap.to(bounceEl, { x: 0, duration: 0.25, ease: "power3.out", overwrite: true })
@@ -201,29 +224,43 @@ useGsapContext(({ gsap }) => {
 	}
 
 	press = () => {
-		if (clicked) return
+		if (clicked || isIdle()) return
 		pressed = true
+		stopBounce()
 		toViolet()
-	}
 
-	release = () => {
-		if (!pressed || clicked) return
-		pressed = false
-		toInk()
+		gsap.to(row, { scale: 0.96, duration: 0.25, ease: "power3.out", overwrite: true })
+		gsap.to(bounceEl, {
+			x: gap() * 0.2,
+			duration: 0.25,
+			ease: "power3.out",
+			overwrite: true,
+		})
 	}
 
 	click = (go) => {
 		if (clicked) return false
+		enter?.()
 		clicked = true
+		pressed = false
+		stopBounce()
 		toViolet()
-		navCall = gsap.delayedCall(0.3, go)
+
+		gsap.killTweensOf([row, bounceEl])
+		gsap
+			.timeline()
+			.to(row, { scale: 0.96, duration: 0.14, ease: "power2.out" })
+			.to(row, { scale: 1, duration: 0.45, ease: "back.out(1.6)" })
+		gsap.to(bounceEl, { x: gap() * 0.2, duration: 0.45, ease: "power3.out" })
+
+		navCall = gsap.delayedCall(0.5, go)
 		return true
 	}
 
 	return () => {
 		stopBounce()
 		navCall?.kill()
-		gsap.killTweensOf([arrowIn, arrowOut, bounceEl, text, lead])
+		gsap.killTweensOf([row, arrowIn, arrowOut, bounceEl, text, lead])
 		enter = leave = press = release = click = null
 	}
 })

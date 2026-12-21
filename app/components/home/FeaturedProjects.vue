@@ -305,6 +305,8 @@ const pad = (n: number) => String(n).padStart(2, "0")
 
 				<div class="right-edge bottom-edge absolute z-20">
 					<UiAnimatedButton
+						pop
+						pop-start="top bottom"
 						:label="t('featured.all')"
 						:to="localePath('/work')"
 						pill="gray-light"

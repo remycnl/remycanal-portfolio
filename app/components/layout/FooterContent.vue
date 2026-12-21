@@ -19,8 +19,10 @@ const { triggerEl = null, theme = "violet" } = defineProps<{
 	theme?: FooterTheme
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const localePath = useLocalePath()
+
+const isFrench = computed(() => locale.value.startsWith("fr"))
 
 const BADGE_LABELS = {
 	idle: t("contact.badge.copy"),
@@ -102,6 +104,10 @@ const badge = useBadgePresentation({
 	textColor: computed(() => themeClasses.value.badgeText),
 })
 
+function onEmailPointerEnter(event: PointerEvent) {
+	if (event.pointerType === "mouse") isHoveringEmail.value = true
+}
+
 async function copyEmail() {
 	const success = await copy(CONTACT_EMAIL)
 
@@ -152,41 +158,43 @@ async function copyEmail() {
 					</p>
 
 					<div
-						class="pointer-events-none relative mx-[-0.25em] my-[-0.5em] flex w-fit overflow-clip px-[0.25em] py-[0.5em] text-2xl sm:text-3xl xl:text-4xl 2xl:text-5xl"
+						class="relative z-20 w-fit max-w-full text-2xl sm:text-3xl xl:text-4xl 2xl:text-5xl"
 					>
 						<button
 							type="button"
-							v-roll-hover
 							:aria-label="t('contact.copyAria', { email: CONTACT_EMAIL })"
-							class="font-vg5000 text-fit-x pointer-events-auto cursor-pointer touch-manipulation tracking-tight break-all whitespace-nowrap transition-[color,translate] duration-500 ease-[cubic-bezier(.34,1.3,.64,1)] select-none [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none"
-							:class="[
-								themeClasses.hover,
-								copied ? '-translate-y-[calc(100%+1em)]' : 'translate-y-0',
-							]"
-							@mouseenter="isHoveringEmail = true"
-							@mouseleave="isHoveringEmail = false"
+							class="pointer-events-auto relative mx-[-0.25em] my-[-0.5em] flex cursor-pointer touch-manipulation overflow-clip px-[0.25em] py-[0.5em] select-none [-webkit-tap-highlight-color:transparent]"
+							:class="themeClasses.hover"
+							@pointerenter="onEmailPointerEnter"
+							@pointerleave="isHoveringEmail = false"
 							@click="copyEmail"
 						>
-							{{ CONTACT_EMAIL }}
+							<span
+								v-roll-hover
+								class="font-vg5000 text-fit-x tracking-tight break-all whitespace-nowrap transition-[translate] duration-500 ease-[cubic-bezier(.34,1.3,.64,1)] motion-reduce:transition-none"
+								:class="copied ? '-translate-y-[calc(100%+1em)]' : 'translate-y-0'"
+							>
+								{{ CONTACT_EMAIL }}
+							</span>
+
+							<span
+								aria-hidden="true"
+								class="font-vg5000 pointer-events-none absolute inset-x-0 inset-y-[0.3em] flex items-center justify-center rounded-xs transition-[translate] duration-500 ease-[cubic-bezier(.34,1.3,.64,1)] motion-reduce:transition-none lg:rounded-md"
+								:class="[
+									themeClasses.tag,
+									copied ? 'translate-y-0' : 'translate-y-[calc(100%+0.5em)]',
+								]"
+							>
+								<span
+									class="text-fit text-[0.65rem] tracking-[0.14em] whitespace-nowrap uppercase lg:text-xs 2xl:text-lg"
+								>
+									{{ tagLabel }}
+								</span>
+							</span>
 						</button>
 
 						<span class="sr-only" role="status" aria-live="polite">
 							{{ copied ? t("contact.copiedStatus") : "" }}
-						</span>
-
-						<span
-							aria-hidden="true"
-							class="font-vg5000 pointer-events-none absolute inset-x-0 inset-y-[0.3em] flex items-center justify-center rounded-xs transition-[translate] duration-500 ease-[cubic-bezier(.34,1.3,.64,1)] motion-reduce:transition-none lg:rounded-md"
-							:class="[
-								themeClasses.tag,
-								copied ? 'translate-y-0' : 'translate-y-[calc(100%+0.5em)]',
-							]"
-						>
-							<span
-								class="text-fit text-[0.65rem] tracking-[0.14em] whitespace-nowrap uppercase lg:text-xs 2xl:text-lg"
-							>
-								{{ tagLabel }}
-							</span>
 						</span>
 					</div>
 				</div>
@@ -234,7 +242,12 @@ async function copyEmail() {
 
 				<ul
 					v-if="legalLinks.length"
-					class="font-vg5000 flex flex-col items-start gap-(--footer-gap) self-end justify-self-start text-left text-[10px] tracking-[0.08em] uppercase [grid-area:legal] sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:justify-self-end sm:text-right sm:text-[0.65rem] sm:tracking-[0.15em]"
+					class="font-vg5000 flex flex-col items-start gap-(--footer-gap) self-end justify-self-start text-left text-[10px] tracking-[0.08em] uppercase [grid-area:legal] sm:justify-self-end sm:text-right sm:text-[0.65rem] sm:tracking-[0.15em]"
+					:class="
+						isFrench
+							? 'sm:items-end 2xl:flex-row 2xl:flex-wrap 2xl:items-center 2xl:justify-end'
+							: 'sm:flex-row sm:flex-wrap sm:items-center sm:justify-end'
+					"
 				>
 					<li v-for="legal in legalLinks" :key="legal.to" class="flex shrink-0">
 						<NuxtLink

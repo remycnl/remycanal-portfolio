@@ -255,6 +255,7 @@ onBeforeUnmount(() => {
 								class="flex h-lh shrink-0 items-center"
 								aria-hidden="true"
 								data-nosnippet
+								data-reveal-follow
 							>
 								<span
 									:ref="(el) => setBadge(el, index)"

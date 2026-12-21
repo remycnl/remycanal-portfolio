@@ -52,23 +52,25 @@
 				>
 					{{ t("about.who.tag") }}
 				</span>
-				<div v-text-reveal>
-					<p>{{ t("about.who.p1") }}</p>
-					<p class="mt-5">{{ t("about.who.p2") }}</p>
-					<p class="mt-5">{{ t("about.who.p3") }}</p>
-					<p class="mt-5">{{ t("about.who.p4") }}</p>
+				<div>
+					<div v-text-reveal>
+						<p>{{ t("about.who.p1") }}</p>
+						<p class="mt-5">{{ t("about.who.p2") }}</p>
+						<p class="mt-5">{{ t("about.who.p3") }}</p>
+						<p class="mt-5">{{ t("about.who.p4") }}</p>
+					</div>
+					<UiAnimatedButton
+						data-reveal-follow
+						:to="localePath('/contact')"
+						:label="t('about.who.contact')"
+						size="medium"
+						pill="white"
+						text="black"
+						bubble="lime"
+						icon="black"
+						class="mt-10"
+					/>
 				</div>
-				<UiAnimatedButton
-					data-reveal-follow
-					:to="localePath('/contact')"
-					:label="t('about.who.contact')"
-					size="medium"
-					pill="white"
-					text="black"
-					bubble="lime"
-					icon="black"
-					class="mt-10"
-				/>
 			</div>
 		</div>
 	</section>
@@ -76,7 +78,6 @@
 
 <script lang="ts" setup>
 interface Line {
-	/** Clé i18n du texte de la ligne. */
 	key: string
 	indent: number
 	shift: number

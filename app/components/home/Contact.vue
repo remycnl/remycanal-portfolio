@@ -130,11 +130,11 @@ onBeforeUnmount(() => {
 			class="bg-violet p-edge relative isolate flex min-h-100 flex-col overflow-hidden rounded-lg text-white lg:grid lg:min-h-0 lg:grid-cols-2 lg:items-center lg:gap-12 lg:overflow-visible lg:rounded-none lg:bg-transparent lg:p-0 lg:text-black xl:gap-20"
 		>
 			<div
+				v-text-reveal="{ theme: revealTheme, singlePhrase: true }"
 				class="relative z-10 flex flex-col gap-5 lg:col-start-1 lg:row-start-1 lg:gap-8"
 			>
 				<h2
 					:key="revealTheme"
-					v-text-reveal="{ theme: revealTheme }"
 					class="font-lineal-black max-w-[7em] text-[clamp(2.5rem,11.5vw,4rem)] leading-[0.95] tracking-[-0.03em] text-balance lg:text-[clamp(3.5rem,5.8vw,6.5rem)]"
 				>
 					{{ resolvedTitle }}
@@ -147,6 +147,7 @@ onBeforeUnmount(() => {
 
 				<div class="hidden self-start lg:block">
 					<UiAnimatedButton
+						data-reveal-follow
 						v-bind="BUTTON_COLORS.page"
 						:label="resolvedLabel"
 						:to="resolvedTo"
@@ -168,6 +169,8 @@ onBeforeUnmount(() => {
 
 				<div class="absolute right-5 bottom-5 z-10 sm:right-8 sm:bottom-8 lg:hidden">
 					<UiAnimatedButton
+						pop
+						pop-start="top 90%"
 						v-bind="BUTTON_COLORS.card"
 						class="w-full sm:w-auto"
 						:label="resolvedLabel"

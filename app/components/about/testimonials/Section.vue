@@ -101,6 +101,8 @@ const formOpen = ref(false)
 				</h2>
 			</div>
 			<UiAnimatedButton
+				pop
+				pop-start="top 90%"
 				:label="t('testimonials.cta')"
 				:size="buttonSize"
 				pill="white"

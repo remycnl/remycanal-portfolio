@@ -716,6 +716,8 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 				>
 					<div class="pointer-events-auto" data-wheel-ignore>
 						<UiAnimatedButton
+							pop
+							pop-start="top 90%"
 							:to="localePath('/blog')"
 							:label="t('featured.blogWheel.button')"
 							size="medium"

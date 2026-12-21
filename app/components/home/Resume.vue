@@ -317,6 +317,8 @@
 				</div>
 
 				<UiAnimatedButton
+					pop
+					pop-start="top 90%"
 					:label="t('home.resume.button')"
 					:to="localePath('/resume')"
 					pill="white"

@@ -32,7 +32,12 @@ const localePath = useLocalePath()
 					</i18n-t>
 					<br />
 
-					<i18n-t scope="global" keypath="home.about.bring" tag="span" class="mt-6 inline-block">
+					<i18n-t
+						scope="global"
+						keypath="home.about.bring"
+						tag="span"
+						class="mt-6 inline-block"
+					>
 						<template #design>
 							<span class="text-white">{{ t("home.about.design") }}</span>
 						</template>
@@ -48,6 +53,8 @@ const localePath = useLocalePath()
 		</div>
 		<div class="absolute bottom-0 left-1/2 z-20 -translate-x-1/2 translate-y-1/2">
 			<UiAnimatedButton
+				pop
+				pop-start="top 90%"
 				:label="t('home.about.button')"
 				:to="localePath('/about')"
 				pill="violet"

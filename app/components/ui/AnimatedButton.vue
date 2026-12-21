@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { FOLLOW_ATTR, type PopHandle } from "@/utils/pop"
+
 type ButtonColor =
 	"black" | "black-light" | "white" | "gray-light" | "lime" | "violet" | (string & {})
 
@@ -83,6 +85,14 @@ interface Props {
 	nuxtlink?: boolean
 	/** Destination used when `nuxtlink` is true. */
 	to?: string
+	/** Pops in on its own, on scroll or immediately. Ignored when the element carries `data-reveal-follow`, which makes it pop after the text reveal next to it. */
+	pop?: boolean
+	/** Delay (s) before the standalone pop-in starts. */
+	popDelay?: number
+	/** Plays the standalone pop-in as soon as the app is ready instead of waiting for the scroll trigger. */
+	popImmediate?: boolean
+	/** ScrollTrigger start of the standalone pop-in, e.g. `top 85%`. Defaults to the text reveal trigger. */
+	popStart?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -94,6 +104,10 @@ const props = withDefaults(defineProps<Props>(), {
 	icon: "black",
 	nuxtlink: true,
 	to: undefined,
+	pop: false,
+	popDelay: 0,
+	popImmediate: false,
+	popStart: undefined,
 })
 
 const size = computed(() => SIZES[props.size])
@@ -116,8 +130,13 @@ const pillBgEl = shallowRef<HTMLElement | null>(null)
 const bubbleEl = shallowRef<HTMLElement | null>(null)
 const bubbleScaleEl = shallowRef<HTMLElement | null>(null)
 const bubblePressEl = shallowRef<HTMLElement | null>(null)
+const labelEl = shallowRef<HTMLElement | null>(null)
 
 const { gsap } = useGsap()
+
+const instance = getCurrentInstance()
+const attrs = useAttrs()
+const standalone = computed(() => props.pop && !(FOLLOW_ATTR in attrs))
 
 const reduceMotion =
 	typeof window !== "undefined" &&
@@ -134,6 +153,13 @@ let ro: ResizeObserver | null = null
 let travel = 0
 let shift = 0
 let active = false
+
+interface PopRun {
+	call: ReturnType<typeof gsap.delayedCall>
+	timeline: ReturnType<typeof gsap.timeline>
+}
+
+let popRun: PopRun | null = null
 
 const flags = { hover: false, focus: false, press: false }
 
@@ -168,6 +194,72 @@ function buildTimeline({ pill, bubble, bubbleScale }: Els) {
 		.to(bubbleScale, { scale: 0.35, duration: 0.2, ease: "power2.in" }, 0)
 		.to(bubbleScale, { scale: 1, duration: 0.4, ease: "back.out(2.4)" }, 0.2)
 }
+
+function killPop() {
+	popRun?.call.kill()
+	popRun?.timeline.kill()
+	popRun = null
+}
+
+function enter(delay: number): PopHandle {
+	const root = instance?.vnode.el
+	const label = labelEl.value
+
+	if (!els || !label || !(root instanceof HTMLElement)) {
+		return { settled: Promise.resolve(), rush() {} }
+	}
+
+	killPop()
+
+	const { bubble } = els
+	const timeline = gsap.timeline({ paused: true, defaults: { force3D: true } })
+
+	if (reduceMotion) {
+		gsap.set(root, { opacity: 0 })
+		timeline.to(root, { opacity: 1, duration: 0.2, ease: "power1.out" }, 0)
+	} else {
+		gsap.set(root, { opacity: 0, scaleX: 0.55, scaleY: 0.55 })
+		gsap.set(bubble, { scale: 0.2, rotation: -150 })
+		gsap.set(label, { opacity: 0, scale: 0.88 })
+
+		timeline
+			.to(root, { opacity: 1, duration: 0.18, ease: "power1.out" }, 0)
+			.to(root, { scaleX: 1, duration: 0.62, ease: "back.out(2.3)" }, 0)
+			.to(root, { scaleY: 1, duration: 0.7, ease: "back.out(3.1)" }, 0)
+			.to(bubble, { scale: 1, rotation: 0, duration: 0.62, ease: "back.out(2.6)" }, 0.1)
+			.to(label, { opacity: 1, duration: 0.24, ease: "power1.out" }, 0.14)
+			.to(label, { scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 0.14)
+	}
+
+	const settled = new Promise<void>((resolve) => {
+		timeline.eventCallback("onComplete", () => {
+			gsap.set(root, { clearProps: "opacity,transform" })
+			gsap.set(label, { clearProps: "opacity,transform" })
+			resolve()
+		})
+	})
+
+	const call = gsap.delayedCall(delay, () => timeline.play())
+	popRun = { call, timeline }
+
+	return {
+		settled,
+		rush() {
+			if (timeline.progress() > 0 || timeline.isActive()) return
+
+			call.kill()
+			timeline.play()
+		},
+	}
+}
+
+usePopIn({
+	enter,
+	enabled: standalone,
+	immediate: () => props.popImmediate,
+	delay: () => props.popDelay,
+	start: () => props.popStart,
+})
 
 function refreshTimeline() {
 	if (!tl) return
@@ -268,6 +360,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
 	ro?.disconnect()
 	ro = null
+	killPop()
 	tl?.kill()
 	tl = null
 	if (els) gsap.killTweensOf([els.pillBg, els.bubblePress])
@@ -285,6 +378,7 @@ const rootAttrs = computed(() =>
 	<component
 		:is="rootTag"
 		v-bind="rootAttrs"
+		:data-pop-state="standalone ? 'pending' : undefined"
 		:class="size.prClass"
 		class="relative inline-flex cursor-pointer touch-manipulation items-center align-middle contain-layout outline-none select-none [-webkit-tap-highlight-color:transparent]"
 		@pointerenter="onPointerEnter"
@@ -339,7 +433,7 @@ const rootAttrs = computed(() =>
 				:style="pillBgStyle"
 				class="absolute inset-0 -z-10 rounded-full"
 			/>
-			<span :class="size.text">
+			<span ref="labelEl" :class="size.text">
 				{{ label }}
 			</span>
 		</span>

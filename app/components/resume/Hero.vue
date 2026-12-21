@@ -162,6 +162,8 @@ onBeforeUnmount(() => {
 				>
 					<div class="lg:hidden">
 						<UiAnimatedButton
+							pop
+							pop-immediate
 							:to="CV_URL"
 							:label="t('resume.hero.download')"
 							size="small"
@@ -176,6 +178,8 @@ onBeforeUnmount(() => {
 
 					<div class="hidden lg:block">
 						<UiAnimatedButton
+							pop
+							pop-immediate
 							:to="CV_URL"
 							:label="t('resume.hero.download')"
 							size="large"
@@ -207,6 +211,7 @@ onBeforeUnmount(() => {
 						class="font-lineal-regular flex max-w-[20ch] items-start gap-3 self-start text-[clamp(0.875rem,2vw,1.125rem)] lg:max-w-[30ch] lg:text-[clamp(0.875rem,1.15vw,1.35rem)]"
 					>
 						<span
+							data-reveal-follow
 							aria-hidden="true"
 							class="relative mt-[calc((1cap-0.65em)/2)] inline-flex size-[0.65em] shrink-0"
 						>

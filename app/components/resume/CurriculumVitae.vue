@@ -249,6 +249,8 @@ const resume = computed(() => {
 
 		<ResumeCvSection>
 			<UiAnimatedButton
+				pop
+				pop-start="top 90%"
 				:label="t('resume.cv.cta')"
 				bubble="lime"
 				pill="black"

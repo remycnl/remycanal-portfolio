@@ -106,6 +106,8 @@ async function copyEmail() {
 				>
 					<div class="lg:hidden">
 						<UiAnimatedButton
+							pop
+							pop-immediate
 							:label="t('contact.businessCard')"
 							size="small"
 							bubble="white"
@@ -120,6 +122,8 @@ async function copyEmail() {
 
 					<div class="hidden lg:block">
 						<UiAnimatedButton
+							pop
+							pop-immediate
 							:label="t('contact.businessCard')"
 							bubble="white"
 							pill="white"
@@ -155,6 +159,7 @@ async function copyEmail() {
 					</span>
 
 					<span
+						data-reveal-follow
 						class="pointer-events-none relative my-[-0.75em] flex w-fit overflow-clip py-[0.6em]"
 					>
 						<button
