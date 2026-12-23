@@ -110,7 +110,7 @@ const BADGE =
 const LABEL =
 	"font-vg5000 flex justify-between gap-3 px-1 text-xs text-white/50 *:text-fit group-focus-within:text-white"
 const FIELD =
-	"font-lineal-regular block w-full rounded-xl bg-black px-4 text-base text-white caret-lime selection:bg-lime selection:text-black placeholder:text-white/30 outline-[3px] outline-offset-0 outline-transparent transition-[outline-color] duration-200 focus-visible:outline-lime disabled:opacity-40"
+	"font-lineal-regular block w-full rounded-xl bg-black px-4 text-base text-white caret-lime placeholder:text-white/30 outline-[3px] outline-offset-0 outline-transparent transition-[outline-color] duration-200 focus-visible:outline-lime disabled:opacity-40"
 const PANEL = "bg-black-light flex min-w-0 flex-col gap-4 rounded-2xl p-4 sm:p-5"
 </script>
 

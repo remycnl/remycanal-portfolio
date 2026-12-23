@@ -88,7 +88,7 @@
 						<div class="p-edge flex flex-1 flex-col gap-6 max-md:pb-0! md:gap-8">
 							<h2
 								:id="titleId"
-								class="font-lineal-black selection:text-lime shrink-0 text-[min(20vw,11rem)] leading-[0.82] font-normal tracking-[-0.035em] text-black uppercase selection:bg-black lg:text-[min(12vw,17vh)]"
+								class="font-lineal-black shrink-0 text-[min(20vw,11rem)] leading-[0.82] font-normal tracking-[-0.035em] text-black uppercase lg:text-[min(12vw,17vh)]"
 							>
 								<template v-for="(word, index) in words" :key="`${word}-${index}`">
 									<span :class="WORD_MASK_CLASS"

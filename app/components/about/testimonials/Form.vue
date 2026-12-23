@@ -17,7 +17,6 @@ const LABEL_CLASS = `${LABEL_TEXT_CLASS} mb-2.5`
 
 const FIELD_CLASS = [
 	"font-lineal-regular block w-full bg-black text-lg text-white caret-lime",
-	"selection:bg-lime selection:text-black",
 	"placeholder:font-lineal-light placeholder:text-white/50",
 	"outline-[3px] outline-offset-0 outline-transparent",
 	"transition-[outline-color] duration-200",

@@ -105,7 +105,6 @@ const LABEL_CLASS = [
 
 const FIELD_CLASS = [
 	"font-lineal-regular block h-14 w-full rounded-xl bg-black px-5 text-lg text-white caret-lime",
-	"selection:bg-lime selection:text-black",
 	"placeholder:font-lineal-light placeholder:text-white/30",
 	"outline-[3px] outline-offset-0 outline-transparent",
 	"transition-[outline-color] duration-200",
