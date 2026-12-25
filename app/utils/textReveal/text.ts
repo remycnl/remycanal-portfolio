@@ -33,7 +33,11 @@ const segmenter =
 		? new Intl.Segmenter(undefined, { granularity: "grapheme" })
 		: null
 
-export function createTextWalker(scope: HTMLElement, owner: HTMLElement, exclude: HTMLElement[]) {
+export function createTextWalker(
+	scope: HTMLElement,
+	owner: HTMLElement,
+	exclude: HTMLElement[]
+) {
 	const verdicts = new Map<HTMLElement, boolean>()
 
 	const owns = (parent: HTMLElement) => {
@@ -129,7 +133,6 @@ export function sameLinePieces(a: Piece, b: Piece) {
 	return Math.abs(a.y - b.y) < Math.max(a.h, b.h) / 2
 }
 
-
 function measureWord(range: Range, node: Text, offset: number, token: string): Piece[] {
 	const glyphs = graphemes(token)
 	const first = glyphs[0] ?? ""
@@ -139,7 +142,8 @@ function measureWord(range: Range, node: Text, offset: number, token: string): P
 	const firstBox = boxOf(range, node, offset, offset + first.length)
 	if (!isRendered(firstBox)) return []
 
-	const lastBox = glyphs.length > 1 ? boxOf(range, node, end - last.length, end) : firstBox
+	const lastBox =
+		glyphs.length > 1 ? boxOf(range, node, end - last.length, end) : firstBox
 
 	if (isRendered(lastBox) && sameLine(firstBox, lastBox)) {
 		const left = Math.min(firstBox.left, lastBox.left)
@@ -260,7 +264,11 @@ function ancestryOf(node: HTMLElement, cache: StyleCache): Ancestry {
 	return entry
 }
 
-function decorationsOf(parent: HTMLElement, root: HTMLElement, cache: StyleCache): Decoration[] {
+function decorationsOf(
+	parent: HTMLElement,
+	root: HTMLElement,
+	cache: StyleCache
+): Decoration[] {
 	const chain: Decoration[] = []
 
 	for (let node: HTMLElement | null = parent; node; node = node.parentElement) {

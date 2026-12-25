@@ -69,12 +69,12 @@ function defaultPop(el: PopTarget, delay: number): PopHandle {
 		}),
 	]
 
-	const settled = Promise.allSettled(animations.map((animation) => animation.finished)).then(
-		() => {
-			for (const animation of animations) animation.cancel()
-			el.style.transition = previousTransition
-		}
-	)
+	const settled = Promise.allSettled(
+		animations.map((animation) => animation.finished)
+	).then(() => {
+		for (const animation of animations) animation.cancel()
+		el.style.transition = previousTransition
+	})
 
 	const rush = () => {
 		for (const animation of animations) {

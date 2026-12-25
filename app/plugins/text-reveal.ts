@@ -92,13 +92,16 @@ export default defineNuxtPlugin({
 			const baseDelay = START_DELAY + delay + slot * immediateStagger
 			const split = createSplit(el, { singlePhrase, childStagger, baseDelay, speed, jitter, theme })
 
-			const ok = await runSplit(split.job, signal)
+			const ok = await runSplit(split.job, signal, {
+				weight: split.weight,
+				urgent: immediate || Boolean(sequence),
+			})
 			if (signal.aborted) return
 
-			const tracks = split.tracks()
-			const playback = createPlayback({ el, split, tracks, followers, baseDelay, signal })
+			const animations = split.animations()
+			const playback = createPlayback({ el, split, animations, followers, baseDelay, signal })
 
-			if (!ok || !tracks.length) {
+			if (!ok || !animations.length) {
 				playback.skip()
 				return
 			}

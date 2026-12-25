@@ -73,7 +73,14 @@ export interface SplitJob {
 	apply: () => void
 }
 
-export interface QueuedSplit {
+export interface SplitSchedule {
+	/** Coût estimé du découpage, proportionnel à la quantité de texte. Sert à remplir chaque lot de travail. */
+	weight: number
+	/** Vrai pour un texte attendu tout de suite : découpé à la prochaine frame. Sinon, pendant les temps morts. */
+	urgent: boolean
+}
+
+export interface QueuedSplit extends SplitSchedule {
 	job: SplitJob
 	signal: AbortSignal
 	resolve: (ok: boolean) => void
@@ -206,6 +213,7 @@ export interface SplitPlan {
 	anchors: Anchor[]
 	layers: Layer[]
 	tracks: Track[]
+	animations: Animation[]
 }
 
 export interface RevealTiming {
@@ -233,14 +241,16 @@ export interface SplitState {
 export interface Split {
 	job: SplitJob
 	state: SplitState
-	tracks: () => Track[]
+	weight: number
+	/** Animations créées en pause pendant le découpage : le déclenchement n'a plus qu'à les lancer. */
+	animations: () => Animation[]
 	dispose: () => void
 }
 
 export interface PlaybackConfig {
 	el: HTMLElement
 	split: Split
-	tracks: Track[]
+	animations: Animation[]
 	followers: PopTarget[]
 	baseDelay: number
 	signal: AbortSignal

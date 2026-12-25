@@ -272,11 +272,14 @@ export function buildTracks(fragment: Fragment, delay: number, closing: boolean)
 	return tracks
 }
 
-export function startTrack({ el, keyframes, duration, delay }: Track): Animation {
-	return el.animate(keyframes, {
+export function prepareTrack({ el, keyframes, duration, delay }: Track): Animation {
+	const animation = el.animate(keyframes, {
 		duration: duration * 1000,
 		delay: delay * 1000,
 		easing: "linear",
 		fill: "both",
 	})
+
+	animation.pause()
+	return animation
 }

@@ -36,10 +36,25 @@ function ownerOf(follower: PopTarget): HTMLElement | null {
 	return null
 }
 
+let documentFollowers: Element[] | undefined
+
+function followerCandidates(scope: Element): Iterable<Element> {
+	if (!scope.isConnected) return scope.querySelectorAll(FOLLOW_SELECTOR)
+
+	if (!documentFollowers) {
+		documentFollowers = Array.from(document.querySelectorAll(FOLLOW_SELECTOR))
+		queueMicrotask(() => {
+			documentFollowers = undefined
+		})
+	}
+
+	return documentFollowers.filter((candidate) => candidate !== scope && scope.contains(candidate))
+}
+
 export function claimFollowers(el: HTMLElement): PopTarget[] {
 	const claimed: PopTarget[] = []
 
-	for (const candidate of (el.parentElement ?? el).querySelectorAll(FOLLOW_SELECTOR)) {
+	for (const candidate of followerCandidates(el.parentElement ?? el)) {
 		if (!(candidate instanceof HTMLElement || candidate instanceof SVGElement)) continue
 		if (getPopState(candidate) || ownerOf(candidate) !== el) continue
 

@@ -57,7 +57,8 @@ function createDecoration(text: string, decorations: Decoration[], shadow: strin
 	}
 
 	if (shadow !== "none") {
-		for (const target of holders) target.style.setProperty("text-shadow", shadow, "important")
+		for (const target of holders)
+			target.style.setProperty("text-shadow", shadow, "important")
 	}
 
 	const ghost = document.createTextNode(text)
@@ -65,7 +66,12 @@ function createDecoration(text: string, decorations: Decoration[], shadow: strin
 	return { el, ghost }
 }
 
-function anchorOf(first: Word, parent: HTMLElement, el: HTMLSpanElement, ghost: Text): Anchor {
+function anchorOf(
+	first: Word,
+	parent: HTMLElement,
+	el: HTMLSpanElement,
+	ghost: Text
+): Anchor {
 	return {
 		parent,
 		el,
@@ -79,7 +85,11 @@ function anchorOf(first: Word, parent: HTMLElement, el: HTMLSpanElement, ghost: 
 	}
 }
 
-function createFragment(words: Word[], parent: HTMLElement, style: TextStyle): Fragment | undefined {
+function createFragment(
+	words: Word[],
+	parent: HTMLElement,
+	style: TextStyle
+): Fragment | undefined {
 	const first = words[0]
 	const last = words.at(-1)
 	if (!first || !last) return undefined
@@ -127,7 +137,11 @@ function createFragment(words: Word[], parent: HTMLElement, style: TextStyle): F
 	return fragment
 }
 
-function buildFragments(words: Word[], parent: HTMLElement, style: TextStyle): Fragment[] {
+function buildFragments(
+	words: Word[],
+	parent: HTMLElement,
+	style: TextStyle
+): Fragment[] {
 	const fragments: Fragment[] = []
 	let group: Word[] = []
 
@@ -221,7 +235,11 @@ function readLinear([origin, right, down]: Layer["probes"]): Linear {
 	return flat || identity ? IDENTITY : linear
 }
 
-function toLayout({ a, b, c, d }: Linear, x: number, y: number): readonly [number, number] {
+function toLayout(
+	{ a, b, c, d }: Linear,
+	x: number,
+	y: number
+): readonly [number, number] {
 	const det = a * d - b * c
 	return [(d * x - c * y) / det, (a * y - b * x) / det]
 }

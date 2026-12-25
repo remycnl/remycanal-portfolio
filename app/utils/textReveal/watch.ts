@@ -40,7 +40,9 @@ export function watchChanges(el: HTMLElement, onChange: () => void, signal: Abor
 	if (typeof ResizeObserver !== "undefined") getResizeObserver().observe(el)
 
 	const mutations =
-		typeof MutationObserver !== "undefined" ? new MutationObserver(() => onChange()) : undefined
+		typeof MutationObserver !== "undefined"
+			? new MutationObserver(() => onChange())
+			: undefined
 
 	mutations?.observe(el, { childList: true, characterData: true, subtree: true })
 

@@ -10,8 +10,8 @@ import {
 	finalizeFragment,
 	groupLines,
 	lineExtent,
+	prepareTrack,
 	scheduleWords,
-	startTrack,
 } from "./wave"
 import { watchChanges } from "./watch"
 import type {
@@ -26,6 +26,10 @@ import type {
 } from "./types"
 
 const NO_DELAY: RevealTiming = { start: 0, sweepEnd: 0 }
+
+function isFarAbove(el: HTMLElement) {
+	return el.getBoundingClientRect().bottom < -window.innerHeight
+}
 
 let revealSupported: boolean | undefined
 
@@ -67,6 +71,7 @@ export function createSplit(el: HTMLElement, settings: SplitSettings): Split {
 		anchors: [],
 		layers: [],
 		tracks: [],
+		animations: [],
 	}))
 
 	const state: SplitState = { maxEnd: 0, sweepEnd: baseDelay }
@@ -74,6 +79,7 @@ export function createSplit(el: HTMLElement, settings: SplitSettings): Split {
 
 	return {
 		state,
+		weight: Math.max(1, (el.textContent ?? "").length),
 
 		job: {
 			read() {
@@ -127,14 +133,19 @@ export function createSplit(el: HTMLElement, settings: SplitSettings): Split {
 					for (const track of plan.tracks) {
 						state.maxEnd = Math.max(state.maxEnd, track.delay + track.duration)
 					}
+
+					plan.animations = plan.tracks.map(prepareTrack)
 				}
 			},
 		},
 
-		tracks: () => plans.flatMap((plan) => plan.tracks),
+		animations: () => plans.flatMap((plan) => plan.animations),
 
 		dispose() {
-			for (const plan of plans) for (const layer of plan.layers) layer.el.remove()
+			for (const plan of plans) {
+				for (const animation of plan.animations) animation.cancel()
+				for (const layer of plan.layers) layer.el.remove()
+			}
 		},
 	}
 }
@@ -142,7 +153,7 @@ export function createSplit(el: HTMLElement, settings: SplitSettings): Split {
 export function createPlayback({
 	el,
 	split,
-	tracks,
+	animations,
 	followers,
 	baseDelay,
 	signal,
@@ -167,13 +178,16 @@ export function createPlayback({
 	const play = () => {
 		if (life.signal.aborted || el.dataset.textReveal !== "idle") return
 
-		setPhase(el, "playing")
+		if (isFarAbove(el)) {
+			finish()
+			return
+		}
 
-		let animations: Animation[]
+		setPhase(el, "playing")
 
 		try {
 			runFollowers({ start: baseDelay, sweepEnd: split.state.sweepEnd })
-			animations = tracks.map(startTrack)
+			for (const animation of animations) animation.play()
 		} catch (error) {
 			console.error("[text-reveal]", error)
 			finish()

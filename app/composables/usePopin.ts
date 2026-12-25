@@ -58,7 +58,12 @@ export function usePopIn(options: PopInOptions) {
 			return
 		}
 
-		const kill = createRevealTrigger(ScrollTrigger, el, () => play(), toValue(options.start))
+		const kill = createRevealTrigger(
+			ScrollTrigger,
+			el,
+			() => play(),
+			toValue(options.start)
+		)
 		if (typeof kill === "function") killTrigger = kill
 	}
 
