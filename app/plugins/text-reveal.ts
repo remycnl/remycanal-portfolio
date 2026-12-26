@@ -18,7 +18,11 @@ import {
 	setPhase,
 	showImmediately,
 } from "@/utils/textReveal/reveal"
-import { claimImmediateSlot, runSplit, waitNearViewport } from "@/utils/textReveal/scheduler"
+import {
+	claimImmediateSlot,
+	runSplit,
+	waitNearViewport,
+} from "@/utils/textReveal/scheduler"
 import type { TextRevealOptions } from "@/utils/textReveal/types"
 
 type TextRevealDirective = Directive<HTMLElement, TextRevealOptions | undefined>
@@ -90,7 +94,14 @@ export default defineNuxtPlugin({
 			if (signal.aborted) return
 
 			const baseDelay = START_DELAY + delay + slot * immediateStagger
-			const split = createSplit(el, { singlePhrase, childStagger, baseDelay, speed, jitter, theme })
+			const split = createSplit(el, {
+				singlePhrase,
+				childStagger,
+				baseDelay,
+				speed,
+				jitter,
+				theme,
+			})
 
 			const ok = await runSplit(split.job, signal, {
 				weight: split.weight,
@@ -99,7 +110,14 @@ export default defineNuxtPlugin({
 			if (signal.aborted) return
 
 			const animations = split.animations()
-			const playback = createPlayback({ el, split, animations, followers, baseDelay, signal })
+			const playback = createPlayback({
+				el,
+				split,
+				animations,
+				followers,
+				baseDelay,
+				signal,
+			})
 
 			if (!ok || !animations.length) {
 				playback.skip()
@@ -120,7 +138,8 @@ export default defineNuxtPlugin({
 
 			const { ScrollTrigger } = useGsap()
 			const killTrigger = createRevealTrigger(ScrollTrigger, el, playback.play, start)
-			if (killTrigger) playback.life.addEventListener("abort", killTrigger, { once: true })
+			if (killTrigger)
+				playback.life.addEventListener("abort", killTrigger, { once: true })
 		}
 
 		const textReveal: TextRevealDirective = {
@@ -151,14 +170,16 @@ export default defineNuxtPlugin({
 				const controller = new AbortController()
 				controllers.set(el, controller)
 
-				initReveal(el, binding.value ?? {}, followers, controller.signal).catch((error) => {
-					console.error("[text-reveal]", error)
-					if (controller.signal.aborted) return
+				initReveal(el, binding.value ?? {}, followers, controller.signal).catch(
+					(error) => {
+						console.error("[text-reveal]", error)
+						if (controller.signal.aborted) return
 
-					purgeLayers(el)
-					showImmediately(el)
-					settleFollowers(followers)
-				})
+						purgeLayers(el)
+						showImmediately(el)
+						settleFollowers(followers)
+					}
+				)
 			},
 
 			unmounted(el) {

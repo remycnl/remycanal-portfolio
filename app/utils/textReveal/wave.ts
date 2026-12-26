@@ -109,12 +109,19 @@ export function lineExtent(line: Fragment[]) {
 	return Math.max(hi - lo, 1)
 }
 
-export function finalizeFragment(fragment: Fragment, accent: string, lineRawLength: number) {
+export function finalizeFragment(
+	fragment: Fragment,
+	accent: string,
+	lineRawLength: number
+) {
 	fragment.scale = Math.hypot(fragment.line.linear.a, fragment.line.linear.b)
 	fragment.length = Math.max(fragment.rawLength / fragment.scale, 1)
 	fragment.band = Math.max(
 		1,
-		Math.min(fragment.fontSize * BAND_EM, (lineRawLength / fragment.scale) * BAND_MAX_SHARE)
+		Math.min(
+			fragment.fontSize * BAND_EM,
+			(lineRawLength / fragment.scale) * BAND_MAX_SHARE
+		)
 	)
 
 	if (fragment.rtl) return
@@ -207,7 +214,11 @@ export function enforceMinSweeps(lines: Fragment[][]) {
 	}
 }
 
-export function buildTracks(fragment: Fragment, delay: number, closing: boolean): Track[] {
+export function buildTracks(
+	fragment: Fragment,
+	delay: number,
+	closing: boolean
+): Track[] {
 	const { words, length, band, scale, rtl, line, deco } = fragment
 	const first = words[0]
 	const last = words.at(-1)
@@ -216,7 +227,9 @@ export function buildTracks(fragment: Fragment, delay: number, closing: boolean)
 	const span = last.t1 - first.t0
 	const velocity = span > 0.001 ? length / span : Number.POSITIVE_INFINITY
 	const glide = band / velocity
-	const tail = closing ? Math.min(TAIL_MAX, Math.max(TAIL_MIN, glide)) : Math.min(TAIL_MAX, glide)
+	const tail = closing
+		? Math.min(TAIL_MAX, Math.max(TAIL_MIN, glide))
+		: Math.min(TAIL_MAX, glide)
 	const duration = Math.max(last.t1 + tail, 0.001)
 	const at = (t: number) => Math.min(1, Math.max(0, t / duration))
 

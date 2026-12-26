@@ -2,7 +2,13 @@ import { type PopHandle } from "@/utils/pop"
 import { readThemeColor } from "@/utils/theme/readThemeColor"
 import { FINISH_MARGIN_MS } from "./config"
 import { rushFollowers, startFollowers } from "./followers"
-import { applyOffsets, dropProbes, measureFragments, measureOffsets, mountLayers } from "./fragments"
+import {
+	applyOffsets,
+	dropProbes,
+	measureFragments,
+	measureOffsets,
+	mountLayers,
+} from "./fragments"
 import { getTextBlocks, wholeBlock } from "./text"
 import {
 	buildTracks,
@@ -40,7 +46,8 @@ export function canReveal() {
 		typeof Element !== "undefined" &&
 		typeof Element.prototype.animate === "function" &&
 		CSS.supports("color", "color-mix(in srgb, red 50%, transparent)") &&
-		(CSS.supports("background-clip", "text") || CSS.supports("-webkit-background-clip", "text"))
+		(CSS.supports("background-clip", "text") ||
+			CSS.supports("-webkit-background-clip", "text"))
 
 	return revealSupported
 }
@@ -89,7 +96,9 @@ export function createSplit(el: HTMLElement, settings: SplitSettings): Split {
 					plan.fragments = measureFragments(plan.block, el)
 
 					plan.anchors = [
-						...plan.fragments.flatMap((fragment) => (fragment.deco ? [fragment.deco] : [])),
+						...plan.fragments.flatMap((fragment) =>
+							fragment.deco ? [fragment.deco] : []
+						),
 						...plan.fragments.map((fragment) => fragment.line),
 					]
 				}
@@ -194,12 +203,14 @@ export function createPlayback({
 			return
 		}
 
-		void Promise.allSettled(animations.map((animation) => animation.finished)).then(
-			() => finish()
+		void Promise.allSettled(animations.map((animation) => animation.finished)).then(() =>
+			finish()
 		)
 
 		const timer = window.setTimeout(finish, split.state.maxEnd * 1000 + FINISH_MARGIN_MS)
-		life.signal.addEventListener("abort", () => window.clearTimeout(timer), { once: true })
+		life.signal.addEventListener("abort", () => window.clearTimeout(timer), {
+			once: true,
+		})
 	}
 
 	return {

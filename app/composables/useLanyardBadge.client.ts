@@ -1759,7 +1759,7 @@ export function useLanyardBadge(options: UseLanyardBadgeOptions) {
 		rimLight.position.set(-3, 2, -2)
 		scene.add(rimLight)
 
-		scene.add(new THREE.AmbientLight("#ffffff", 0.5))
+		scene.add(new THREE.AmbientLight("#ffffff", 0.3))
 
 		// Scène complète AVANT de dessiner les textures : le programme de shader ne dépend pas du contenu
 		// des textures, donc la compilation peut démarrer tout de suite.

@@ -17,7 +17,11 @@ function ownerOf(follower: PopTarget): HTMLElement | null {
 	const enclosing = follower.parentElement?.closest<HTMLElement>(REVEAL_SELECTOR)
 	if (enclosing) return enclosing
 
-	for (let branch: Element = follower; branch.parentElement; branch = branch.parentElement) {
+	for (
+		let branch: Element = follower;
+		branch.parentElement;
+		branch = branch.parentElement
+	) {
 		const level: Element = branch.parentElement
 		const owners = Array.from(level.children).filter(
 			(child): child is HTMLElement =>
@@ -48,7 +52,9 @@ function followerCandidates(scope: Element): Iterable<Element> {
 		})
 	}
 
-	return documentFollowers.filter((candidate) => candidate !== scope && scope.contains(candidate))
+	return documentFollowers.filter(
+		(candidate) => candidate !== scope && scope.contains(candidate)
+	)
 }
 
 export function claimFollowers(el: HTMLElement): PopTarget[] {
@@ -95,7 +101,9 @@ export function startFollowers(
 
 		const moment = followMoment(el, follower)
 		const anchor =
-			moment === "start" ? timing.start : Math.max(timing.start, timing.sweepEnd - FOLLOW_LEAD)
+			moment === "start"
+				? timing.start
+				: Math.max(timing.start, timing.sweepEnd - FOLLOW_LEAD)
 
 		handles.push(runPop(follower, anchor + counts[moment] * FOLLOW_STAGGER))
 		counts[moment] += 1
