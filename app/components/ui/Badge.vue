@@ -14,7 +14,7 @@ export interface BadgeProps {
 	active?: boolean
 	/** Area that is tracked by the badge. `parent` follows the pointer inside the parent element, `window` follows it across the whole page. */
 	boundary?: "parent" | "window"
-	/** Pixel offset applied to the badge relative to the pointer position. */
+	/** Pixel offset applied to the badge relative to the pointer position. An axis is mirrored automatically when the badge would leave the screen. */
 	offset?: { x: number; y: number }
 	/** Follow stiffness. Higher values make the badge catch up with the pointer faster. */
 	followRate?: number
@@ -38,6 +38,14 @@ interface Layer {
 	loading: boolean
 }
 
+type Side = 1 | -1
+
+interface Flip {
+	side: number
+	speed: number
+	goal: Side
+}
+
 const STATES: readonly BadgeState[] = ["idle", "press", "drag", "loading", "view"]
 
 const STATE_SCALE: Record<BadgeState, number> = {
@@ -59,6 +67,18 @@ const SETTLE_DISTANCE = 0.05
 const SETTLE_SPEED = 2
 const HIDDEN_SCALE = 0.4
 const SHOWN_OPACITY = 0.02
+/** Marge minimale (px) entre le badge et le bord de l'écran. */
+const EDGE_MARGIN = 12
+/** Place en plus (px) exigée pour revenir du côté de base, évite les allers-retours au seuil. */
+const FLIP_HYSTERESIS = 24
+/** Raideur du ressort de bascule. Plus haut = plus vif. */
+const FLIP_STIFFNESS = 17
+/** Écartement (px) au milieu de la bascule, pour contourner le curseur. */
+const FLIP_ARC = 18
+/** Part de la vitesse de bascule répercutée sur l'inclinaison et l'étirement. */
+const FLIP_MOTION = 0.35
+const SETTLE_SIDE = 0.001
+const SETTLE_SIDE_SPEED = 0.02
 
 const props = withDefaults(defineProps<BadgeProps>(), {
 	bgColor: "var(--color-lime)",
@@ -126,6 +146,12 @@ let targetX = 0
 let targetY = 0
 let velocityX = 0
 let velocityY = 0
+const flipX: Flip = { side: 1, speed: 0, goal: 1 }
+const flipY: Flip = { side: 1, speed: 0, goal: 1 }
+let pillWidth = 0
+let pillHeight = 0
+let viewWidth = 0
+let viewHeight = 0
 
 function duration(value: number) {
 	return reducedMotion ? 0 : value
@@ -134,6 +160,72 @@ function duration(value: number) {
 function isShown() {
 	const presence = presenceRef.value
 	return !!presence && Number(gsap.getProperty(presence, "opacity")) > SHOWN_OPACITY
+}
+
+function pickSide(
+	pointer: number,
+	offset: number,
+	half: number,
+	limit: number,
+	current: Side
+): Side {
+	const fits = (side: Side, slack: number) => {
+		const center = pointer + offset * side
+		return (
+			center - half >= EDGE_MARGIN + slack &&
+			center + half <= limit - EDGE_MARGIN - slack
+		)
+	}
+	if (fits(1, current === 1 ? 0 : FLIP_HYSTERESIS)) return 1
+	return fits(-1, 0) ? -1 : 1
+}
+
+function updateSides() {
+	flipX.goal = pickSide(targetX, props.offset.x, pillWidth / 2, viewWidth, flipX.goal)
+	flipY.goal = pickSide(targetY, props.offset.y, pillHeight / 2, viewHeight, flipY.goal)
+}
+
+function snapFlip(flip: Flip) {
+	flip.side = flip.goal
+	flip.speed = 0
+}
+
+function snapSides() {
+	updateSides()
+	snapFlip(flipX)
+	snapFlip(flipY)
+}
+
+function stepFlip(flip: Flip, delta: number, decay: number) {
+	const gap = flip.side - flip.goal
+	const impulse = (flip.speed + FLIP_STIFFNESS * gap) * delta
+	flip.speed = (flip.speed - FLIP_STIFFNESS * impulse) * decay
+	flip.side = flip.goal + (gap + impulse) * decay
+}
+
+function isFlipSettled(flip: Flip) {
+	return (
+		Math.abs(flip.goal - flip.side) < SETTLE_SIDE &&
+		Math.abs(flip.speed) < SETTLE_SIDE_SPEED
+	)
+}
+
+function measureViewport() {
+	viewWidth = document.documentElement.clientWidth
+	viewHeight = document.documentElement.clientHeight
+}
+
+function setPillSize(width: number) {
+	pillWidth = width
+	pillHeight = pillRef.value?.offsetHeight ?? 0
+	if (!hasPointer) return
+	if (isShown()) {
+		updateSides()
+		atRest = false
+	} else {
+		snapSides()
+		writeFrame()
+	}
 }
 
 function registerLayer(id: number, el: unknown) {
@@ -156,7 +248,9 @@ function syncCurrentWidth() {
 	const pill = pillRef.value
 	if (!ready || !pill) return
 	const width = measureLayer(currentLayerId)
-	if (width) gsap.set(pill, { width })
+	if (!width) return
+	gsap.set(pill, { width })
+	setPillSize(width)
 }
 
 function swapTo(layer: Layer) {
@@ -202,6 +296,7 @@ function swapTo(layer: Layer) {
 			ease: "expo.out",
 			overwrite: "auto",
 		})
+		setPillSize(width)
 	}
 }
 
@@ -219,21 +314,25 @@ function snapTo(layer: Layer) {
 function writeFrame() {
 	if (!setters) return
 	const intensity = reducedMotion ? 0 : props.motion
+	const speedX = velocityX + flipX.speed * props.offset.x * FLIP_MOTION
+	const speedY = velocityY + flipY.speed * props.offset.y * FLIP_MOTION
 	const rotation = gsap.utils.clamp(
 		-MAX_TILT,
 		MAX_TILT,
-		velocityX * TILT_PER_SPEED * intensity
+		speedX * TILT_PER_SPEED * intensity
 	)
 	const stretchX = Math.min(
-		Math.abs(velocityX) * STRETCH_PER_SPEED * intensity,
+		Math.abs(speedX) * STRETCH_PER_SPEED * intensity,
 		MAX_STRETCH
 	)
 	const stretchY = Math.min(
-		Math.abs(velocityY) * STRETCH_PER_SPEED * intensity,
+		Math.abs(speedY) * STRETCH_PER_SPEED * intensity,
 		MAX_STRETCH
 	)
-	setters.x(x + props.offset.x)
-	setters.y(y + props.offset.y)
+	const arcX = Math.max(0, 1 - flipY.side ** 2) * FLIP_ARC
+	const arcY = Math.max(0, 1 - flipX.side ** 2) * FLIP_ARC
+	setters.x(x + (props.offset.x + arcX) * flipX.side)
+	setters.y(y + (props.offset.y + arcY) * flipY.side)
 	setters.rotation(rotation)
 	setters.scaleX(1 + stretchX - stretchY * 0.5)
 	setters.scaleY(1 + stretchY - stretchX * 0.5)
@@ -251,13 +350,27 @@ function tick(_time: number, deltaTime: number) {
 	velocityY += ((nextY - y) / delta - velocityY) * smoothing
 	x = nextX
 	y = nextY
+
+	if (reducedMotion) {
+		snapFlip(flipX)
+		snapFlip(flipY)
+	} else {
+		const decay = Math.exp(-FLIP_STIFFNESS * delta)
+		stepFlip(flipX, delta, decay)
+		stepFlip(flipY, delta, decay)
+	}
+
 	const settled =
 		Math.abs(targetX - x) < SETTLE_DISTANCE &&
 		Math.abs(targetY - y) < SETTLE_DISTANCE &&
+		isFlipSettled(flipX) &&
+		isFlipSettled(flipY) &&
 		Math.hypot(velocityX, velocityY) < SETTLE_SPEED
 	if (settled) {
 		x = targetX
 		y = targetY
+		snapFlip(flipX)
+		snapFlip(flipY)
 		velocityX = 0
 		velocityY = 0
 		atRest = true
@@ -276,6 +389,7 @@ function reveal() {
 		velocityX = 0
 		velocityY = 0
 		atRest = true
+		snapSides()
 		writeFrame()
 		gsap.set(root, { willChange: "transform" })
 		gsap.ticker.add(tick)
@@ -334,6 +448,7 @@ function onPointerMove(event: PointerEvent) {
 	targetX = event.clientX
 	targetY = event.clientY
 	hasPointer = true
+	updateSides()
 	if (!visible && props.active !== false) reveal()
 	atRest = false
 	if (
@@ -343,6 +458,13 @@ function onPointerMove(event: PointerEvent) {
 	) {
 		interactionState.value = "drag"
 	}
+}
+
+function onResize() {
+	measureViewport()
+	if (!hasPointer) return
+	updateSides()
+	atRest = false
 }
 
 function onPointerLeave() {
@@ -406,6 +528,7 @@ useGsapContext(() => {
 
 	reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 	ready = true
+	measureViewport()
 
 	setters = {
 		x: gsap.quickSetter(root, "x", "px") as Setter,
@@ -435,6 +558,7 @@ useGsapContext(() => {
 	window.addEventListener("pointerup", release, { passive: true })
 	window.addEventListener("pointercancel", release, { passive: true })
 	window.addEventListener("blur", release)
+	window.addEventListener("resize", onResize, { passive: true })
 
 	return () => {
 		ready = false
@@ -446,6 +570,7 @@ useGsapContext(() => {
 		window.removeEventListener("pointerup", release)
 		window.removeEventListener("pointercancel", release)
 		window.removeEventListener("blur", release)
+		window.removeEventListener("resize", onResize)
 		gsap.ticker.remove(tick)
 		tickerActive = false
 		setters = null

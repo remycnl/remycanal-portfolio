@@ -456,7 +456,9 @@
 		"drawingLeft": "Dessin laissé par un visiteur",
 		"badge": {
 			"drag": "Glisser",
-			"dragging": "Wheee !"
+			"dragging": "Wheee !",
+			"prev": "Précédent",
+			"next": "Suivant"
 		},
 		"card": {
 			"noteFrom": "Mot de {name}",

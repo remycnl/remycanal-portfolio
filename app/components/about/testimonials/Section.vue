@@ -66,14 +66,38 @@ function onPointerOver(e: PointerEvent) {
 	hovering.value = !(e.target as Element).closest("button")
 }
 
-const showArrows = computed(
-	() => !isDesktopPointer.value && (canBack.value || canForward.value)
-)
+const showArrows = computed(() => canBack.value || canForward.value)
 
 const arrows = [
-	{ key: "testimonials.prev", direction: -1, glyph: "←" },
-	{ key: "testimonials.next", direction: 1, glyph: "→" },
+	{ key: "testimonials.prev", direction: -1, glyph: "←", delay: "delay-0" },
+	{ key: "testimonials.next", direction: 1, glyph: "→", delay: "delay-100" },
 ] as const
+
+// Badge au survol des flèches, une fois le pop terminé (duration-500 + delay-100)
+const ARROWS_POP_MS = 600
+const popped = shallowRef(false)
+let popTimer = 0
+
+watch(ready, (value) => {
+	if (value) popTimer = window.setTimeout(() => (popped.value = true), ARROWS_POP_MS)
+})
+
+onBeforeUnmount(() => window.clearTimeout(popTimer))
+
+const hoveredDirection = shallowRef<-1 | 1 | null>(null)
+
+function onArrowEnter(e: PointerEvent, direction: -1 | 1) {
+	if (e.pointerType !== "touch") hoveredDirection.value = direction
+}
+
+const arrowLabels = computed(() => {
+	const direction = hoveredDirection.value
+	if (!direction || !popped.value) return null
+	if (!(direction < 0 ? canBack.value : canForward.value)) return null
+
+	const label = t(direction < 0 ? "testimonials.badge.prev" : "testimonials.badge.next")
+	return { idle: label, press: label, drag: label }
+})
 
 const formOpen = ref(false)
 </script>
@@ -174,29 +198,35 @@ const formOpen = ref(false)
 				</ul>
 			</div>
 
-			<div
-				v-if="showArrows"
-				class="mt-6 flex justify-end gap-2 transition-opacity duration-700 motion-reduce:transition-none"
-				:class="ready ? 'opacity-100' : 'pointer-events-none opacity-0'"
-			>
-				<button
+			<div v-if="showArrows" class="relative mt-6 flex justify-end gap-2" :inert="!ready">
+				<span
 					v-for="arrow in arrows"
 					:key="arrow.key"
-					class="font-vg5000 focus-visible:outline-lime grid size-11 place-items-center text-2xl leading-none text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30"
-					type="button"
-					:aria-label="t(arrow.key)"
-					:disabled="arrow.direction < 0 ? !canBack : !canForward"
-					@click="go(arrow.direction)"
+					class="transition-[opacity,scale,translate] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none"
+					:class="[
+						arrow.delay,
+						ready ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-3 scale-50 opacity-0',
+					]"
+					@pointerenter="onArrowEnter($event, arrow.direction)"
+					@pointerleave="hoveredDirection = null"
 				>
-					<span aria-hidden="true">{{ arrow.glyph }}</span>
-				</button>
+					<button
+						class="font-vg5000 focus-visible:outline-lime grid size-11 cursor-pointer place-items-center text-2xl leading-none text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-30"
+						type="button"
+						:aria-label="t(arrow.key)"
+						:disabled="arrow.direction < 0 ? !canBack : !canForward"
+						@click="go(arrow.direction)"
+					>
+						<span aria-hidden="true">{{ arrow.glyph }}</span>
+					</button>
+				</span>
 			</div>
 		</div>
 
 		<Teleport v-if="isDesktopPointer" to="body">
 			<LazyUiBadge
-				:active="hovering"
-				:labels="badgeLabels"
+				:active="hovering || !!arrowLabels"
+				:labels="arrowLabels ?? badgeLabels"
 				bg-color="var(--color-black)"
 				text-color="var(--color-white)"
 			/>

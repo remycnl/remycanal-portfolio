@@ -456,7 +456,9 @@
 		"drawingLeft": "Drawing left by a visitor",
 		"badge": {
 			"drag": "Drag",
-			"dragging": "Wheee!"
+			"dragging": "Wheee!",
+			"prev": "Previous",
+			"next": "Next"
 		},
 		"card": {
 			"noteFrom": "Note from {name}",

@@ -26,7 +26,6 @@ type EntryTuning = {
 	gateFall: number
 }
 
-/** Réglages de l'effet d'arrivée des cartes, selon le device. */
 const ENTRY_MOBILE: EntryTuning = {
 	offset: 210,
 	scale: 0.86,
@@ -49,49 +48,32 @@ const ENTRY_DESKTOP: EntryTuning = {
 	gateRise: 0.2,
 	gateFall: 0.035,
 }
-/** Largeur du viewport (px) à partir de laquelle on applique les réglages desktop. */
 const DESKTOP_MIN_WIDTH = 1024
 
-/** Amortissement du ressort d'échelle (1 = critique, sans rebond). */
 const SCALE_DAMPING_RATIO = 1
-/** Seuils de repos des ressorts : en dessous, la carte se cale et ne coûte plus rien. */
 const REST_OFFSET = 0.05
 const REST_OFFSET_SPEED = 0.01
 const REST_SCALE = 0.0004
 const REST_SCALE_SPEED = 0.0004
-/** Seuils d'écriture : on ne touche pas au DOM pour un changement imperceptible. */
 const WRITE_OFFSET = 0.02
 const WRITE_SCALE = 0.0002
-/**
- * Vitesse (px/frame) à partir de laquelle l'effet s'active (MIN) et atteint sa pleine intensité (FULL).
- * Au-dessus de FULL l'effet est strictement identique ; en dessous de MIN, il se relâche.
- */
 const MOVE_MIN = 0.4
 const MOVE_FULL = 1.5
-/**
- * Les cartes situées plus loin que (leur largeur + CULL_REACH × la zone d'arrivée) hors écran
- * ne sont pas animées : elles sont invisibles, et leur ressort a le temps de se charger avant qu'elles entrent.
- */
 const CULL_REACH = 2
 
-/** Frames d'inertie projetées au relâchement. */
 const THROW = 14
-/** Résistance quand on tire au-delà des bords (0 = mur, 1 = aucune). */
 const RESIST = 0.35
-/** Distance (px) avant qu'un appui devienne un drag. */
-const DRAG_THRESHOLD = 5
-/** Fenêtre (ms) après un drag pendant laquelle le clic « fantôme » du relâchement est ignoré. */
+const MOUSE_SLOP = 5
+const TOUCH_SLOP = 10
+const TOUCH_AXIS_RATIO = 1.5
 const CLICK_GUARD_MS = 80
 
-/** Distance (px) hors écran, à droite, d'où partent les cartes. */
 const INTRO_EXTRA = 150
-/** Durée (ms) du trajet d'une carte, et délai (ms) entre deux départs. */
 const INTRO_DURATION = 1200
 const INTRO_STAGGER = 280
-/** Hauteur de départ sous la position finale (px) : détermine la courbure de l'arc. */
 const INTRO_RISE = 70
-/** Inclinaison de départ (deg). */
 const INTRO_TILT = 5
+const INTRO_CONTROLS_CUE = 0.72
 
 const clamp = (value: number, min: number, max: number) =>
 	Math.min(max, Math.max(min, value))
@@ -122,15 +104,14 @@ const createState = (): CardState => ({
 type DragSession = {
 	/** pointerId suivi : tout autre pointeur (second doigt) est ignoré. */
 	id: number
-	/** Position X de référence du drag (recalée au franchissement du seuil : pas de saut). */
+	/** Position X de référence, recalée au verrouillage pour éviter tout saut. */
 	x: number
-	/** Scroll au moment de l'appui. */
+	/** Position Y au moment de l'appui, pour arbitrer l'axe du geste. */
+	y: number
+	/** Scroll de référence (avant résistance), fixé au verrouillage. */
 	from: number
-	moved: boolean
-	/** Le viewport a capturé le pointeur (souris / stylet uniquement). */
-	captured: boolean
-	/** Destination d'un glisse interrompu par l'appui : si c'est un simple tap, on la reprend. */
-	resume: number | null
+	/** Vrai dès que le geste est reconnu comme un drag horizontal. */
+	locked: boolean
 }
 
 export function useStaggerCarousel(
@@ -306,6 +287,8 @@ export function useStaggerCarousel(
 	function introFrame(now: number) {
 		introRaf = 0
 		const t = now - introStart
+		const controlsAt =
+			Math.max(introCount - 1, 0) * INTRO_STAGGER + INTRO_DURATION * INTRO_CONTROLS_CUE
 		let running = false
 
 		for (let i = 0; i < introCount; i++) {
@@ -322,6 +305,8 @@ export function useStaggerCarousel(
 			)
 			if (a < 1) running = true
 		}
+
+		if (t >= controlsAt) ready.value = true
 
 		if (running) introRaf = requestAnimationFrame(introFrame)
 		else finishIntro()
@@ -423,7 +408,7 @@ export function useStaggerCarousel(
 		const dt = clamp((now - last) / 16.667, 0.25, 3)
 		last = now
 
-		if (goal !== null && !drag) {
+		if (goal !== null && !drag?.locked) {
 			const target = goal
 			const diff = target - scroll
 			glideVelocity += (diff * SPRING_STIFFNESS - glideVelocity * SPRING_DAMPING) * dt
@@ -461,7 +446,7 @@ export function useStaggerCarousel(
 		if (canBack.value !== hasBack) canBack.value = hasBack
 		if (canForward.value !== hasForward) canForward.value = hasForward
 
-		if (busy || vel !== 0 || goal !== null || gate !== 0 || drag)
+		if (busy || vel !== 0 || goal !== null || gate !== 0 || drag?.locked)
 			raf = requestAnimationFrame(frame)
 	}
 
@@ -495,6 +480,12 @@ export function useStaggerCarousel(
 		return value
 	}
 
+	function unrubber(value: number) {
+		if (value < 0) return value / RESIST
+		if (value > max) return max + (value - max) / RESIST
+		return value
+	}
+
 	function listen() {
 		window.addEventListener("pointermove", onDragMove, { passive: true })
 		window.addEventListener("pointerup", onDragEnd)
@@ -511,59 +502,60 @@ export function useStaggerCarousel(
 		document.removeEventListener("visibilitychange", onDragAbort)
 	}
 
-	function stopDrag(settle = true) {
+	function releaseDrag() {
 		const session = drag
-		if (!session) return
+		if (!session) return null
 
 		drag = null
 		unlisten()
 		dragging.value = false
 
-		if (session.captured) {
-			try {
-				viewport.value?.releasePointerCapture(session.id)
-			} catch {
-				/* le pointeur n'est plus actif : rien à libérer */
-			}
+		if (viewport.value?.hasPointerCapture(session.id)) {
+			viewport.value.releasePointerCapture(session.id)
 		}
 
-		if (!settle) return
+		return session
+	}
 
-		if (session.moved) {
-			clickGuard = true
-			window.clearTimeout(clickGuardTimer)
-			clickGuardTimer = window.setTimeout(() => (clickGuard = false), CLICK_GUARD_MS)
+	function settleDrag(momentum: number) {
+		if (!releaseDrag()?.locked) return
 
-			glideTo(nearest(clamp(scroll + vel * THROW, 0, max)))
-		} else if (session.resume !== null) {
-			glideTo(session.resume)
-		}
+		clickGuard = true
+		window.clearTimeout(clickGuardTimer)
+		clickGuardTimer = window.setTimeout(() => (clickGuard = false), CLICK_GUARD_MS)
+
+		glideTo(nearest(clamp(scroll + momentum, 0, max)))
+	}
+
+	function lockDrag(session: DragSession, e: PointerEvent) {
+		if (intro !== "done") finishIntro()
+
+		goal = null
+		glideVelocity = 0
+		session.locked = true
+		session.x = e.clientX
+		session.from = unrubber(scroll)
+		dragging.value = true
+
+		if (e.pointerType !== "touch") viewport.value?.setPointerCapture(e.pointerId)
 	}
 
 	function onPointerDown(e: PointerEvent) {
 		if (!e.isPrimary) return
 		if (e.pointerType === "mouse" && e.button !== 0) return
 
-		stopDrag(false)
+		releaseDrag()
 		ensureFresh()
-
-		if (intro !== "done") finishIntro()
 		clickGuard = false
-
-		const resume = goal
-		goal = null
-		glideVelocity = 0
 
 		drag = {
 			id: e.pointerId,
 			x: e.clientX,
+			y: e.clientY,
 			from: scroll,
-			moved: false,
-			captured: false,
-			resume,
+			locked: false,
 		}
 		listen()
-		wake()
 	}
 
 	function onDragMove(e: PointerEvent) {
@@ -571,38 +563,48 @@ export function useStaggerCarousel(
 		if (!session || e.pointerId !== session.id) return
 
 		if (e.pointerType === "mouse" && e.buttons === 0) {
-			stopDrag()
+			settleDrag(vel * THROW)
 			return
 		}
 
-		if (!session.moved) {
-			if (Math.abs(e.clientX - session.x) < DRAG_THRESHOLD) return
+		if (!session.locked) {
+			const dx = Math.abs(e.clientX - session.x)
+			const dy = Math.abs(e.clientY - session.y)
 
-			session.moved = true
-			dragging.value = true
-			session.x = e.clientX
-
-			if (e.pointerType !== "touch") {
-				try {
-					viewport.value?.setPointerCapture(e.pointerId)
-					session.captured = true
-				} catch {
-					/* pointeur déjà inactif : les listeners window suffisent */
+			if (e.pointerType === "mouse") {
+				if (dx < MOUSE_SLOP) return
+			} else {
+				if (Math.hypot(dx, dy) < TOUCH_SLOP) return
+				if (dx < dy * TOUCH_AXIS_RATIO) {
+					releaseDrag()
+					return
 				}
 			}
+
+			lockDrag(session, e)
 		}
 
 		scroll = rubber(session.from - (e.clientX - session.x))
 		wake()
 	}
 
+	function onTouchMove(e: TouchEvent) {
+		if (!drag) return
+
+		if (drag.locked) {
+			if (e.cancelable) e.preventDefault()
+		} else if (!e.cancelable) {
+			releaseDrag()
+		}
+	}
+
 	function onDragEnd(e: PointerEvent) {
-		if (!drag || e.pointerId !== drag.id) return
-		stopDrag()
+		if (drag?.id !== e.pointerId) return
+		settleDrag(e.type === "pointercancel" ? 0 : vel * THROW)
 	}
 
 	function onDragAbort() {
-		stopDrag()
+		settleDrag(0)
 	}
 
 	function onClickCapture(e: MouseEvent) {
@@ -646,6 +648,8 @@ export function useStaggerCarousel(
 			else if (intro === "wait") prepareIntro()
 			wake()
 
+			view.addEventListener("touchmove", onTouchMove, { passive: false })
+
 			const el = track.value
 			const resize = new ResizeObserver(scheduleMeasure)
 			resize.observe(view)
@@ -671,6 +675,7 @@ export function useStaggerCarousel(
 			}
 
 			teardown = () => {
+				view.removeEventListener("touchmove", onTouchMove)
 				resize.disconnect()
 				mutations.disconnect()
 				visible?.disconnect()
@@ -687,7 +692,7 @@ export function useStaggerCarousel(
 	)
 
 	onBeforeUnmount(() => {
-		stopDrag(false)
+		releaseDrag()
 		teardown?.()
 		teardown = null
 		cancelAnimationFrame(raf)
