@@ -6,16 +6,10 @@
 		"entryFallback": "{title} — un projet de Rémy Canal, développeur créatif et designer."
 	},
 	"loader": {
-		"label": "Chargement",
-		"role": "Développeur créatif",
-		"skills": "Développement web · Design UI/UX",
-		"freelance": "Freelance",
-		"tagline": "De l'idée à l'écran",
 		"loading": "Chargement",
-		"portfolio": "Portfolio",
-		"craft": "Artisanat digital",
-		"country": "France",
-		"available": "Disponible"
+		"role": "Developer & Designer",
+		"freelance": "Freelance",
+		"frenchTime": "Heure française"
 	},
 	"nav": {
 		"menu": "Menu",

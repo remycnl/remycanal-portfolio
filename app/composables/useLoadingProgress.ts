@@ -1,148 +1,103 @@
 interface LoadingProgressController {
-	bind: (trackEl: HTMLElement, counterEl: HTMLElement) => () => void
+	/** Anime `--p` et `--percent` sur `rootEl`, retourne le nettoyage */
+	bind: (rootEl: HTMLElement, onProgress?: (value: number) => void) => () => void
 }
 
-const CEILING_VALUE = 0.9
-const MAX_SPEED = 1.3
-const BASE_CRUISE_SPEED = 1.0
-const APPROACH_SHARPNESS = 5
-const MIN_SPEED_RATIO = 0.1
-
-const LIVELINESS_AMPLITUDE = 0.4
-const LIVELINESS_FREQUENCY = 1.8
-
-const HARD_TIMEOUT_MS = 9000
+/** Entre deux signaux, avance vers CEILING avec la même courbe que le démarrage CSS (s) */
+const CREEP_TAU = 2.5
+/** Jamais dépassé tant que tout n'est pas prêt */
+const CEILING = 0.97
+/** Vitesse de rattrapage quand un signal arrive */
+const CATCH_UP_RATE = 6
+/** Durée de la fin, une fois tout prêt (s) */
+const FINISH_DURATION = 0.35
+/** Au-delà de ce temps depuis le début de la navigation, on n'attend plus */
+const MAX_LOAD_MS = 2000
+/** Attente minimale accordée même si l'hydratation arrive tard */
+const MIN_WAIT_MS = 300
 
 export function useLoadingProgress(): LoadingProgressController {
+	const { $gsap } = useNuxtApp()
 	const { isComplete } = useLoadingState()
 
-	const isPageReady = usePageReadiness()
-	const isFontsReady = useFontsReady()
-	const isLogoReady = useLogoScenePreload()
+	/** `weight` : part estimée de chaque signal dans le chargement (total : 1) */
+	const signals = [
+		{ name: "page", ready: usePageReadiness(), weight: 0.4 },
+		{ name: "polices", ready: useFontsReady(), weight: 0.2 },
+		{ name: "logo", ready: useLogoScenePreload(), weight: 0.4 },
+	]
 
-	const isAppReady = computed(
-		() => isPageReady.value && isFontsReady.value && isLogoReady.value
-	)
-
-	const bind = (trackEl: HTMLElement, counterEl: HTMLElement) => {
-		const { $gsap } = useNuxtApp()
-
-		const prefersReducedMotion = window.matchMedia(
-			"(prefers-reduced-motion: reduce)"
-		).matches
-
-		let travelRange = 0
-		let lastRounded = -1
-		let target = CEILING_VALUE
-		let hasFinished = false
-		let elapsed = 0
-		let hardTimeoutId: ReturnType<typeof setTimeout> | undefined
-
-		const noiseAt = (t: number) =>
-			(Math.sin(t * LIVELINESS_FREQUENCY * Math.PI * 2) +
-				0.5 * Math.sin(t * LIVELINESS_FREQUENCY * Math.PI * 2 * 2.3 + 1.1)) /
-			1.5
-
-		const measureTravelRange = () => {
-			const trackStyles = window.getComputedStyle(trackEl)
-			const horizontalPadding =
-				parseFloat(trackStyles.paddingLeft) + parseFloat(trackStyles.paddingRight)
-			travelRange = Math.max(
-				trackEl.clientWidth - horizontalPadding - counterEl.offsetWidth,
-				0
-			)
-		}
-
-		const setX = $gsap.quickSetter(counterEl, "x", "px")
-		const state = { value: 0 }
+	const bind = (rootEl: HTMLElement, onProgress?: (value: number) => void) => {
+		const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+		// Reprend là où le démarrage CSS en est : le temps déjà écoulé compte
+		const start = Number(getComputedStyle(rootEl).getPropertyValue("--p")) || 0
+		const logged = new Set<string>()
+		let value = start
+		let finishFrom: number | undefined
+		let finishTime = 0
+		let isExpired = false
 
 		const render = () => {
-			const rounded = Math.round(state.value * 100)
-			if (rounded !== lastRounded) {
-				lastRounded = rounded
-				counterEl.textContent = `${rounded}%`
-			}
-			setX(state.value * travelRange)
+			rootEl.style.setProperty("--p", value.toFixed(4))
+			rootEl.style.setProperty("--percent", String(Math.floor(value * 100)))
+			onProgress?.(value)
 		}
 
-		measureTravelRange()
-		render()
+		const timeout = setTimeout(() => {
+			isExpired = true
+			const waiting = signals.filter((s) => !s.ready.value).map((s) => s.name)
+			if (waiting.length) console.warn("[loader] délai de sécurité atteint, en attente :", waiting.join(", "))
+		}, Math.max(MIN_WAIT_MS, MAX_LOAD_MS - performance.now()))
 
-		const resizeObserver = new ResizeObserver(measureTravelRange)
-		resizeObserver.observe(trackEl)
-		resizeObserver.observe(counterEl)
+		const stop = () => {
+			$gsap.ticker.remove(tick)
+			clearTimeout(timeout)
+		}
 
 		const tick = (_time: number, deltaMs: number) => {
-			if (hasFinished) return
+			// Borné : pas de saut après un blocage du navigateur
+			const delta = Math.min(deltaMs, 100) / 1000
+			let loaded = 0
+			let pending = 0
 
-			const dt = deltaMs / 1000
-			elapsed += dt
-
-			const remaining = target - state.value
-
-			if (remaining <= 0.0005) {
-				state.value = target
-				render()
-				if (target === 1) {
-					hasFinished = true
-					$gsap.ticker.remove(tick)
-					clearTimeout(hardTimeoutId)
-					isComplete.value = true
+			for (const { name, ready, weight } of signals) {
+				if (!ready.value) {
+					pending++
+					continue
 				}
-				return
+				loaded += weight
+				// En dev : montre ce qui prend réellement du temps
+				if (import.meta.dev && !logged.has(name)) {
+					logged.add(name)
+					console.debug(`[loader] ${name} prêt à ${Math.round(performance.now())} ms`)
+				}
 			}
 
-			const proportionalSpeed = remaining * APPROACH_SHARPNESS
-			let speed = Math.min(
-				MAX_SPEED,
-				Math.max(proportionalSpeed, MAX_SPEED * MIN_SPEED_RATIO)
-			)
-
-			if (proportionalSpeed >= BASE_CRUISE_SPEED) {
-				const wobble = 1 + noiseAt(elapsed) * LIVELINESS_AMPLITUDE
-				speed = $gsap.utils.clamp(
-					MAX_SPEED * MIN_SPEED_RATIO,
-					MAX_SPEED,
-					BASE_CRUISE_SPEED * wobble
-				)
+			if (pending === 0 || isExpired) {
+				finishFrom ??= value
+				finishTime = Math.min(FINISH_DURATION, finishTime + delta)
+				const t = finishTime / FINISH_DURATION
+				// Départ et arrivée en douceur
+				const eased = t * t * (3 - 2 * t)
+				value = isReduced || t === 1 ? 1 : finishFrom + (1 - finishFrom) * eased
+			} else {
+				const milestone = start + (CEILING - start) * loaded
+				value += Math.max(0, milestone - value) * expSmoothingFactor(CATCH_UP_RATE, delta)
+				value += Math.max(0, CEILING - value) * expSmoothingFactor(1 / CREEP_TAU, delta)
 			}
 
-			state.value = Math.max(state.value, Math.min(target, state.value + speed * dt))
 			render()
-		}
+			if (value < 1) return
 
-		if (prefersReducedMotion) {
-			state.value = 1
-			render()
+			stop()
 			isComplete.value = true
-		} else {
-			$gsap.ticker.add(tick)
-
-			hardTimeoutId = setTimeout(() => {
-				if (hasFinished) return
-				console.warn("[useLoadingProgress] Timeout de sécurité atteint.", {
-					page: isPageReady.value,
-					fonts: isFontsReady.value,
-					logo: isLogoReady.value,
-				})
-				target = 1
-			}, HARD_TIMEOUT_MS)
 		}
 
-		const stopWatching = watch(
-			isAppReady,
-			(ready) => {
-				if (ready) target = 1
-			},
-			{ immediate: true }
-		)
+		render()
+		rootEl.style.animation = "none" // le JS prend le relais du démarrage CSS
+		$gsap.ticker.add(tick)
 
-		return () => {
-			stopWatching()
-			$gsap.ticker.remove(tick)
-			clearTimeout(hardTimeoutId)
-			resizeObserver.disconnect()
-		}
+		return stop
 	}
 
 	return { bind }

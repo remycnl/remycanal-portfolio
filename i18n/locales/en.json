@@ -6,16 +6,10 @@
 		"entryFallback": "{title} — a project by Rémy Canal, creative developer and designer."
 	},
 	"loader": {
-		"label": "Loading",
-		"role": "Creative Developer",
-		"skills": "Web Development · UI/UX Design",
-		"freelance": "Freelance",
-		"tagline": "From concept to screen",
 		"loading": "Loading",
-		"portfolio": "Portfolio",
-		"craft": "Digital Craft",
-		"country": "France",
-		"available": "Available for work"
+		"role": "Developer & Designer",
+		"freelance": "Freelance",
+		"frenchTime": "French time"
 	},
 	"nav": {
 		"menu": "Menu",
