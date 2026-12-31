@@ -14,7 +14,7 @@
 						v-for="(tread, i) in TREADS"
 						:key="tread"
 						class="step absolute"
-						:data-up="i < risen || undefined"
+						:data-step="i"
 						:style="{
 							'--at': bootDelay(i),
 							top: `${tread * 100}%`,
@@ -25,25 +25,39 @@
 					/>
 
 					<p
-						v-for="(label, i) in labels"
+						v-for="label in labels"
 						:key="label.column"
 						class="info text-fit p-edge absolute font-sans tabular-nums"
 						:class="label.layout"
-						:data-up="label.column < risen || undefined"
+						:data-step="label.column"
 						:style="{
 							'--at': bootDelay(label.column),
 							'--y': TREADS[label.column],
-							left: label.time ? undefined : `${label.column * COLUMN}%`,
-							width: label.time ? `${COLUMN}%` : undefined,
-						}"
+							left: `${label.column * COLUMN}%`,
+								}"
 					>
 						{{ label.text }}
-						<span v-if="label.time" class="whitespace-nowrap">{{ label.time }}</span>
-					</p>
+				</p>
+
+				<!-- « France » tient la place tant que l'heure réelle n'est pas là -->
+				<div
+					class="info moment p-edge absolute right-0 flex flex-col items-end gap-1.5 text-right font-sans"
+					:data-step="LAST"
+					:style="{ '--at': bootDelay(LAST), '--y': TREADS[LAST], width: `${COLUMN}%` }"
+				>
+					<span class="caption text-fit text-balance" :data-ready="clock ? '' : undefined">
+						{{ t("loader.frenchTime") }}
+					</span>
+					<span v-if="clock" class="clock text-fit whitespace-nowrap tabular-nums">
+						{{ clock.hours }}<span class="colon">:</span>{{ clock.minutes }}
+						<small v-if="clock.suffix">{{ clock.suffix }}</small>
+					</span>
+					<span v-else class="country text-fit">France</span>
+				</div>
 
 					<div
 						class="hint p-edge absolute top-0 right-0 flex flex-col gap-2 font-sans whitespace-nowrap"
-						:data-done="risen === TREADS.length || undefined"
+						:data-done="isFull || undefined"
 					>
 						<span class="text-fit">{{ t("loader.loading") }}</span>
 						<span class="track relative h-px overflow-hidden">
@@ -89,8 +103,12 @@ const FILL_DURATION = 500
 const LIFT_DURATION = 1150
 const LIFT_DELAY = 250
 const TEXT_FADE_DURATION = 250
+/** Retard d’un texte sur sa marche, identique dans le CSS (ms) */
+const TEXT_LAG = 120
 /** Nombre d’étapes précalculées de la montée */
 const FRAMES = 60
+/** Filet de sécurité : passé ce délai, le site s’affiche quoi qu’il arrive (ms) */
+const WATCHDOG_MS = 8000
 const LIFT = 120
 const COLUMN_FIT = "max-w-[20cqw] text-balance"
 
@@ -103,16 +121,21 @@ const { isComplete, isRevealing, isRevealed } = useLoadingState()
 const time = useParisClock()
 
 const labels = computed(() => [
-	{ column: 0, text: "Rémy Canal", layout: COLUMN_FIT, time: undefined },
-	{ column: 1, text: t("loader.role"), layout: COLUMN_FIT, time: undefined },
-	{ column: 2, text: t("loader.freelance"), layout: "[writing-mode:vertical-rl]", time: undefined },
-	{
-		column: LAST,
-		text: t("loader.frenchTime"),
-		time: time.value,
-		layout: "right-0 text-right text-balance",
-	},
+	{ column: 0, text: "Rémy Canal", layout: COLUMN_FIT },
+	{ column: 1, text: t("loader.role"), layout: COLUMN_FIT },
+	{ column: 2, text: t("loader.freelance"), layout: "[writing-mode:vertical-rl]" },
 ])
+
+const isMounted = ref(false)
+
+/** Heure affichée seulement quand le navigateur l'a réellement : jamais celle du rendu serveur */
+const clock = computed(() => {
+	if (!isMounted.value) return
+	const match = String(time.value ?? "").match(/(\d{1,2})\s*[:h]\s*(\d{2})(?::\d{2})?\s*([ap]\.?m\.?)?/i)
+	if (!match) return
+	const [, hours = "", minutes = "", suffix] = match
+	return { hours: hours.padStart(2, "0"), minutes, suffix }
+})
 
 const rootRef = useTemplateRef<HTMLElement>("rootRef")
 const sheetRef = useTemplateRef<HTMLElement>("sheetRef")
@@ -120,18 +143,44 @@ const stageRef = useTemplateRef<HTMLElement>("stageRef")
 const tailRef = useTemplateRef<HTMLElement>("tailRef")
 
 /** Nombre de marches montées */
-const risen = ref(0)
+let risen = 0
+/** Le pourcentage a atteint 100 % */
+const isFull = ref(false)
 
 const animations: Animation[] = []
 let revealTimer: ReturnType<typeof setTimeout> | undefined
+let watchdog: ReturnType<typeof setTimeout> | undefined
 let unbind: (() => void) | undefined
 
+/**
+ * Avance une apparition quand le chargement est en avance sur l'horaire CSS.
+ * Le temps de l'animation ne fait qu'avancer : rien ne peut repartir en arrière.
+ */
+const startNow = (node: HTMLElement) => {
+	const [animation] = node.getAnimations()
+	if (!animation) return
+	const lead = node.classList.contains("info") ? TEXT_LAG : 0
+	const target = Number(animation.effect?.getTiming().delay ?? 0) - lead
+	// Temps réel : `currentTime` prend du retard quand le navigateur est occupé
+	const elapsed = animation.startTime === null ? 0 : performance.now() - Number(animation.startTime)
+	if (elapsed < target) animation.currentTime = target
+}
+
 const onProgress = (value: number) => {
-	// Ne redescend jamais
-	while (risen.value < STEPS.length && value >= STEPS[risen.value]!) risen.value++
+	if (value >= 1) isFull.value = true
+	while (risen < STEPS.length && value >= STEPS[risen]!) {
+		rootRef.value
+			?.querySelectorAll<HTMLElement>(`[data-step="${risen}"]`)
+			.forEach(startNow)
+		risen++
+	}
 }
 
 const finish = () => {
+	clearTimeout(watchdog)
+	unbind?.()
+	// Plus rien à peindre, même si le parent garde le composant
+	if (rootRef.value) rootRef.value.style.visibility = "hidden"
 	isRevealing.value = true
 	isRevealed.value = true
 }
@@ -146,7 +195,7 @@ const play = (el: Element, keyframes: Keyframe[], options: KeyframeAnimationOpti
 }
 
 /** Disparition : les textes s'effacent, les marches remplissent l'écran, le rideau se lève */
-const reveal = () => {
+const playReveal = () => {
 	const root = rootRef.value
 	const sheet = sheetRef.value
 	const stage = stageRef.value
@@ -170,11 +219,9 @@ const reveal = () => {
 	const height = root.clientHeight
 
 	root.querySelectorAll<HTMLElement>(".step").forEach((step, i) => {
-		// Repart de la position actuelle, même si la marche monte encore
-		const from = getComputedStyle(step).transform
 		const full = (step.offsetTop + step.offsetHeight) / step.offsetHeight
-		step.style.transition = "none"
-		play(step, [{ transform: from }, { transform: `scaleY(${full})` }], {
+		// Sans image de départ : part de la position réelle, sans figer ni reculer
+		play(step, [{ transform: `scaleY(${full})` }], {
 			duration: FILL_DURATION,
 			delay: i * 40,
 			easing: "cubic-bezier(0.65, 0, 0.35, 1)",
@@ -183,9 +230,8 @@ const reveal = () => {
 
 	// Les textes partent avant la montée, sinon le bord du rideau les couperait
 	root.querySelectorAll<HTMLElement>(".info, .hint, .number").forEach((node) => {
-		const { opacity } = getComputedStyle(node)
 		node.style.transition = "none"
-		play(node, [{ opacity }, { opacity: 0 }], { duration: TEXT_FADE_DURATION })
+		play(node, [{ opacity: 0 }], { duration: TEXT_FADE_DURATION })
 	})
 
 	const path = Array.from({ length: FRAMES + 1 }, (_, i) => ease(i / FRAMES))
@@ -203,19 +249,34 @@ const reveal = () => {
 	)
 }
 
+const reveal = () => {
+	if (isRevealed.value) return
+	try {
+		playReveal()
+	} catch (error) {
+		console.error("[loader] disparition impossible", error)
+		finish()
+	}
+}
+
+/** Onglet masqué : les animations sont en pause, on attend qu'il revienne */
+const armWatchdog = () => {
+	watchdog = setTimeout(() => {
+		if (document.hidden) return armWatchdog()
+		console.warn("[loader] filet de sécurité déclenché")
+		finish()
+		isComplete.value = true
+	}, WATCHDOG_MS)
+}
+
 watch(isComplete, (done) => done && reveal())
 
 onMounted(() => {
+	isMounted.value = true
 	const root = rootRef.value
 	if (!root || isRevealed.value) return
 
-	// Une animation CSS déjà partie se termine seule, sans à-coup. Le JS ne pilote que les autres.
-	root.querySelectorAll<HTMLElement>(".step, .info").forEach((node) => {
-		const [animation] = node.getAnimations()
-		const delay = animation?.effect?.getTiming().delay ?? 0
-		if (!animation || Number(animation.currentTime ?? 0) < delay) node.dataset.live = ""
-	})
-
+	armWatchdog()
 	unbind = bind(root, onProgress)
 	if (isComplete.value) reveal()
 })
@@ -223,6 +284,7 @@ onMounted(() => {
 onUnmounted(() => {
 	unbind?.()
 	clearTimeout(revealTimer)
+	clearTimeout(watchdog)
 	animations.forEach((animation) => animation.cancel())
 })
 </script>
@@ -276,13 +338,9 @@ onUnmounted(() => {
 /* Marches : uniquement `transform`, fluide même quand le navigateur est occupé */
 .step {
 	background: var(--ink);
-	transform: scaleY(0);
 	transform-origin: bottom;
-	transition: transform 0.8s var(--spring);
+	animation: rise 0.7s var(--spring) var(--at) both;
 	will-change: transform;
-}
-.step[data-up] {
-	transform: none;
 }
 
 /* Un seul texte, qui s'inverse tout seul au passage des marches */
@@ -303,15 +361,33 @@ onUnmounted(() => {
 	translate: 0 min(0px, (1 - var(--y)) * 100cqh - 100%);
 	overflow-wrap: break-word;
 	hyphens: auto;
-	opacity: 0;
-	transform: translateY(0.5rem);
-	transition:
-		opacity 0.45s 0.12s var(--ease-out),
-		transform 0.45s 0.12s var(--ease-out);
+	animation: appear 0.45s var(--ease-out) calc(var(--at) + 0.12s) both;
 }
-.info[data-up] {
-	opacity: 1;
-	transform: none;
+
+.caption {
+	opacity: 0;
+	transition: opacity 0.4s var(--ease-out);
+}
+.caption[data-ready],
+.country {
+	opacity: 0.65;
+}
+.clock {
+	font-family: "Lineal Digits", "Lineal", sans-serif;
+	font-size: clamp(1.125rem, 2.4vw, 2.25rem);
+	line-height: 1;
+	letter-spacing: -0.02em;
+	animation: appear 0.4s var(--ease-out) both;
+}
+.clock small {
+	margin-left: 0.25em;
+	font-size: 0.5em;
+}
+/* Les deux-points battent doucement : l'heure est bien vivante */
+.colon {
+	display: inline-block;
+	padding-inline: 0.04em;
+	animation: blink 2s ease-in-out infinite;
 }
 
 .hint {
@@ -349,7 +425,7 @@ onUnmounted(() => {
 	letter-spacing: 0;
 }
 
-/* Avant l'hydratation : même courbe et mêmes paliers que le JS. Secours sans JS à 12 s */
+/* Avant l'hydratation : même courbe que le JS. Secours sans JS à 12 s */
 .loader {
 	/* Repli pour les navigateurs sans linear() */
 	animation:
@@ -359,13 +435,6 @@ onUnmounted(() => {
 		boot 10s linear(0, 0.336, 0.561, 0.712, 0.813, 0.881, 0.926, 0.957, 0.977, 0.991, 1) forwards,
 		failsafe 0s linear 12s forwards;
 }
-.step:not([data-live]) {
-	animation: rise 0.8s var(--spring) var(--at) both;
-}
-.info:not([data-live]) {
-	animation: appear 0.45s var(--ease-out) calc(var(--at) + 0.12s) both;
-}
-
 @keyframes boot {
 	to {
 		--p: 0.9;
@@ -398,6 +467,11 @@ onUnmounted(() => {
 		transform: translateX(100%);
 	}
 }
+@keyframes blink {
+	50% {
+		opacity: 0.2;
+	}
+}
 @keyframes failsafe {
 	to {
 		visibility: hidden;
@@ -411,25 +485,38 @@ onUnmounted(() => {
 		padding-inline: 0.625rem;
 	}
 }
+/* Colonnes étroites : moins de marge pour que les mots ne soient pas coupés */
 @media (max-width: 399px) {
 	.info,
 	.hint {
 		font-size: 0.625rem;
+		padding-inline: 0.25rem;
+	}
+}
+@media (max-width: 349px) {
+	.info,
+	.hint {
+		font-size: 0.5625rem;
+	}
+}
+/* Écran bas (téléphone en paysage) : le bloc heure reste dans sa marche */
+@media (max-height: 500px) {
+	.moment {
+		gap: 0.25rem;
+		padding-block: 0.5rem;
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	.step,
-	.info {
-		transition: none;
-	}
-	.bar {
+	.bar,
+	.colon,
+	.clock {
 		animation: none;
 	}
 	.number {
 		--p: 0;
 	}
-	.step:not([data-live]),
-	.info:not([data-live]) {
+	.step,
+	.info {
 		animation-duration: 0s;
 	}
 }

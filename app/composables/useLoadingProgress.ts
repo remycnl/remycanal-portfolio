@@ -1,5 +1,4 @@
 interface LoadingProgressController {
-	/** Anime `--p` et `--percent` sur `rootEl`, retourne le nettoyage */
 	bind: (rootEl: HTMLElement, onProgress?: (value: number) => void) => () => void
 }
 
@@ -8,12 +7,16 @@ const BOOT_LIMIT = 0.917
 const TAU = 2.5
 /** Jamais dépassé tant que tout n'est pas prêt */
 const CEILING = 0.97
-/** Garde-fou : vitesse maximale (part du total par seconde), pour que tout ait le temps de se voir */
-const MAX_SPEED = 0.6
+/**
+ * Garde-fou : vitesse maximale (part du total par seconde) et pause à 100 %.
+ * Un grand écran se lit d'un coup d'œil, il peut aller plus vite qu'un téléphone.
+ */
+const PACE = {
+	desktop: { maxSpeed: 0.85, holdMs: 300 },
+	mobile: { maxSpeed: 0.6, holdMs: 450 },
+}
 /** Vitesse minimale à l'arrivée, pour ne pas traîner sur les derniers pourcents */
 const MIN_END_SPEED = 0.15
-/** Pause à 100 %, le temps de voir l'escalier complet */
-const HOLD_MS = 450
 /** Attente maximale des signaux, comptée depuis la prise en main par le JS */
 const MAX_WAIT_MS = 2500
 
@@ -21,7 +24,6 @@ export function useLoadingProgress(): LoadingProgressController {
 	const { $gsap } = useNuxtApp()
 	const { isComplete } = useLoadingState()
 
-	/** `weight` : part estimée de chaque signal dans le chargement (total : 1) */
 	const signals = [
 		{ name: "page", ready: usePageReadiness(), weight: 0.4 },
 		{ name: "polices", ready: useFontsReady(), weight: 0.2 },
@@ -30,7 +32,8 @@ export function useLoadingProgress(): LoadingProgressController {
 
 	const bind = (rootEl: HTMLElement, onProgress?: (value: number) => void) => {
 		const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-		// Reprend à la position et à la vitesse du démarrage CSS
+		const isDesktop = window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches
+		const { maxSpeed, holdMs } = isDesktop ? PACE.desktop : PACE.mobile
 		const start = Number(getComputedStyle(rootEl).getPropertyValue("--p")) || 0
 		const logged = new Set<string>()
 		let value = start
@@ -57,7 +60,6 @@ export function useLoadingProgress(): LoadingProgressController {
 		}
 
 		const tick = (_time: number, deltaMs: number) => {
-			// Borné : une image en retard ne fait jamais sauter l'animation
 			const delta = Math.min(deltaMs, 50) / 1000
 			let loaded = 0
 			let pending = 0
@@ -68,7 +70,6 @@ export function useLoadingProgress(): LoadingProgressController {
 					continue
 				}
 				loaded += weight
-				// En dev : montre ce qui prend réellement du temps
 				if (import.meta.dev && !logged.has(name)) {
 					logged.add(name)
 					console.debug(`[loader] ${name} prêt à ${Math.round(performance.now())} ms`)
@@ -81,8 +82,7 @@ export function useLoadingProgress(): LoadingProgressController {
 				? Math.max(MIN_END_SPEED, (1 - value) * 4)
 				: Math.max(0, CEILING - value) / TAU + Math.max(0, milestone - value) * 2
 
-			// La vitesse elle-même est lissée : ni à-coup ni changement brutal
-			speed += (Math.min(MAX_SPEED, wanted) - speed) * expSmoothingFactor(6, delta)
+			speed += (Math.min(maxSpeed, wanted) - speed) * expSmoothingFactor(4.5, delta)
 			value = Math.min(isDone ? 1 : CEILING, value + speed * delta)
 			if (isDone && isReduced) value = 1
 
@@ -91,11 +91,11 @@ export function useLoadingProgress(): LoadingProgressController {
 
 			$gsap.ticker.remove(tick)
 			clearTimeout(timeout)
-			holdTimer = setTimeout(() => (isComplete.value = true), isReduced ? 0 : HOLD_MS)
+			holdTimer = setTimeout(() => (isComplete.value = true), isReduced ? 0 : holdMs)
 		}
 
 		render()
-		rootEl.style.animation = "none" // le JS prend le relais du démarrage CSS
+		rootEl.style.animation = "none"
 		$gsap.ticker.add(tick)
 
 		return stop
