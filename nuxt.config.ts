@@ -37,11 +37,7 @@ export default defineNuxtConfig({
 	css: ["@/assets/css/main.css"],
 
 	app: {
-		buildAssetsDir: "/_nuxt-v2/",
-	},
-
-	experimental: {
-		entryImportMap: false,
+		buildAssetsDir: `/_nuxt/${process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 8) ?? "local"}/`,
 	},
 
 	runtimeConfig: {
