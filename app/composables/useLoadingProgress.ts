@@ -3,18 +3,19 @@ interface LoadingProgressController {
 	bind: (rootEl: HTMLElement, onProgress?: (value: number) => void) => () => void
 }
 
-/** Entre deux signaux, avance vers CEILING avec la même courbe que le démarrage CSS (s) */
-const CREEP_TAU = 2.5
+/** Courbe du démarrage CSS : p(t) = BOOT_LIMIT × (1 − e^(−t / TAU)) */
+const BOOT_LIMIT = 0.917
+const TAU = 2.5
 /** Jamais dépassé tant que tout n'est pas prêt */
 const CEILING = 0.97
-/** Vitesse de rattrapage quand un signal arrive */
-const CATCH_UP_RATE = 6
-/** Durée de la fin, une fois tout prêt (s) */
-const FINISH_DURATION = 0.35
-/** Au-delà de ce temps depuis le début de la navigation, on n'attend plus */
-const MAX_LOAD_MS = 2000
-/** Attente minimale accordée même si l'hydratation arrive tard */
-const MIN_WAIT_MS = 300
+/** Garde-fou : vitesse maximale (part du total par seconde), pour que tout ait le temps de se voir */
+const MAX_SPEED = 0.6
+/** Vitesse minimale à l'arrivée, pour ne pas traîner sur les derniers pourcents */
+const MIN_END_SPEED = 0.15
+/** Pause à 100 %, le temps de voir l'escalier complet */
+const HOLD_MS = 450
+/** Attente maximale des signaux, comptée depuis la prise en main par le JS */
+const MAX_WAIT_MS = 2500
 
 export function useLoadingProgress(): LoadingProgressController {
 	const { $gsap } = useNuxtApp()
@@ -29,13 +30,13 @@ export function useLoadingProgress(): LoadingProgressController {
 
 	const bind = (rootEl: HTMLElement, onProgress?: (value: number) => void) => {
 		const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-		// Reprend là où le démarrage CSS en est : le temps déjà écoulé compte
+		// Reprend à la position et à la vitesse du démarrage CSS
 		const start = Number(getComputedStyle(rootEl).getPropertyValue("--p")) || 0
 		const logged = new Set<string>()
 		let value = start
-		let finishFrom: number | undefined
-		let finishTime = 0
+		let speed = Math.max(0, BOOT_LIMIT - start) / TAU
 		let isExpired = false
+		let holdTimer: ReturnType<typeof setTimeout> | undefined
 
 		const render = () => {
 			rootEl.style.setProperty("--p", value.toFixed(4))
@@ -47,16 +48,17 @@ export function useLoadingProgress(): LoadingProgressController {
 			isExpired = true
 			const waiting = signals.filter((s) => !s.ready.value).map((s) => s.name)
 			if (waiting.length) console.warn("[loader] délai de sécurité atteint, en attente :", waiting.join(", "))
-		}, Math.max(MIN_WAIT_MS, MAX_LOAD_MS - performance.now()))
+		}, MAX_WAIT_MS)
 
 		const stop = () => {
 			$gsap.ticker.remove(tick)
 			clearTimeout(timeout)
+			clearTimeout(holdTimer)
 		}
 
 		const tick = (_time: number, deltaMs: number) => {
-			// Borné : pas de saut après un blocage du navigateur
-			const delta = Math.min(deltaMs, 100) / 1000
+			// Borné : une image en retard ne fait jamais sauter l'animation
+			const delta = Math.min(deltaMs, 50) / 1000
 			let loaded = 0
 			let pending = 0
 
@@ -73,24 +75,23 @@ export function useLoadingProgress(): LoadingProgressController {
 				}
 			}
 
-			if (pending === 0 || isExpired) {
-				finishFrom ??= value
-				finishTime = Math.min(FINISH_DURATION, finishTime + delta)
-				const t = finishTime / FINISH_DURATION
-				// Départ et arrivée en douceur
-				const eased = t * t * (3 - 2 * t)
-				value = isReduced || t === 1 ? 1 : finishFrom + (1 - finishFrom) * eased
-			} else {
-				const milestone = start + (CEILING - start) * loaded
-				value += Math.max(0, milestone - value) * expSmoothingFactor(CATCH_UP_RATE, delta)
-				value += Math.max(0, CEILING - value) * expSmoothingFactor(1 / CREEP_TAU, delta)
-			}
+			const isDone = pending === 0 || isExpired
+			const milestone = start + (CEILING - start) * loaded
+			const wanted = isDone
+				? Math.max(MIN_END_SPEED, (1 - value) * 4)
+				: Math.max(0, CEILING - value) / TAU + Math.max(0, milestone - value) * 2
+
+			// La vitesse elle-même est lissée : ni à-coup ni changement brutal
+			speed += (Math.min(MAX_SPEED, wanted) - speed) * expSmoothingFactor(6, delta)
+			value = Math.min(isDone ? 1 : CEILING, value + speed * delta)
+			if (isDone && isReduced) value = 1
 
 			render()
 			if (value < 1) return
 
-			stop()
-			isComplete.value = true
+			$gsap.ticker.remove(tick)
+			clearTimeout(timeout)
+			holdTimer = setTimeout(() => (isComplete.value = true), isReduced ? 0 : HOLD_MS)
 		}
 
 		render()

@@ -86,7 +86,7 @@ const COLUMN = 100 / TREADS.length
 const LAST = TREADS.length - 1
 /** Durées de la disparition (ms) */
 const FILL_DURATION = 500
-const LIFT_DURATION = 1050
+const LIFT_DURATION = 1150
 const LIFT_DELAY = 250
 const TEXT_FADE_DURATION = 250
 /** Nombre d’étapes précalculées de la montée */
@@ -105,12 +105,7 @@ const time = useParisClock()
 const labels = computed(() => [
 	{ column: 0, text: "Rémy Canal", layout: COLUMN_FIT, time: undefined },
 	{ column: 1, text: t("loader.role"), layout: COLUMN_FIT, time: undefined },
-	{
-		column: 2,
-		text: t("loader.freelance"),
-		layout: "[writing-mode:vertical-rl]",
-		time: undefined,
-	},
+	{ column: 2, text: t("loader.freelance"), layout: "[writing-mode:vertical-rl]", time: undefined },
 	{
 		column: LAST,
 		text: t("loader.frenchTime"),
@@ -142,7 +137,7 @@ const finish = () => {
 }
 
 /** Accélération puis freinage en douceur */
-const ease = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (2 - 2 * t) ** 4 / 2)
+const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2)
 
 const play = (el: Element, keyframes: Keyframe[], options: KeyframeAnimationOptions) => {
 	const animation = el.animate(keyframes, { fill: "both", ...options })
@@ -197,16 +192,8 @@ const reveal = () => {
 	const timing = { duration: LIFT_DURATION, delay: LIFT_DELAY }
 	const move = (y: number) => ({ transform: `translate3d(0, ${y}px, 0)` })
 
-	play(
-		sheet,
-		path.map((p) => move(-height * p)),
-		timing
-	)
-	play(
-		stage,
-		path.map((p) => move((height - LIFT) * p)),
-		timing
-	)
+	play(sheet, path.map((p) => move(-height * p)), timing)
+	play(stage, path.map((p) => move((height - LIFT) * p)), timing)
 	end(
 		play(
 			tail,
@@ -222,22 +209,15 @@ onMounted(() => {
 	const root = rootRef.value
 	if (!root || isRevealed.value) return
 
-	// Fige l'état du démarrage CSS pour passer la main au JS sans saut
-	const nodes = Array.from(root.querySelectorAll<HTMLElement>(".step, .info"))
-	const states = nodes.map((node) => {
-		const { transform, opacity } = getComputedStyle(node)
-		return { transform, opacity }
+	// Une animation CSS déjà partie se termine seule, sans à-coup. Le JS ne pilote que les autres.
+	root.querySelectorAll<HTMLElement>(".step, .info").forEach((node) => {
+		const [animation] = node.getAnimations()
+		const delay = animation?.effect?.getTiming().delay ?? 0
+		if (!animation || Number(animation.currentTime ?? 0) < delay) node.dataset.live = ""
 	})
-	nodes.forEach((node, i) => Object.assign(node.style, states[i]))
 
 	unbind = bind(root, onProgress)
-	root.dataset.live = ""
-
-	nextTick(() => {
-		void root.offsetHeight // applique l'état figé avant de relancer les transitions
-		nodes.forEach((node) => Object.assign(node.style, { transform: "", opacity: "" }))
-		if (isComplete.value) reveal()
-	})
+	if (isComplete.value) reveal()
 })
 
 onUnmounted(() => {
@@ -261,6 +241,8 @@ onUnmounted(() => {
 
 .loader {
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+	/* Léger rebond, pour une montée plus vivante */
+	--spring: cubic-bezier(0.34, 1.25, 0.64, 1);
 }
 .loader--dark {
 	--bg: var(--color-white);
@@ -276,10 +258,15 @@ onUnmounted(() => {
 }
 .tail {
 	top: calc(100% - 1px);
-	height: 18%;
+	/* Courbe proportionnée : moins creusée sur un écran étroit */
+	height: min(18%, 14vw);
 	color: var(--ink);
 	transform: scaleY(0);
 	transform-origin: top;
+}
+.sheet,
+.stage {
+	will-change: transform;
 }
 .stage {
 	container-type: size;
@@ -291,7 +278,8 @@ onUnmounted(() => {
 	background: var(--ink);
 	transform: scaleY(0);
 	transform-origin: bottom;
-	transition: transform 0.7s var(--ease-out);
+	transition: transform 0.8s var(--spring);
+	will-change: transform;
 }
 .step[data-up] {
 	transform: none;
@@ -362,20 +350,19 @@ onUnmounted(() => {
 }
 
 /* Avant l'hydratation : même courbe et mêmes paliers que le JS. Secours sans JS à 12 s */
-.loader:not([data-live]) {
+.loader {
 	/* Repli pour les navigateurs sans linear() */
 	animation:
 		boot 10s ease-out forwards,
 		failsafe 0s linear 12s forwards;
 	animation:
-		boot 10s linear(0, 0.336, 0.561, 0.712, 0.813, 0.881, 0.926, 0.957, 0.977, 0.991, 1)
-			forwards,
+		boot 10s linear(0, 0.336, 0.561, 0.712, 0.813, 0.881, 0.926, 0.957, 0.977, 0.991, 1) forwards,
 		failsafe 0s linear 12s forwards;
 }
-.loader:not([data-live]) .step {
-	animation: rise 0.7s var(--ease-out) var(--at) both;
+.step:not([data-live]) {
+	animation: rise 0.8s var(--spring) var(--at) both;
 }
-.loader:not([data-live]) .info {
+.info:not([data-live]) {
 	animation: appear 0.45s var(--ease-out) calc(var(--at) + 0.12s) both;
 }
 
@@ -441,8 +428,8 @@ onUnmounted(() => {
 	.number {
 		--p: 0;
 	}
-	.loader:not([data-live]) .step,
-	.loader:not([data-live]) .info {
+	.step:not([data-live]),
+	.info:not([data-live]) {
 		animation-duration: 0s;
 	}
 }
