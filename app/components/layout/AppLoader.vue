@@ -6,7 +6,6 @@
 		role="status"
 		:aria-label="t('loader.loading')"
 	>
-		<!-- `sheet` monte, `stage` compense : uniquement des `transform` -->
 		<div ref="sheetRef" class="sheet absolute inset-0">
 			<div class="window absolute inset-0 overflow-hidden">
 				<div ref="stageRef" class="stage absolute inset-0" aria-hidden="true">
@@ -34,26 +33,24 @@
 							'--at': bootDelay(label.column),
 							'--y': TREADS[label.column],
 							left: `${label.column * COLUMN}%`,
-								}"
-					>
-						{{ label.text }}
-				</p>
+						}"
+						v-text="label.text"
+					/>
 
-				<!-- « France » tient la place tant que l'heure réelle n'est pas là -->
-				<div
-					class="info moment p-edge absolute right-0 flex flex-col items-end gap-1.5 text-right font-sans"
-					:data-step="LAST"
-					:style="{ '--at': bootDelay(LAST), '--y': TREADS[LAST], width: `${COLUMN}%` }"
-				>
-					<span class="caption text-fit text-balance" :data-ready="clock ? '' : undefined">
-						{{ t("loader.frenchTime") }}
-					</span>
-					<span v-if="clock" class="clock text-fit whitespace-nowrap tabular-nums">
-						{{ clock.hours }}<span class="colon">:</span>{{ clock.minutes }}
-						<small v-if="clock.suffix">{{ clock.suffix }}</small>
-					</span>
-					<span v-else class="country text-fit">France</span>
-				</div>
+					<div
+						class="info moment p-edge absolute right-0 flex flex-col items-end gap-1.5 text-right font-sans"
+						:data-step="LAST"
+						:style="{ '--at': bootDelay(LAST), '--y': TREADS[LAST], width: `${COLUMN}%` }"
+					>
+						<span class="caption text-fit text-balance" :data-ready="clock ? '' : undefined">
+							{{ t("loader.frenchTime") }}
+						</span>
+						<span v-if="clock" class="clock text-fit whitespace-nowrap tabular-nums">
+							{{ clock.hours }}<span class="colon">:</span>{{ clock.minutes }}
+							<small v-if="clock.suffix">{{ clock.suffix }}</small>
+						</span>
+						<span v-else class="country text-fit">France</span>
+					</div>
 
 					<div
 						class="hint p-edge absolute top-0 right-0 flex flex-col gap-2 font-sans whitespace-nowrap"
@@ -74,7 +71,6 @@
 				</div>
 			</div>
 
-			<!-- Bord arrondi, étiré puis aplati pendant la montée -->
 			<div ref="tailRef" class="tail absolute left-0 w-full" aria-hidden="true">
 				<svg class="block size-full" viewBox="0 0 100 100" preserveAspectRatio="none">
 					<path d="M0 0H100Q50 200 0 0Z" fill="currentColor" />
@@ -86,7 +82,6 @@
 
 <script setup lang="ts">
 interface Props {
-	/** Thème actif du site, le loader s'affiche dans la palette inverse */
 	theme?: "light" | "dark"
 }
 
@@ -112,7 +107,6 @@ const WATCHDOG_MS = 8000
 const LIFT = 120
 const COLUMN_FIT = "max-w-[20cqw] text-balance"
 
-/** Instant où le démarrage CSS atteint le palier : inverse de la courbe `boot` */
 const bootDelay = (i: number) => `${(-2.5 * Math.log(1 - STEPS[i]! / 0.917)).toFixed(2)}s`
 
 const { t } = useI18n()
@@ -123,12 +117,11 @@ const time = useParisClock()
 const labels = computed(() => [
 	{ column: 0, text: "Rémy Canal", layout: COLUMN_FIT },
 	{ column: 1, text: t("loader.role"), layout: COLUMN_FIT },
-	{ column: 2, text: t("loader.freelance"), layout: "[writing-mode:vertical-rl]" },
+	{ column: 2, text: t("loader.freelance"), layout: "[writing-mode:vertical-rl] [text-orientation:sideways]" },
 ])
 
 const isMounted = ref(false)
 
-/** Heure affichée seulement quand le navigateur l'a réellement : jamais celle du rendu serveur */
 const clock = computed(() => {
 	if (!isMounted.value) return
 	const match = String(time.value ?? "").match(/(\d{1,2})\s*[:h]\s*(\d{2})(?::\d{2})?\s*([ap]\.?m\.?)?/i)
@@ -142,9 +135,7 @@ const sheetRef = useTemplateRef<HTMLElement>("sheetRef")
 const stageRef = useTemplateRef<HTMLElement>("stageRef")
 const tailRef = useTemplateRef<HTMLElement>("tailRef")
 
-/** Nombre de marches montées */
 let risen = 0
-/** Le pourcentage a atteint 100 % */
 const isFull = ref(false)
 
 const animations: Animation[] = []
@@ -152,16 +143,11 @@ let revealTimer: ReturnType<typeof setTimeout> | undefined
 let watchdog: ReturnType<typeof setTimeout> | undefined
 let unbind: (() => void) | undefined
 
-/**
- * Avance une apparition quand le chargement est en avance sur l'horaire CSS.
- * Le temps de l'animation ne fait qu'avancer : rien ne peut repartir en arrière.
- */
 const startNow = (node: HTMLElement) => {
 	const [animation] = node.getAnimations()
 	if (!animation) return
 	const lead = node.classList.contains("info") ? TEXT_LAG : 0
 	const target = Number(animation.effect?.getTiming().delay ?? 0) - lead
-	// Temps réel : `currentTime` prend du retard quand le navigateur est occupé
 	const elapsed = animation.startTime === null ? 0 : performance.now() - Number(animation.startTime)
 	if (elapsed < target) animation.currentTime = target
 }
@@ -179,13 +165,11 @@ const onProgress = (value: number) => {
 const finish = () => {
 	clearTimeout(watchdog)
 	unbind?.()
-	// Plus rien à peindre, même si le parent garde le composant
 	if (rootRef.value) rootRef.value.style.visibility = "hidden"
 	isRevealing.value = true
 	isRevealed.value = true
 }
 
-/** Accélération puis freinage en douceur */
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2)
 
 const play = (el: Element, keyframes: Keyframe[], options: KeyframeAnimationOptions) => {
@@ -194,7 +178,6 @@ const play = (el: Element, keyframes: Keyframe[], options: KeyframeAnimationOpti
 	return animation
 }
 
-/** Disparition : les textes s'effacent, les marches remplissent l'écran, le rideau se lève */
 const playReveal = () => {
 	const root = rootRef.value
 	const sheet = sheetRef.value
@@ -204,7 +187,6 @@ const playReveal = () => {
 
 	root.style.pointerEvents = "none"
 
-	// `finished` est rejetée si l'animation est annulée au démontage
 	const end = (animation: Animation) => animation.finished.then(finish, () => {})
 
 	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -213,14 +195,12 @@ const playReveal = () => {
 		return
 	}
 
-	// Les entrées du site démarrent quand le rideau commence à se voir
 	revealTimer = setTimeout(() => (isRevealing.value = true), LIFT_DELAY + 250)
 
 	const height = root.clientHeight
 
 	root.querySelectorAll<HTMLElement>(".step").forEach((step, i) => {
 		const full = (step.offsetTop + step.offsetHeight) / step.offsetHeight
-		// Sans image de départ : part de la position réelle, sans figer ni reculer
 		play(step, [{ transform: `scaleY(${full})` }], {
 			duration: FILL_DURATION,
 			delay: i * 40,
@@ -228,7 +208,6 @@ const playReveal = () => {
 		})
 	})
 
-	// Les textes partent avant la montée, sinon le bord du rideau les couperait
 	root.querySelectorAll<HTMLElement>(".info, .hint, .number").forEach((node) => {
 		node.style.transition = "none"
 		play(node, [{ opacity: 0 }], { duration: TEXT_FADE_DURATION })
@@ -259,7 +238,6 @@ const reveal = () => {
 	}
 }
 
-/** Onglet masqué : les animations sont en pause, on attend qu'il revienne */
 const armWatchdog = () => {
 	watchdog = setTimeout(() => {
 		if (document.hidden) return armWatchdog()
@@ -303,7 +281,6 @@ onUnmounted(() => {
 
 .loader {
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-	/* Léger rebond, pour une montée plus vivante */
 	--spring: cubic-bezier(0.34, 1.25, 0.64, 1);
 }
 .loader--dark {
@@ -320,7 +297,6 @@ onUnmounted(() => {
 }
 .tail {
 	top: calc(100% - 1px);
-	/* Courbe proportionnée : moins creusée sur un écran étroit */
 	height: min(18%, 14vw);
 	color: var(--ink);
 	transform: scaleY(0);
@@ -335,7 +311,6 @@ onUnmounted(() => {
 	isolation: isolate;
 }
 
-/* Marches : uniquement `transform`, fluide même quand le navigateur est occupé */
 .step {
 	background: var(--ink);
 	transform-origin: bottom;
@@ -343,7 +318,6 @@ onUnmounted(() => {
 	will-change: transform;
 }
 
-/* Un seul texte, qui s'inverse tout seul au passage des marches */
 .info,
 .hint,
 .number {
@@ -375,7 +349,6 @@ onUnmounted(() => {
 .clock {
 	font-family: "Lineal Digits", "Lineal", sans-serif;
 	font-size: clamp(1.125rem, 2.4vw, 2.25rem);
-	line-height: 1;
 	letter-spacing: -0.02em;
 	animation: appear 0.4s var(--ease-out) both;
 }
@@ -383,7 +356,6 @@ onUnmounted(() => {
 	margin-left: 0.25em;
 	font-size: 0.5em;
 }
-/* Les deux-points battent doucement : l'heure est bien vivante */
 .colon {
 	display: inline-block;
 	padding-inline: 0.04em;
@@ -405,7 +377,6 @@ onUnmounted(() => {
 }
 
 .number {
-	/* De la 1re marche (0 %) à la dernière (100 %) */
 	translate: calc(var(--p) * (100cqw - 100%))
 		max(0px, (0.28 + var(--p) * 0.56) * 100cqh - 100%);
 	font-size: clamp(3.5rem, min(22cqw, 24cqh), 18rem);
@@ -427,7 +398,6 @@ onUnmounted(() => {
 
 /* Avant l'hydratation : même courbe que le JS. Secours sans JS à 12 s */
 .loader {
-	/* Repli pour les navigateurs sans linear() */
 	animation:
 		boot 10s ease-out forwards,
 		failsafe 0s linear 12s forwards;
