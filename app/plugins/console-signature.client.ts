@@ -9,7 +9,7 @@ export default defineNuxtPlugin(() => {
 	const violet = `${base} color: oklch(0.5457 0.2614 283.1);`
 	const lime = `${base} color: oklch(0.928 0.2202 125);`
 
-	console.log(
+	window.console.log(
 		`%c${border}\n${space}\n*   %c${text}%c   *\n${space}\n${border}\n\n%cRémy Canal → https://www.linkedin.com/in/remy-canal/`,
 		lime,
 		violet,
