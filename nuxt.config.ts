@@ -36,6 +36,14 @@ export default defineNuxtConfig({
 
 	css: ["@/assets/css/main.css"],
 
+	app: {
+		buildAssetsDir: "/_nuxt-v2/",
+	},
+
+	experimental: {
+		entryImportMap: false,
+	},
+
 	runtimeConfig: {
 		appSecret: "",
 		supabaseSecretKey: "",
