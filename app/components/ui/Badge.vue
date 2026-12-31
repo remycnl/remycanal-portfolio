@@ -172,8 +172,7 @@ function pickSide(
 	const fits = (side: Side, slack: number) => {
 		const center = pointer + offset * side
 		return (
-			center - half >= EDGE_MARGIN + slack &&
-			center + half <= limit - EDGE_MARGIN - slack
+			center - half >= EDGE_MARGIN + slack && center + half <= limit - EDGE_MARGIN - slack
 		)
 	}
 	if (fits(1, current === 1 ? 0 : FLIP_HYSTERESIS)) return 1
@@ -321,14 +320,8 @@ function writeFrame() {
 		MAX_TILT,
 		speedX * TILT_PER_SPEED * intensity
 	)
-	const stretchX = Math.min(
-		Math.abs(speedX) * STRETCH_PER_SPEED * intensity,
-		MAX_STRETCH
-	)
-	const stretchY = Math.min(
-		Math.abs(speedY) * STRETCH_PER_SPEED * intensity,
-		MAX_STRETCH
-	)
+	const stretchX = Math.min(Math.abs(speedX) * STRETCH_PER_SPEED * intensity, MAX_STRETCH)
+	const stretchY = Math.min(Math.abs(speedY) * STRETCH_PER_SPEED * intensity, MAX_STRETCH)
 	const arcX = Math.max(0, 1 - flipY.side ** 2) * FLIP_ARC
 	const arcY = Math.max(0, 1 - flipX.side ** 2) * FLIP_ARC
 	setters.x(x + (props.offset.x + arcX) * flipX.side)

@@ -205,7 +205,9 @@ const formOpen = ref(false)
 					class="transition-[opacity,scale,translate] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none"
 					:class="[
 						arrow.delay,
-						ready ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-3 scale-50 opacity-0',
+						ready
+							? 'translate-y-0 scale-100 opacity-100'
+							: 'translate-y-3 scale-50 opacity-0',
 					]"
 					@pointerenter="onArrowEnter($event, arrow.direction)"
 					@pointerleave="hoveredDirection = null"

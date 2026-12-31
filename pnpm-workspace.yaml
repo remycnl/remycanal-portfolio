@@ -14,16 +14,16 @@ minimumReleaseAgeExclude:
   - "@vue/language-core@3.3.12"
   - vue-tsc@3.3.12
   - vue-router@5.4.0 || 5.6.0 || 5.6.1
-  - "@takumi-rs/core-darwin-arm64@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0"
-  - "@takumi-rs/core-darwin-x64@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0"
-  - "@takumi-rs/core-linux-arm64-gnu@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0"
-  - "@takumi-rs/core-linux-arm64-musl@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0"
-  - "@takumi-rs/core-linux-x64-gnu@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0"
-  - "@takumi-rs/core-linux-x64-musl@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0"
-  - "@takumi-rs/core-win32-arm64-msvc@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0"
-  - "@takumi-rs/core-win32-x64-msvc@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0"
-  - "@takumi-rs/core@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0"
-  - "@takumi-rs/helpers@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0"
+  - "@takumi-rs/core-darwin-arm64@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0 || 2.26.2"
+  - "@takumi-rs/core-darwin-x64@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0 || 2.26.2"
+  - "@takumi-rs/core-linux-arm64-gnu@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0 || 2.26.2"
+  - "@takumi-rs/core-linux-arm64-musl@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0 || 2.26.2"
+  - "@takumi-rs/core-linux-x64-gnu@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0 || 2.26.2"
+  - "@takumi-rs/core-linux-x64-musl@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0 || 2.26.2"
+  - "@takumi-rs/core-win32-arm64-msvc@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0 || 2.26.2"
+  - "@takumi-rs/core-win32-x64-msvc@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0 || 2.26.2"
+  - "@takumi-rs/core@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0 || 2.26.2"
+  - "@takumi-rs/helpers@2.16.2 || 2.18.1 || 2.20.0 || 2.24.2 || 2.25.0 || 2.26.2"
   - gsap@3.15.1
   - "@vue/compiler-core@3.5.45"
   - "@vue/compiler-dom@3.5.45"
@@ -35,7 +35,7 @@ minimumReleaseAgeExclude:
   - "@vue/server-renderer@3.5.45"
   - "@vue/shared@3.5.45"
   - vue@3.5.45
-  - resend@6.40.0 || 6.43.1 || 6.45.0
+  - resend@6.40.0 || 6.43.1 || 6.45.0 || 6.51.3
   - "@nuxt/nitro-v3-server@4.7.1"
   - "@nuxt/vite-server@4.7.1"
   - "@nuxtjs/mdc@0.23.5"

@@ -35,7 +35,6 @@ export function useLoadingProgress(): LoadingProgressController {
 		const isDesktop = window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches
 		const { maxSpeed, holdMs } = isDesktop ? PACE.desktop : PACE.mobile
 		const start = Number(getComputedStyle(rootEl).getPropertyValue("--p")) || 0
-		const logged = new Set<string>()
 		let value = start
 		let speed = Math.max(0, BOOT_LIMIT - start) / TAU
 		let isExpired = false
@@ -50,7 +49,11 @@ export function useLoadingProgress(): LoadingProgressController {
 		const timeout = setTimeout(() => {
 			isExpired = true
 			const waiting = signals.filter((s) => !s.ready.value).map((s) => s.name)
-			if (waiting.length) console.warn("[loader] délai de sécurité atteint, en attente :", waiting.join(", "))
+			if (waiting.length)
+				console.warn(
+					"[loader] délai de sécurité atteint, en attente :",
+					waiting.join(", ")
+				)
 		}, MAX_WAIT_MS)
 
 		const stop = () => {
@@ -64,16 +67,9 @@ export function useLoadingProgress(): LoadingProgressController {
 			let loaded = 0
 			let pending = 0
 
-			for (const { name, ready, weight } of signals) {
-				if (!ready.value) {
-					pending++
-					continue
-				}
-				loaded += weight
-				if (import.meta.dev && !logged.has(name)) {
-					logged.add(name)
-					console.debug(`[loader] ${name} prêt à ${Math.round(performance.now())} ms`)
-				}
+			for (const { ready, weight } of signals) {
+				if (ready.value) loaded += weight
+				else pending++
 			}
 
 			const isDone = pending === 0 || isExpired

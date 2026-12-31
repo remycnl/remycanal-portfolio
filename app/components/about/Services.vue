@@ -32,6 +32,7 @@
 				v-for="(service, index) in services"
 				:key="service.id"
 				ref="cards"
+				data-card
 				class="sticky top-[calc(var(--stack-top)+var(--i)*var(--stack-step))] mt-[10svh] mb-[calc((var(--last)-var(--i))*var(--stack-step))] origin-[50%_0%] first:mt-0 lg:relative lg:top-auto lg:mt-0 lg:mb-0 lg:-ml-(--overlap) lg:flex lg:min-w-0 lg:flex-1 lg:origin-[50%_85%] lg:will-change-transform lg:first:ml-0 lg:even:top-[6vh]"
 				:style="cardStyle(service, index)"
 			>
@@ -57,16 +58,18 @@
 							width="0.88"
 							height="0.88"
 							:opacity="o"
+							:style="{ '--p': `${x + y}` }"
 						/>
 					</svg>
 
 					<!-- Titre : haut gauche -->
-					<h3 :class="[TITLE, 'top-(--pad) left-(--pad)']">
+					<h3 data-title="top" :class="[TITLE, 'top-(--pad) left-(--pad)']">
 						{{ t(`about.services.items.${service.id}.title`) }}
 					</h3>
 
 					<!-- Texte centré sur la carte entière -->
 					<p
+						data-lead
 						class="max-w-[20ch] text-center text-lg leading-snug text-balance lg:text-[clamp(0.9375rem,1.15vw,1.25rem)]"
 					>
 						{{ t(`about.services.items.${service.id}.lead`) }}
@@ -74,6 +77,7 @@
 
 					<!-- Titre : bas droite, retourné -->
 					<h3
+						data-title="bottom"
 						:class="[TITLE, 'right-(--pad) bottom-(--pad) rotate-180']"
 						aria-hidden="true"
 					>
@@ -180,12 +184,25 @@ const REACH = 0.85
 /** Part du chemin parcourue à chaque frame (60 fps) : plus petit = plus d'inertie. */
 const FOLLOW = 0.1
 
+/* ---------- Pile mobile ---------- */
+
+/** Décalage latéral (px) et inclinaison (deg) d'une carte qui arrive. */
+const ENTER_X = 28
+const ENTER_TILT = 6
+/** Réduction d'échelle d'une carte qui arrive. */
+const ENTER_SHRINK = 0.1
 /** Réduction d'échelle par carte posée par-dessus. */
-const STACK_STEP = 0.045
+const STACK_STEP = 0.05
+/** Inclinaison d'une carte recouverte (deg), effet « paquet posé à la main ». */
+const STACK_TILT = 1.6
 /** Opacité max du voile sur les cartes les plus enfouies. */
 const STACK_DIM = 0.5
-/** Inertie du suivi du scroll (60 fps) : plus petit = plus de glisse. */
-const STACK_FOLLOW = 0.16
+/** Ressort : raideur (réactivité) et amortissement (plus haut = plus de rebond). */
+const STIFFNESS = 0.14
+const DAMPING = 0.72
+/** Avancée (0 → 1) à partir de laquelle le contenu apparaît, puis se replie. */
+const LIVE_ON = 0.45
+const LIVE_OFF = 0.25
 
 const rootEl = ref<HTMLElement | null>(null)
 const rowEl = ref<HTMLElement | null>(null)
@@ -203,11 +220,29 @@ interface Pose {
 
 const rest = (): Pose => ({ x: 0, y: 0, scale: 1, rotation: 0, dim: 0 })
 
-const stickyTop = (el: HTMLElement) => Number.parseFloat(getComputedStyle(el).top) || 0
-
 const settle = (from: number, to: number, k: number) => {
 	const next = from + (to - from) * k
 	return Math.abs(to - next) < 0.0005 ? to : next
+}
+
+interface Spring {
+	value: number
+	velocity: number
+	target: number
+}
+
+const spring = (): Spring => ({ value: 0, velocity: 0, target: 0 })
+
+const advance = (s: Spring, dt: number) => {
+	s.velocity =
+		(s.velocity + (s.target - s.value) * STIFFNESS * dt) * Math.pow(DAMPING, dt)
+	s.value += s.velocity * dt
+
+	if (Math.abs(s.target - s.value) > 0.001 || Math.abs(s.velocity) > 0.001) return true
+
+	s.value = s.target
+	s.velocity = 0
+	return false
 }
 
 useGsapContext(({ gsap, ScrollTrigger }) => {
@@ -346,54 +381,84 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 			if (!stack || calm || !row || items.length < 2) return
 
 			const dims = items.map((el) => el.querySelector<HTMLElement>("[data-dim]"))
-			const now = items.map(() => ({ scale: 1, dim: 0 }))
-			const goal = items.map(() => ({ scale: 1, dim: 0 }))
+			const enters = items.map(spring)
+			const depths = items.map(spring)
 
-			let active = false
+			let flow: { top: number; stickyTop: number }[] = []
 			let running = false
+
+			const measure = () => {
+				let y = 0
+				flow = items.map((el) => {
+					const style = getComputedStyle(el)
+					const top = y + (Number.parseFloat(style.marginTop) || 0)
+					y = top + el.offsetHeight + (Number.parseFloat(style.marginBottom) || 0)
+					return { top, stickyTop: Number.parseFloat(style.top) || 0 }
+				})
+			}
 
 			const aim = () => {
 				const vh = window.innerHeight
-				const arrival = items.map((el, j) => {
-					if (j === 0) return 0
-					const span = Math.max(vh - stickyTop(el), 1)
-					const a = gsap.utils.clamp(0, 1, (vh - el.getBoundingClientRect().top) / span)
-					return a * a * (3 - 2 * a)
-				})
+				const rowTop = row.getBoundingClientRect().top
+				let above = 0
 
-				goal.forEach((target, i) => {
-					let depth = 0
-					for (let j = i + 1; j < items.length; j++) depth += arrival[j] ?? 0
+				for (let i = items.length - 1; i >= 0; i--) {
+					const el = items[i]
+					const card = flow[i]
+					const enter = enters[i]
+					const depth = depths[i]
+					if (!el || !card || !enter || !depth) continue
 
-					target.scale = 1 - STACK_STEP * depth
-					target.dim = STACK_DIM * (1 - Math.exp(-depth * 1.2))
-				})
+					const span = Math.max(vh - card.stickyTop, 1)
+					const a = gsap.utils.clamp(0, 1, (vh - rowTop - card.top) / span)
+
+					enter.target = a * a * (3 - 2 * a)
+					depth.target = above
+					above += enter.target
+
+					if (a > LIVE_ON) el.toggleAttribute("data-live", true)
+					else if (a < LIVE_OFF) el.toggleAttribute("data-live", false)
+				}
 			}
 
-			const step = () => {
-				const k = 1 - Math.pow(1 - STACK_FOLLOW, gsap.ticker.deltaRatio())
-				let moving = false
+			const render = (i: number) => {
+				const el = items[i]
+				const enter = enters[i]?.value ?? 1
+				const depth = depths[i]?.value ?? 0
+				if (!el) return
 
-				items.forEach((el, i) => {
-					const pose = now[i]
-					const target = goal[i]
-					if (!pose || !target) return
+				const side = i % 2 ? 1 : -1
+				const away = 1 - enter
+				const buried = gsap.utils.clamp(0, 1, depth)
 
-					pose.scale = settle(pose.scale, target.scale, k)
-					pose.dim = settle(pose.dim, target.dim, k)
-					if (pose.scale !== target.scale || pose.dim !== target.dim) moving = true
+				const x = side * ENTER_X * away
+				const rotation = side * (ENTER_TILT * away - STACK_TILT * buried)
+				const scale = 1 - ENTER_SHRINK * away - STACK_STEP * depth
 
-					gsap.set(el, { scale: pose.scale })
-					const dim = dims[i]
-					if (dim) gsap.set(dim, { opacity: pose.dim })
-				})
+				el.style.transform = `translate3d(${x}px, 0, 0) rotate(${rotation}deg) scale(${scale})`
 
-				return moving
+				const dim = dims[i]
+				if (dim)
+					dim.style.opacity = `${STACK_DIM * (1 - Math.exp(-Math.max(depth, 0) * 1.2))}`
 			}
 
 			const frame = () => {
-				if (active) aim()
-				if (!step() && !active) {
+				aim()
+				const dt = Math.min(gsap.ticker.deltaRatio(), 2)
+				let moving = false
+
+				items.forEach((_, i) => {
+					const enter = enters[i]
+					const depth = depths[i]
+					if (!enter || !depth) return
+
+					const entering = advance(enter, dt)
+					const sinking = advance(depth, dt)
+					if (entering || sinking) moving = true
+					render(i)
+				})
+
+				if (!moving) {
 					gsap.ticker.remove(frame)
 					running = false
 				}
@@ -405,27 +470,39 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 				gsap.ticker.add(frame)
 			}
 
+			const refresh = () => {
+				measure()
+				wake()
+			}
+
+			row.toggleAttribute("data-stack", true)
+			measure()
+			aim()
+			for (const s of [...enters, ...depths]) s.value = s.target
+			items.forEach((_, i) => render(i))
+
+			const ro = new ResizeObserver(refresh)
+			ro.observe(row)
+
 			const trigger = ScrollTrigger.create({
 				trigger: row,
 				start: "top bottom",
 				end: "bottom top",
-				onToggle: (self) => {
-					active = self.isActive
-					if (!active) aim()
-					wake()
-				},
+				onUpdate: wake,
+				onToggle: wake,
+				onRefresh: refresh,
 			})
-
-			if (trigger.isActive) {
-				active = true
-				wake()
-			}
 
 			return () => {
 				trigger.kill()
+				ro.disconnect()
 				gsap.ticker.remove(frame)
-				const targets = [...items, ...dims].filter((el) => el !== null)
-				gsap.set(targets, { clearProps: "transform,opacity" })
+				row.removeAttribute("data-stack")
+				for (const el of items) {
+					el.removeAttribute("data-live")
+					el.style.removeProperty("transform")
+				}
+				for (const dim of dims) dim?.style.removeProperty("opacity")
 			}
 		}
 	)
@@ -442,5 +519,58 @@ useGsapContext(({ gsap, ScrollTrigger }) => {
 	to {
 		transform: translate3d(0, var(--float), 0) rotate(var(--tilt));
 	}
+}
+
+[data-stack] [data-card] {
+	will-change: transform;
+}
+
+[data-stack] [data-title],
+[data-stack] [data-lead] {
+	opacity: 0;
+	transition:
+		translate 0.3s ease,
+		opacity 0.2s ease;
+}
+
+[data-stack] [data-title="top"] {
+	translate: -2rem 0;
+}
+
+[data-stack] [data-title="bottom"] {
+	translate: 2rem 0;
+}
+
+[data-stack] [data-lead] {
+	translate: 0 1.5rem;
+}
+
+[data-stack] [data-card] rect {
+	transform: scale(0);
+	transform-box: fill-box;
+	transform-origin: center;
+	transition: transform 0.2s ease;
+}
+
+[data-stack] [data-card][data-live] [data-title],
+[data-stack] [data-card][data-live] [data-lead] {
+	opacity: 1;
+	translate: 0 0;
+	transition:
+		translate 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) var(--wait, 0s),
+		opacity 0.3s ease var(--wait, 0s);
+}
+
+[data-stack] [data-lead] {
+	--wait: 0.08s;
+}
+
+[data-stack] [data-title="bottom"] {
+	--wait: 0.14s;
+}
+
+[data-stack] [data-card][data-live] rect {
+	transform: scale(1);
+	transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--p) * 55ms);
 }
 </style>

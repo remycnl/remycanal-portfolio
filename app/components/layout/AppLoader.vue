@@ -38,18 +38,26 @@
 					/>
 
 					<div
-						class="info moment p-edge absolute right-0 flex flex-col items-end gap-1.5 text-right font-sans"
+						class="info moment p-edge absolute flex flex-col items-start gap-2.5 font-sans tabular-nums"
 						:data-step="LAST"
-						:style="{ '--at': bootDelay(LAST), '--y': TREADS[LAST], width: `${COLUMN}%` }"
+						:style="{
+							'--at': bootDelay(LAST),
+							'--y': TREADS[LAST],
+							left: `${LAST * COLUMN}%`,
+							width: `${COLUMN}%`,
+						}"
 					>
-						<span class="caption text-fit text-balance" :data-ready="clock ? '' : undefined">
-							{{ t("loader.frenchTime") }}
+						<!-- « France » et « Heure française » partagent la même place, en haut -->
+						<span class="swap" :data-ready="clock ? '' : undefined">
+							<span class="country text-fit">France</span>
+							<span class="caption text-fit text-balance">{{
+								t("loader.frenchTime")
+							}}</span>
 						</span>
-						<span v-if="clock" class="clock text-fit whitespace-nowrap tabular-nums">
+						<span v-if="clock" class="clock text-fit whitespace-nowrap">
 							{{ clock.hours }}<span class="colon">:</span>{{ clock.minutes }}
-							<small v-if="clock.suffix">{{ clock.suffix }}</small>
+							{{ clock.suffix }}
 						</span>
-						<span v-else class="country text-fit">France</span>
 					</div>
 
 					<div
@@ -117,14 +125,20 @@ const time = useParisClock()
 const labels = computed(() => [
 	{ column: 0, text: "Rémy Canal", layout: COLUMN_FIT },
 	{ column: 1, text: t("loader.role"), layout: COLUMN_FIT },
-	{ column: 2, text: t("loader.freelance"), layout: "[writing-mode:vertical-rl] [text-orientation:sideways]" },
+	{
+		column: 2,
+		text: t("loader.freelance"),
+		layout: "[writing-mode:vertical-rl] [text-orientation:sideways]",
+	},
 ])
 
 const isMounted = ref(false)
 
 const clock = computed(() => {
 	if (!isMounted.value) return
-	const match = String(time.value ?? "").match(/(\d{1,2})\s*[:h]\s*(\d{2})(?::\d{2})?\s*([ap]\.?m\.?)?/i)
+	const match = String(time.value ?? "").match(
+		/(\d{1,2})\s*[:h]\s*(\d{2})(?::\d{2})?\s*([ap]\.?m\.?)?/i
+	)
 	if (!match) return
 	const [, hours = "", minutes = "", suffix] = match
 	return { hours: hours.padStart(2, "0"), minutes, suffix }
@@ -148,7 +162,8 @@ const startNow = (node: HTMLElement) => {
 	if (!animation) return
 	const lead = node.classList.contains("info") ? TEXT_LAG : 0
 	const target = Number(animation.effect?.getTiming().delay ?? 0) - lead
-	const elapsed = animation.startTime === null ? 0 : performance.now() - Number(animation.startTime)
+	const elapsed =
+		animation.startTime === null ? 0 : performance.now() - Number(animation.startTime)
 	if (elapsed < target) animation.currentTime = target
 }
 
@@ -217,8 +232,16 @@ const playReveal = () => {
 	const timing = { duration: LIFT_DURATION, delay: LIFT_DELAY }
 	const move = (y: number) => ({ transform: `translate3d(0, ${y}px, 0)` })
 
-	play(sheet, path.map((p) => move(-height * p)), timing)
-	play(stage, path.map((p) => move((height - LIFT) * p)), timing)
+	play(
+		sheet,
+		path.map((p) => move(-height * p)),
+		timing
+	)
+	play(
+		stage,
+		path.map((p) => move((height - LIFT) * p)),
+		timing
+	)
 	end(
 		play(
 			tail,
@@ -337,28 +360,38 @@ onUnmounted(() => {
 	hyphens: auto;
 	animation: appear 0.45s var(--ease-out) calc(var(--at) + 0.12s) both;
 }
+/* Bloc heure : toujours ancré en haut de sa marche, sans remontée */
+.moment {
+	translate: none;
+	padding-bottom: 0;
+}
 
+.swap {
+	display: grid;
+	justify-items: start;
+	align-items: start;
+}
+.swap > * {
+	grid-area: 1 / 1;
+}
+/* Fondu enchaîné : « France » sort, puis « Heure française » entre */
+.country {
+	transition: opacity 0.2s ease;
+}
 .caption {
 	opacity: 0;
-	transition: opacity 0.4s var(--ease-out);
+	transition: opacity 0.35s ease 0.2s;
 }
-.caption[data-ready],
-.country {
-	opacity: 0.65;
+.swap[data-ready] .country {
+	opacity: 0;
+}
+.swap[data-ready] .caption {
+	opacity: 1;
 }
 .clock {
-	font-family: "Lineal Digits", "Lineal", sans-serif;
-	font-size: clamp(1.125rem, 2.4vw, 2.25rem);
-	letter-spacing: -0.02em;
-	animation: appear 0.4s var(--ease-out) both;
-}
-.clock small {
-	margin-left: 0.25em;
-	font-size: 0.5em;
+	animation: fade 0.35s ease 0.2s both;
 }
 .colon {
-	display: inline-block;
-	padding-inline: 0.04em;
 	animation: blink 2s ease-in-out infinite;
 }
 
@@ -402,7 +435,8 @@ onUnmounted(() => {
 		boot 10s ease-out forwards,
 		failsafe 0s linear 12s forwards;
 	animation:
-		boot 10s linear(0, 0.336, 0.561, 0.712, 0.813, 0.881, 0.926, 0.957, 0.977, 0.991, 1) forwards,
+		boot 10s linear(0, 0.336, 0.561, 0.712, 0.813, 0.881, 0.926, 0.957, 0.977, 0.991, 1)
+			forwards,
 		failsafe 0s linear 12s forwards;
 }
 @keyframes boot {
@@ -429,6 +463,11 @@ onUnmounted(() => {
 		transform: none;
 	}
 }
+@keyframes fade {
+	from {
+		opacity: 0;
+	}
+}
 @keyframes sweep {
 	from {
 		transform: translateX(-100%);
@@ -452,7 +491,8 @@ onUnmounted(() => {
 	.info,
 	.hint,
 	.number {
-		padding-inline: 0.625rem;
+		padding-left: 0.625rem;
+		padding-right: 0.625rem;
 	}
 }
 /* Colonnes étroites : moins de marge pour que les mots ne soient pas coupés */
@@ -460,7 +500,8 @@ onUnmounted(() => {
 	.info,
 	.hint {
 		font-size: 0.625rem;
-		padding-inline: 0.25rem;
+		padding-left: 0.25rem;
+		padding-right: 0.25rem;
 	}
 }
 @media (max-width: 349px) {
@@ -469,18 +510,15 @@ onUnmounted(() => {
 		font-size: 0.5625rem;
 	}
 }
-/* Écran bas (téléphone en paysage) : le bloc heure reste dans sa marche */
-@media (max-height: 500px) {
-	.moment {
-		gap: 0.25rem;
-		padding-block: 0.5rem;
-	}
-}
 @media (prefers-reduced-motion: reduce) {
 	.bar,
 	.colon,
 	.clock {
 		animation: none;
+	}
+	.country,
+	.caption {
+		transition: none;
 	}
 	.number {
 		--p: 0;
