@@ -47,7 +47,6 @@
 							width: `${COLUMN}%`,
 						}"
 					>
-						<!-- « France » et « Heure française » partagent la même place, en haut -->
 						<span class="swap" :data-ready="clock ? '' : undefined">
 							<span class="country text-fit">France</span>
 							<span class="caption text-fit text-balance">{{
@@ -354,6 +353,7 @@ onUnmounted(() => {
 
 .info {
 	--leading-fit: 1.3;
+	padding-left: clamp(0.5rem, 1vw, 0.75rem);
 	top: calc(var(--y) * 100%);
 	translate: 0 min(0px, (1 - var(--y)) * 100cqh - 100%);
 	overflow-wrap: break-word;
@@ -485,20 +485,10 @@ onUnmounted(() => {
 	}
 }
 
-@media (max-width: 639px) {
-	.info,
-	.hint,
-	.number {
-		padding-left: 0.625rem;
-		padding-right: 0.625rem;
-	}
-}
 @media (max-width: 399px) {
 	.info,
 	.hint {
 		font-size: 0.625rem;
-		padding-left: 0.25rem;
-		padding-right: 0.25rem;
 	}
 }
 @media (max-width: 349px) {
