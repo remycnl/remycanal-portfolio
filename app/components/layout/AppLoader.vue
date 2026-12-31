@@ -360,7 +360,6 @@ onUnmounted(() => {
 	hyphens: auto;
 	animation: appear 0.45s var(--ease-out) calc(var(--at) + 0.12s) both;
 }
-/* Bloc heure : toujours ancré en haut de sa marche, sans remontée */
 .moment {
 	translate: none;
 	padding-bottom: 0;
@@ -374,7 +373,6 @@ onUnmounted(() => {
 .swap > * {
 	grid-area: 1 / 1;
 }
-/* Fondu enchaîné : « France » sort, puis « Heure française » entre */
 .country {
 	transition: opacity 0.2s ease;
 }
@@ -495,7 +493,6 @@ onUnmounted(() => {
 		padding-right: 0.625rem;
 	}
 }
-/* Colonnes étroites : moins de marge pour que les mots ne soient pas coupés */
 @media (max-width: 399px) {
 	.info,
 	.hint {
